@@ -1,0 +1,315 @@
+{
+  "note": "Demonstration configuration (WBS 1.6, version 2). Based on public information as of December 2026. Not an official jurisdiction map. Boundaries are approximate.",
+  "departments": [
+    {
+      "code": "RCB",
+      "name": "Rawalpindi Cantonment Board (RCB)"
+    },
+    {
+      "code": "FGEHA",
+      "name": "Federal Government Employees Housing Authority (FGEHA)"
+    },
+    {
+      "code": "CDA_WATER",
+      "name": "CDA Water Supply Directorate"
+    },
+    {
+      "code": "CDA_SAN",
+      "name": "CDA Directorate of Sanitation"
+    },
+    {
+      "code": "CDA_ENG",
+      "name": "CDA Engineering Wing"
+    }
+  ],
+  "categories": [
+    {
+      "code": "garbage",
+      "name": "Garbage",
+      "description": "Uncollected garbage, overflowing bins or dumped waste"
+    },
+    {
+      "code": "drainage",
+      "name": "Drainage and sewerage",
+      "description": "Blocked drains, sewer overflow or open manholes"
+    },
+    {
+      "code": "water",
+      "name": "Water supply",
+      "description": "No water, low pressure, leaking pipes or dirty water"
+    },
+    {
+      "code": "road",
+      "name": "Road damage",
+      "description": "Potholes, broken roads or damaged footpaths"
+    },
+    {
+      "code": "streetlight",
+      "name": "Streetlights",
+      "description": "Streetlights not working or damaged"
+    },
+    {
+      "code": "other",
+      "name": "Other",
+      "description": "Any problem that does not fit the categories above"
+    }
+  ],
+  "service_areas": [
+    {
+      "code": "golra_mor",
+      "name": "Golra Mor",
+      "boundary": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.965,
+              33.6225
+            ],
+            [
+              72.9755,
+              33.6225
+            ],
+            [
+              72.976,
+              33.6262
+            ],
+            [
+              72.9725,
+              33.6275
+            ],
+            [
+              72.965,
+              33.6275
+            ],
+            [
+              72.965,
+              33.6225
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "code": "naseerabad",
+      "name": "Naseerabad",
+      "boundary": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.9775,
+              33.618
+            ],
+            [
+              72.987,
+              33.6165
+            ],
+            [
+              72.989,
+              33.6205
+            ],
+            [
+              72.985,
+              33.624
+            ],
+            [
+              72.9785,
+              33.6235
+            ],
+            [
+              72.9775,
+              33.618
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "code": "g13",
+      "name": "Sector G-13",
+      "boundary": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.9598,
+              33.638
+            ],
+            [
+              72.9775,
+              33.6466
+            ],
+            [
+              72.9672,
+              33.6614
+            ],
+            [
+              72.9495,
+              33.6528
+            ],
+            [
+              72.9598,
+              33.638
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "code": "g11",
+      "name": "Sector G-11",
+      "boundary": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.9976,
+              33.6577
+            ],
+            [
+              73.0153,
+              33.6663
+            ],
+            [
+              73.005,
+              33.6811
+            ],
+            [
+              72.9873,
+              33.6725
+            ],
+            [
+              72.9976,
+              33.6577
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "service_area": "naseerabad",
+      "category": "garbage",
+      "department": "RCB"
+    },
+    {
+      "service_area": "naseerabad",
+      "category": "drainage",
+      "department": "RCB"
+    },
+    {
+      "service_area": "naseerabad",
+      "category": "water",
+      "department": "RCB"
+    },
+    {
+      "service_area": "naseerabad",
+      "category": "road",
+      "department": "RCB"
+    },
+    {
+      "service_area": "naseerabad",
+      "category": "streetlight",
+      "department": "RCB"
+    },
+    {
+      "service_area": "g13",
+      "category": "garbage",
+      "department": "FGEHA"
+    },
+    {
+      "service_area": "g13",
+      "category": "drainage",
+      "department": "FGEHA"
+    },
+    {
+      "service_area": "g13",
+      "category": "water",
+      "department": "FGEHA"
+    },
+    {
+      "service_area": "g13",
+      "category": "road",
+      "department": "FGEHA"
+    },
+    {
+      "service_area": "g13",
+      "category": "streetlight",
+      "department": "FGEHA"
+    },
+    {
+      "service_area": "g11",
+      "category": "garbage",
+      "department": "CDA_SAN"
+    },
+    {
+      "service_area": "g11",
+      "category": "water",
+      "department": "CDA_WATER"
+    },
+    {
+      "service_area": "g11",
+      "category": "road",
+      "department": "CDA_ENG"
+    },
+    {
+      "service_area": "g11",
+      "category": "streetlight",
+      "department": "CDA_ENG"
+    }
+  ],
+  "accounts": [
+    {
+      "email": "admin@example.com",
+      "name": "System Administrator",
+      "role": "SystemAdministrator"
+    },
+    {
+      "email": "officer.rcb@example.com",
+      "name": "RCB Officer",
+      "role": "DepartmentOfficer",
+      "department": "RCB"
+    },
+    {
+      "email": "officer.fgeha@example.com",
+      "name": "FGEHA Officer",
+      "role": "DepartmentOfficer",
+      "department": "FGEHA"
+    },
+    {
+      "email": "officer.cdawater@example.com",
+      "name": "CDA Water Officer",
+      "role": "DepartmentOfficer",
+      "department": "CDA_WATER"
+    },
+    {
+      "email": "officer.cdasan@example.com",
+      "name": "CDA Sanitation Officer",
+      "role": "DepartmentOfficer",
+      "department": "CDA_SAN"
+    },
+    {
+      "email": "officer.cdaeng@example.com",
+      "name": "CDA Engineering Officer",
+      "role": "DepartmentOfficer",
+      "department": "CDA_ENG"
+    },
+    {
+      "email": "citizen1@example.com",
+      "name": "Citizen One",
+      "role": "Citizen"
+    },
+    {
+      "email": "citizen2@example.com",
+      "name": "Citizen Two",
+      "role": "Citizen"
+    },
+    {
+      "email": "citizen3@example.com",
+      "name": "Citizen Three",
+      "role": "Citizen"
+    }
+  ]
+}

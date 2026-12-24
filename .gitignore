@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Secrets and local settings (each member keeps their own copy)
+.env
+
+# Django generated files
+backend/media/
+backend/staticfiles/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Editors and operating systems
+.idea/
+.DS_Store
+Thumbs.db
