@@ -12,3 +12,16 @@ export type PreviewReport = {
   taskStatus: TaskStatus | null
   history: TimelineEntry[]
 }
+
+// UI operations only. Supply server DTOs, identifiers and pagination once agreed.
+// A live adapter must use the shared client and return authoritative server state.
+export interface WorkflowGateway<Id, Category, Submission, Reports, Report, Tasks, Task> {
+  categories(): Promise<readonly Category[]>
+  submit(draft: Submission): Promise<Report>
+  myReports(page: number): Promise<Reports>
+  report(id: Id): Promise<Report>
+  respond(incidentId: Id, resolved: boolean): Promise<void>
+  departmentTasks(page: number): Promise<Tasks>
+  task(id: Id): Promise<Task>
+  act(taskId: Id, action: 'accept' | 'start' | 'resolve'): Promise<Task>
+}

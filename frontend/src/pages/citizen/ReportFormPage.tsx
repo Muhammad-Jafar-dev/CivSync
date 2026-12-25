@@ -23,17 +23,17 @@ export default function ReportFormPage() {
     setError(validation)
     if (validation) return
     if (preview) {
-      preview.create(draft)
-      navigate('/preview/reports/detail')
+      const reference = preview.create(draft)
+      navigate('/preview/reports/detail?ref=' + reference)
     } else {
       setMessage('Draft is valid. The report API is not connected; nothing has been submitted.')
     }
   }
   return <WorkflowLayout title="Report a civic issue" description="Select a category, describe the issue and place a pin on the map.">
-    <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-2">
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+    <form onChange={() => { setError(''); setMessage('') }} onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-2">
+      <section className="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-6">
         <label className="block text-sm font-semibold">Category
-          <select className="mt-2 w-full rounded-lg border border-slate-300 p-3" value={category} onChange={(e) => setCategory(e.target.value)} required>
+          <select className="mt-2 w-full max-w-full rounded-lg border border-slate-300 p-3" value={category} onChange={(e) => setCategory(e.target.value)} required>
             <option value="">Choose a category</option>
             {categories.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
           </select>
@@ -48,10 +48,14 @@ export default function ReportFormPage() {
         <button className="w-full rounded-lg bg-teal-800 p-3 font-semibold text-white" type="submit">{preview ? 'Create simulated report' : 'Validate draft'}</button>
         <p className="text-xs text-slate-500">Photographs and related-report search are stretch features.</p>
       </section>
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="font-bold">Issue location</h2>
         <p className="mb-4 text-sm text-slate-600">Click on the map to set the pin. Use zoom to find the location.</p>
-        <MapView pin={pin} onPick={setPin} height="360px" />
+        <button type="button" className="mb-3 rounded border border-teal-800 px-3 py-2 text-sm font-semibold text-teal-800"
+          onClick={() => { setPin({ lat: 33.627, lng: 72.98 }); setError(''); setMessage('') }}>
+          Use Golra Mor demo pin
+        </button>
+        <MapView pin={pin} onPick={point => { setPin(point); setError(''); setMessage('') }} height="360px" />
         <p className="mt-3 text-sm" role="status">{pin ? 'Selected: ' + pin.lat.toFixed(6) + ', ' + pin.lng.toFixed(6) : 'No location selected.'}</p>
       </section>
     </form>

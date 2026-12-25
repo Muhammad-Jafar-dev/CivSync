@@ -42,7 +42,7 @@ export function advancePreview(report: PreviewReport): PreviewReport {
 }
 
 export function confirmPreview(report: PreviewReport, resolved: boolean): PreviewReport {
-  if (report.incidentStatus !== 'Resolved' || report.reportStatus === 'Closed') return report
+  if (report.incidentStatus !== 'Resolved' || report.taskStatus !== 'Resolved' || report.reportStatus !== 'LinkedToIncident') return report
   return { ...report, reportStatus: resolved ? 'Closed' : 'LinkedToIncident',
     incidentStatus: resolved ? 'Closed' : 'Reopened', taskStatus: resolved ? 'Resolved' : 'Reopened',
     history: [...report.history, entry(resolved ? 'Citizen confirmed resolution (preview)' : 'Citizen reported unresolved (preview)')] }

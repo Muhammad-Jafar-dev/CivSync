@@ -30,3 +30,11 @@ test('login requires both access and refresh tokens', () => {
   assert.equal(isLoginTokens('unexpected response'), false)
   assert.equal(isLoginTokens({ access: 'test-access', refresh: 'test-refresh' }), true)
 })
+
+test('reject blank secrets and invalid user identifiers', () => {
+  assert.match(validateRegistration('Demo', '        ', '        '), /blank/)
+  assert.equal(isLoginTokens({ access: ' ', refresh: 'token' }), false)
+  for (const id of [NaN, 0, -1, 1.5]) {
+    assert.equal(isCurrentUser({ id, name: 'Demo', email: 'demo@example.com', role: 'Citizen' }), false)
+  }
+})

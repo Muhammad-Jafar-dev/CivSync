@@ -7,7 +7,7 @@ export default function WorkflowLayout({ title, description, children }: { title
   const preview = useWorkflowPreview()
   if (!preview) return <PortalLayout title={title} description={description}>{children}</PortalLayout>
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen break-words bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Link to="/" className="text-2xl font-bold text-teal-800">CivSync</Link>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { roleHome } from '../auth/roleHome'
 import { useAuth } from '../auth/AuthContext'
 
 type Props = { title: string; description: string; children: ReactNode }
@@ -11,8 +12,9 @@ export default function PortalLayout({ title, description, children }: Props) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Link to="/" className="text-2xl font-bold text-teal-800">CivSync</Link>
-          <div className="flex items-center gap-4 text-sm">
-            <span>{auth.user?.name}</span>
+          <div className="flex min-w-0 flex-wrap items-center gap-4 text-sm">
+            {auth.user && <Link className="font-semibold text-teal-800 underline" to={roleHome[auth.user.role]}>My portal</Link>}
+            <span className="break-all">{auth.user?.name}</span>
             <button onClick={auth.signOut} className="rounded-lg border border-slate-300 px-3 py-2 font-medium">Sign out</button>
           </div>
         </div>

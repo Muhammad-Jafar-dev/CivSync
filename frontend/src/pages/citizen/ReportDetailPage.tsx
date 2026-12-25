@@ -14,7 +14,9 @@ export default function ReportDetailPage() {
         <p className="mt-4 font-medium">{categories.find(([code]) => code === report.draft.category)?.[1]}</p>
         <p className="mt-2 break-words text-slate-600">{report.draft.description}</p>
         <p className="mt-4 text-sm">Report: <strong>{report.reportStatus}</strong></p>
-        <p className="mt-1 text-sm">Incident: <strong>{report.incidentStatus ?? "Awaiting review"}</strong></p>
+        <p className="text-sm">Location: {report.draft.pin?.lat.toFixed(6)}, {report.draft.pin?.lng.toFixed(6)}</p>
+        {report.taskStatus && <Link className="text-sm text-teal-800 underline" to={"/preview/officer/detail?ref=" + report.reference}>Open simulated task</Link>}
+        <p role="status" className="mt-1 text-sm">Incident: <strong>{report.incidentStatus ?? "Awaiting review"}</strong></p>
         {report.incidentStatus === 'Resolved' && <div className="mt-5 space-y-3">
           <p className="font-semibold">Has the issue been resolved?</p>
           <button onClick={() => preview.confirm(true)} className="mr-2 rounded bg-teal-800 px-4 py-2 text-white">Confirm resolved</button>
