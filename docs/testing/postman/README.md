@@ -15,3 +15,6 @@ The repository currently implements health only. At the time this collection was
 Folder 01 pairs GET health (200, status ok) with an empty POST to that same URL (405 expected from the GET-only view in backend/civsync/views.py). Keep both unauthenticated. The negative case checks the method restriction. It adds no route. Local health was unreachable in this run. JSON and script syntax were checked offline only.
 
 Keep folder 02 separate until accounts ships. Verify registration returns Citizen, then check invalid fields, incorrect password, missing bearer and invalid refresh alongside successful login, profile and refresh. Confirm exact error codes with the owner. Once contracts exist, use separate test accounts to verify another citizen's report and a different department's task cannot be read or changed. Check that denied operations leave history unchanged.
+
+## Later 25 December direct HTTP results
+The local server now responds. GET /api/health/ returned 200 with status ok, POST /api/health/ returned 405, and the planned /api/auth/me/ returned 404. These results were checked directly, not via a Postman run. Execute the existing collection against the local backend as the next step; account tests remain blocked until implemented.

@@ -43,3 +43,17 @@ Do not claim database, security enforcement or production end-to-end tests based
 - Ziafat: accounts API endpoints, expected token/current-user fields, password validation and role assignment.
 - Jafar/team: agree report/task endpoint contracts, pagination, IDs, status history, permission errors and resolution actions.
 - Hamza: replace pending list/form/detail handlers with typed API calls, connect server-backed categories, exercise auth/refresh with demo accounts, confirm real routing and permission enforcement, and update actual results in the test report.
+
+## Hamza's verified Windows backend recovery (25 December 2026)
+The local PostgreSQL 17 server listens on 5432. A fresh database named civsync_fyp was configured in the ignored backend/.env on this machine; other installations can use their own database name. Set the actual DB_PASSWORD privately. Set a unique DJANGO_SECRET_KEY and DEMO_PASSWORD; never commit .env.
+
+For Windows Application Control blocking the psycopg binary module, use the supported Python implementation with the installed PostgreSQL client library in the backend PowerShell terminal:
+
+    $env:PATH = 'C:\Program Files\PostgreSQL\17\bin;' + $env:PATH
+    $env:PSYCOPG_IMPL = 'python'
+    .\venv\Scripts\python.exe manage.py check
+    .\venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+
+These variables apply only to the current shell. No security policy was disabled. The local Python 3.12 environment, migrations, seed_demo and existing Django tests were verified. To set up a new disposable development database, run migrate and seed_demo first, after confirming the database name and that it is newly created; do not reseed existing users unintentionally.
+
+Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. The frontend's live account/report/task endpoints are still awaiting implementation.

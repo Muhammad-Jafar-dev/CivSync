@@ -12,7 +12,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 3.2 | GitHub repository with main and develop branches | Jafar | Done |
 | 3.3 | Django project, six apps, models and migrations | Jafar | Done |
 | 3.4 | React project with routing, API client and map | Hamza | Done |
-| 3.5 | Frontend reaches the API (health check page) | All | Done (check on each laptop) |
+| 3.5 | Frontend reaches the API (health check page) | All | Done (Hamza local health and CORS verified; check other laptops) |
 | 4.2 | Demo configuration data and seed command | Ziafat | Done |
 
 ## MVP features
@@ -36,7 +36,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 |---|---|---|
 | 2.6 | [Citizen, officer and administrator sketches](wireframes.md) | Done |
 | 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | In progress (simulated workflow verified, live APIs pending) |
-| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health unreachable, accounts planned, remaining contracts absent) |
+| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, remaining contracts absent) |
 | 5.4 | [Frontend checks](testing/frontend_test_cases.md) | In progress (13 automated checks and keyboard preview verified, integration pending) |
 | 5.9 | [Usability protocol](testing/user_acceptance_checklist.md) | In progress (no participants yet) |
 | 6.5 | [Frontend demo and recovery guide](demo_frontend.md) | Done for preview |
