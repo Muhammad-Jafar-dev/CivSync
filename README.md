@@ -124,4 +124,4 @@ The demo service areas, departments and rules are in `backend/configuration/fixt
 
 ## Team workflow
 
-Read [docs/CONVENTIONS.md](docs/CONVENTIONS.md). In short: one branch per task, every change through a pull request into `develop`, reviewed by another member. Progress is tracked in [docs/progress.md](docs/progress.md).
+Read [docs/CONVENTIONS.md](docs/CONVENTIONS.md). In short: one branch per task, every change through a pull request into `develop`, reviewed by another member. Progress is tracked in [docs/progress.md](docs/progress.md), and [docs/traceability.md](docs/traceability.md) shows how the code follows the report's design.

@@ -1,0 +1,84 @@
+# CivSync design traceability
+
+This file proves that the code follows the project report (Chapters 3 and 4) and keeps a clear record of what is built and what remains. Update it in the same pull request whenever a file is created, a use case changes status or a design change is adopted.
+
+Status values: **Done** (built and tested), **Built** (built, not yet tested by the team), **Next**, **Later** (this semester), **Next semester**.
+
+## 1. Design to code
+
+| Design artifact (report) | Where it is in the code | Status |
+|---|---|---|
+| Architecture, five layers (Figure 4.1) | Layer files in every module, see the README "Architecture" section | Done |
+| Entity relationship diagram, 12 tables (Figure 4.18) | `models.py` in accounts, configuration, reports, incidents, tasks. Table names match the ERD exactly | Done |
+| Class diagram, 13 classes (Figure 4.17) | 12 data classes are the models. The AI module is `ai/services.py`. Class operations are built as functions in each module's `services.py` | Models done, operations built with each feature |
+| State diagrams (Figures 4.14 to 4.16) | `Report.Status`, `Incident.Status`, `DepartmentalTask.Status` in the models. Transition rules are listed in `docs/CONVENTIONS.md` section 3 and are enforced in `services.py` | Statuses done, transitions built with each feature |
+| Activity and sequence diagrams (Figures 4.6 to 4.13) | The workflow logic in each module's `services.py` | Built with each feature |
+| Non-functional requirements NFR-01 to NFR-03 | NFR-01: pagination, indexes, stateless JWT API. NFR-02: `accounts/permissions.py` plus object-level checks. NFR-03: one transaction in report submission | Foundation done, rest built with features |
+
+## 2. Use cases
+
+| Use case | Module | Increment | Scope | Status |
+|---|---|---|---|---|
+| UC-01 Register Account | accounts | 1 | MVP | Next |
+| UC-02 Log In | accounts | 1 | MVP | Next |
+| UC-03 Reset Password | accounts | 1 | Stretch | Later |
+| UC-04 Submit Report (manual category) | reports | 3 | MVP | Next |
+| UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
+| UC-06 Track Report | reports | 3 | MVP | Later |
+| UC-07 Confirm Resolution | incidents | 5 | MVP | Later |
+| UC-08 View Assigned Work | tasks | 4 | MVP | Later |
+| UC-09 Process Departmental Task | tasks | 4 | MVP | Later |
+| UC-10 Link Related Reports | incidents | 5 | Next semester | Next semester |
+| UC-11 Unlink Report | incidents | 5 | Next semester | Next semester |
+| UC-12 Request Additional Department | tasks | 4 | Next semester | Next semester |
+| UC-13 Return Task | tasks | 4 | Next semester | Next semester |
+| UC-14 Manage Departments | configuration | 2 | MVP (Django admin) | Built |
+| UC-15 Manage Officer Accounts | accounts | 2 | MVP (Django admin) | Built |
+| UC-16 Manage Categories | configuration | 2 | MVP (Django admin) | Built |
+| UC-17 Manage Service Areas (overlap check) | configuration | 2 | MVP (Django admin) | Built, overlap check tested |
+| UC-18 Manage Responsibility Rules (one per category and area) | configuration | 2 | MVP (Django admin) | Built, constraint tested |
+| UC-19 Review and Correct Reports | incidents | 5 | Next semester | Next semester |
+| UC-20 Add Departmental Task | tasks | 4 | Next semester | Next semester |
+| UC-21 Monitor Incidents | incidents | 5 | Next semester | Next semester |
+| AI category suggestion (part of UC-04) | ai | 6 | Next semester | Next semester |
+
+UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens follow next semester.
+
+## 3. What exists now
+
+- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check and 13 tests.
+- **Frontend:** routing, the API client, the Leaflet map component and a check page. The portal page folders are empty.
+- **Docs:** README, conventions, API design (Increment 1), progress list, this file, pull request template.
+
+## 4. Files still to be created
+
+| When | File or folder | Purpose |
+|---|---|---|
+| Increment 1 | Code inside `accounts/serializers.py`, `views.py`, `urls.py` | Register, login, token refresh, current user |
+| Increment 1 | `frontend/src/types/index.ts` | TypeScript types for API data |
+| Increment 1 | `frontend/src/api/auth.ts`, `frontend/src/auth/AuthContext.tsx`, `frontend/src/components/ProtectedRoute.tsx` | Login state, token handling, pages allowed per role |
+| Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx` | Login and registration screens |
+| Increment 3 | Code inside `reports/` and `incidents/services.py` (routing) | Submit report, routing, one-transaction save, tracking |
+| Increment 3 | `frontend/src/api/reports.ts`, `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Citizen reporting and tracking screens |
+| Increment 4 | Code inside `tasks/` | Task list and task status actions |
+| Increment 4 | `frontend/src/api/tasks.ts`, `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Officer screens |
+| Increment 5 | Code inside `incidents/` for confirmation and reopening | UC-07 |
+| Increment 5 | `incidents/management/commands/close_resolved_incidents.py` | Daily closing after seven days |
+| Stretch | Password reset code and email text in `accounts/`, `pages/ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx` | UC-03 |
+| Stretch | Photo upload code in `reports/`, `backend/media/` (created automatically) | Photographs |
+| Stretch | `components/NotificationList.tsx` | In-app notifications |
+| Increment 6 | `ai/train.py`, `ai/data/` (training descriptions), trained model file | AI category suggestion |
+| Next semester | `frontend/src/pages/admin/` pages | React admin portal replacing the Django admin |
+| Testing (WBS 5.8) | `docs/testing/test_plan.md`, `docs/testing/test_cases.md` | Test plan and test cases for Chapter 6 |
+| Deployment | Production settings and server setup | Demo server |
+
+## 5. Design decisions and changes
+
+| Date | Decision | Effect on the report | Status |
+|---|---|---|---|
+| 15 Dec 2026 | The category is stored on the incident, not on each report | Matches Figures 4.17 and 4.18 | Approved |
+| 16 Dec 2026 | Password reset links are sent by email. Email is used for nothing else | Add one sentence to the scope section | Approved |
+| 24 Dec 2026 | MVP this semester: core workflow only. Remaining use cases next semester | Increments table stays valid | Approved |
+| 24 Dec 2026 | Django admin is used for configuration in the MVP. React admin screens next semester | None, the API, logic and data follow the design | Proposed |
+| 24 Dec 2026 | Demo data uses areas near Golra Mor (G-13 and G-11 are in Islamabad) | Confirm with the team, since the earlier decision said Rawalpindi only | Proposed |
+| 25 Dec 2026 | Class diagram operations are built as functions in each module's `services.py`, the usual Django practice | Explain this mapping in Chapter 5 when code is shown | Proposed |

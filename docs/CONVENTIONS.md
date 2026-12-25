@@ -106,5 +106,5 @@ Every status change creates a `StatusHistory` row with the user, the time and an
 - Backend: `python manage.py test` passes.
 - Frontend: `npm run build` passes.
 - New business logic has tests.
-- `docs/progress.md` is updated for the task.
+- `docs/progress.md` and `docs/traceability.md` are updated for the task, including any new file.
 - You can explain every line you changed.
