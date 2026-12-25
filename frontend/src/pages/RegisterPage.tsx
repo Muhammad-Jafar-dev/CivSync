@@ -18,6 +18,7 @@ export default function RegisterPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy) return
     setError('')
     const validation = validateRegistration(name, password, confirm)
     if (validation) { setError(validation); return }
@@ -35,7 +36,7 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout title="Create an account" description="Register as a citizen to report and track community issues.">
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form aria-busy={busy} onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block text-sm font-medium">Full name
           <input className={fieldClass} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} placeholder="Your name" />
         </label>

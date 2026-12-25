@@ -19,6 +19,7 @@ export default function LoginPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy) return
     setError('')
     setBusy(true)
     try {
@@ -37,7 +38,7 @@ export default function LoginPage() {
   return (
     <AuthLayout title="Welcome back" description="Sign in to your CivSync account.">
       {location.state?.registered && <p role="status" className="mt-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-900">Account created. You can now sign in.</p>}
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form aria-busy={busy} onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block text-sm font-medium">Email address
           <input className={fieldClass} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} placeholder="you@example.com" />
         </label>

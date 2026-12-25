@@ -43,13 +43,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [attempt])
 
   async function signIn(email: string, password: string) {
+    const initial = getSessionVersion()
     const tokens = await login({ email, password })
+    if (initial !== getSessionVersion()) throw new Error('Session changed')
     setSession(tokens.access, tokens.refresh)
+    const version = getSessionVersion()
     try {
       const user = await currentUser()
+      if (version !== getSessionVersion()) throw new Error('Session changed')
       setState({ status: 'authenticated', user })
       return user
     } catch (error) {
+      if (version !== getSessionVersion()) throw error
       clearSession()
       setState({ status: 'anonymous', user: null })
       throw error
