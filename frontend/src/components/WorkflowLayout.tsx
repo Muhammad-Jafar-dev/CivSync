@@ -12,7 +12,7 @@ export default function WorkflowLayout({ title, description, children }: { title
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Link to="/" className="text-2xl font-bold text-teal-800">CivSync</Link>
           <nav className="flex flex-wrap items-center gap-4 text-sm font-medium text-teal-800">
-            <Link to="/preview/report">Report an issue</Link><Link to="/preview/reports">My reports</Link>
+            <Link to="/preview/report">Report an issue</Link><Link to="/preview/reports">My reports</Link><Link to="/preview/officer">Officer preview</Link>
             <button onClick={preview.reset} className="rounded border px-2 py-1">Reset preview</button>
           </nav>
         </div>

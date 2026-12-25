@@ -33,7 +33,7 @@ function ClickHandler({ onPick }: { onPick?: (point: LatLng) => void }) {
 
 export default function MapView({ pin, onPick, height = '400px' }: Props) {
   return (
-    <MapContainer center={DEFAULT_CENTRE} zoom={13} style={{ height, width: '100%' }}>
+    <MapContainer center={pin ?? DEFAULT_CENTRE} zoom={13} style={{ height, width: '100%' }}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

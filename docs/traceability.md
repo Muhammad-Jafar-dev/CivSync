@@ -47,7 +47,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 ## 3. What exists now
 
 - **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check and 13 tests.
-- **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. Backend routes and live integration are pending; portal workflow pages are not yet connected. Citizen form, list and status timeline have a development-only simulated preview with no database writes.
+- **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. Backend routes and live integration are pending; portal workflow pages are not yet connected. Citizen form, list, status timeline, confirmation actions and officer task list/detail have a development-only simulated preview with no database writes.
 - **Docs:** README, conventions, API design (Increment 1), progress list, this file, pull request template.
 
 ## 4. Files still to be created
@@ -61,7 +61,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | Increment 3 | Code inside `reports/` and `incidents/services.py` (routing) | Submit report, routing, one-transaction save, tracking |
 | Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview; `frontend/src/api/reports.ts` pending agreed API contract |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
-| Increment 4 | `frontend/src/api/tasks.ts`, `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Officer screens |
+| Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview; `frontend/src/api/tasks.ts` pending agreed API contract |
 | Increment 5 | Code inside `incidents/` for confirmation and reopening | UC-07 |
 | Increment 5 | `incidents/management/commands/close_resolved_incidents.py` | Daily closing after seven days |
 | Stretch | Password reset code and email text in `accounts/`, `pages/ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx` | UC-03 |
@@ -85,3 +85,5 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | 25 Dec 2026 | Class diagram operations are built as functions in each module's `services.py`, the usual Django practice | Explain this mapping in Chapter 5 when code is shown | Proposed |
 
 Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; live report and task APIs are not implemented on this branch.
+
+Frontend demo instructions: `docs/demo_frontend.md`. Frontend validation and planned integration checks: `docs/testing/frontend_test_cases.md`.

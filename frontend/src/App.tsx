@@ -10,6 +10,8 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import CitizenHomePage from './pages/citizen/CitizenHomePage'
 import OfficerHomePage from './pages/officer/OfficerHomePage'
+import TaskListPage from './pages/officer/TaskListPage'
+import TaskDetailPage from './pages/officer/TaskDetailPage'
 import AdminHomePage from './pages/admin/AdminHomePage'
 
 // Presentation layer (Figure 4.1). Backend APIs still enforce all permissions.
@@ -28,6 +30,8 @@ export default function App() {
         </Route>
         <Route element={<ProtectedRoute role="DepartmentOfficer" />}>
           <Route path="/officer" element={<OfficerHomePage />} />
+          <Route path="/officer/tasks" element={<TaskListPage />} />
+          <Route path="/officer/tasks/:id" element={<TaskDetailPage />} />
         </Route>
         <Route element={<ProtectedRoute role="SystemAdministrator" />}>
           <Route path="/admin" element={<AdminHomePage />} />
@@ -37,6 +41,8 @@ export default function App() {
             <Route path="/preview/report" element={<ReportFormPage />} />
             <Route path="/preview/reports" element={<MyReportsPage />} />
             <Route path="/preview/reports/detail" element={<ReportDetailPage />} />
+            <Route path="/preview/officer" element={<TaskListPage />} />
+            <Route path="/preview/officer/detail" element={<TaskDetailPage />} />
           </Route>
         )}
       </Routes>
