@@ -79,6 +79,6 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | 15 Dec 2026 | The category is stored on the incident, not on each report | Matches Figures 4.17 and 4.18 | Approved |
 | 16 Dec 2026 | Password reset links are sent by email. Email is used for nothing else | Add one sentence to the scope section | Approved |
 | 24 Dec 2026 | MVP this semester: core workflow only. Remaining use cases next semester | Increments table stays valid | Approved |
-| 24 Dec 2026 | Django admin is used for configuration in the MVP. React admin screens next semester | None, the API, logic and data follow the design | Proposed |
-| 24 Dec 2026 | Demo data uses areas near Golra Mor (G-13 and G-11 are in Islamabad) | Confirm with the team, since the earlier decision said Rawalpindi only | Proposed |
+| 25 Dec 2026 | Django admin is used for configuration in the MVP. React admin screens next semester. Priority this semester is working core logic, not polished screens | None, the API, logic and data follow the design | Approved |
+| 25 Dec 2026 | Demo data finalised by the team: three Rawalpindi Cantonment areas and two Islamabad sectors near Golra Mor, six departments, 22 rules. Replaces the earlier Rawalpindi-only plan, to show routing across authorities at a real boundary | Update the demo data description in the report if it names areas | Approved |
 | 25 Dec 2026 | Class diagram operations are built as functions in each module's `services.py`, the usual Django practice | Explain this mapping in Chapter 5 when code is shown | Proposed |

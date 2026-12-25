@@ -117,10 +117,10 @@ Created by `python manage.py seed_demo`, all with the password in `DEMO_PASSWORD
 | Role | Email |
 |---|---|
 | System Administrator | admin@example.com |
-| Department Officers | officer.rcb@example.com, officer.fgeha@example.com, officer.cdawater@example.com, officer.cdasan@example.com, officer.cdaeng@example.com |
+| Department Officers | officer.sanitation@example.com, officer.water@example.com, officer.roads@example.com, officer.lighting@example.com (RCB), officer.cda@example.com (CDA), officer.fgeha@example.com (FGEHA) |
 | Citizens | citizen1@example.com, citizen2@example.com, citizen3@example.com |
 
-The demo service areas, departments and rules are in `backend/configuration/fixtures/demo_data.json`. They are a demonstration configuration based on public information, not an official jurisdiction map.
+The demo service areas, departments and rules are in `backend/configuration/fixtures/demo_data.json`: five areas near Golra Mor (Chishtiabad, Naseerabad and Dhoke Gujran in Rawalpindi Cantonment, Sectors I-14 and G-13 in Islamabad), six departments and 22 responsibility rules. The file also lists 16 sample reports with the department each one should reach, for testing routing. Boundaries are approximate and for demonstration only.
 
 ## Team workflow
 

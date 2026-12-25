@@ -1,90 +1,107 @@
 {
-  "note": "Demonstration configuration (WBS 1.6, version 2). Based on public information as of December 2026. Not an official jurisdiction map. Boundaries are approximate.",
+  "note": "Demonstration configuration finalised by the team (December 2026). Areas near Golra Mor in Rawalpindi Cantonment and Islamabad. Boundaries are approximate and for demonstration only. People and reports are fictional.",
   "departments": [
     {
-      "code": "RCB",
-      "name": "Rawalpindi Cantonment Board (RCB)"
+      "code": "RCB_SAN",
+      "name": "RCB Sanitation"
+    },
+    {
+      "code": "RCB_WATER",
+      "name": "RCB Water Supply"
+    },
+    {
+      "code": "RCB_ROADS",
+      "name": "RCB Roads"
+    },
+    {
+      "code": "RCB_LIGHT",
+      "name": "RCB Lighting"
+    },
+    {
+      "code": "CDA",
+      "name": "Capital Development Authority"
     },
     {
       "code": "FGEHA",
-      "name": "Federal Government Employees Housing Authority (FGEHA)"
-    },
-    {
-      "code": "CDA_WATER",
-      "name": "CDA Water Supply Directorate"
-    },
-    {
-      "code": "CDA_SAN",
-      "name": "CDA Directorate of Sanitation"
-    },
-    {
-      "code": "CDA_ENG",
-      "name": "CDA Engineering Wing"
+      "name": "Federal Government Employees Housing Authority"
     }
   ],
   "categories": [
     {
       "code": "garbage",
       "name": "Garbage",
-      "description": "Uncollected garbage, overflowing bins or dumped waste"
+      "description": "Uncollected waste, overflowing bins, illegal dumping"
     },
     {
       "code": "drainage",
-      "name": "Drainage and sewerage",
-      "description": "Blocked drains, sewer overflow or open manholes"
+      "name": "Drainage and Sewerage",
+      "description": "Blocked drains, sewage overflow, open manholes, standing water"
     },
     {
       "code": "water",
-      "name": "Water supply",
-      "description": "No water, low pressure, leaking pipes or dirty water"
+      "name": "Water Supply",
+      "description": "No water, low pressure, leaking pipes, dirty water"
     },
     {
       "code": "road",
-      "name": "Road damage",
-      "description": "Potholes, broken roads or damaged footpaths"
+      "name": "Road Damage",
+      "description": "Potholes, broken road surface, damaged footpaths"
     },
     {
       "code": "streetlight",
       "name": "Streetlights",
-      "description": "Streetlights not working or damaged"
+      "description": "Lights not working, damaged poles, lights on in daytime"
     },
     {
       "code": "other",
       "name": "Other",
-      "description": "Any problem that does not fit the categories above"
+      "description": "Any problem that does not fit the categories above. Reviewed by the Administrator."
     }
   ],
   "service_areas": [
     {
-      "code": "golra_mor",
-      "name": "Golra Mor",
+      "code": "chishtiabad",
+      "name": "Chishtiabad",
+      "zone": "Rawalpindi Cantonment",
       "boundary": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              72.965,
-              33.6225
+              72.9727,
+              33.6197
             ],
             [
-              72.9755,
-              33.6225
+              72.9738,
+              33.619
             ],
             [
-              72.976,
-              33.6262
+              72.9738,
+              33.6172
             ],
             [
-              72.9725,
-              33.6275
+              72.977,
+              33.6176
             ],
             [
-              72.965,
-              33.6275
+              72.9768,
+              33.621
             ],
             [
-              72.965,
-              33.6225
+              72.9757,
+              33.623
+            ],
+            [
+              72.974,
+              33.623
+            ],
+            [
+              72.9727,
+              33.6212
+            ],
+            [
+              72.9727,
+              33.6197
             ]
           ]
         ]
@@ -93,17 +110,18 @@
     {
       "code": "naseerabad",
       "name": "Naseerabad",
+      "zone": "Rawalpindi Cantonment",
       "boundary": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              72.9775,
-              33.618
+              72.978,
+              33.619
             ],
             [
               72.987,
-              33.6165
+              33.6178
             ],
             [
               72.989,
@@ -118,8 +136,112 @@
               33.6235
             ],
             [
-              72.9775,
-              33.618
+              72.978,
+              33.619
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "code": "dhoke_gujran",
+      "name": "Dhoke Gujran",
+      "zone": "Rawalpindi Cantonment",
+      "boundary": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.9825,
+              33.5985
+            ],
+            [
+              72.9865,
+              33.595
+            ],
+            [
+              72.9915,
+              33.5955
+            ],
+            [
+              72.9925,
+              33.6
+            ],
+            [
+              72.9915,
+              33.6022
+            ],
+            [
+              72.987,
+              33.6025
+            ],
+            [
+              72.9825,
+              33.6012
+            ],
+            [
+              72.9825,
+              33.5985
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "code": "i14",
+      "name": "Sector I-14",
+      "zone": "Islamabad",
+      "boundary": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.97,
+              33.6203
+            ],
+            [
+              72.9722,
+              33.6196
+            ],
+            [
+              72.9735,
+              33.6188
+            ],
+            [
+              72.9735,
+              33.617
+            ],
+            [
+              72.977,
+              33.6145
+            ],
+            [
+              72.979,
+              33.6095
+            ],
+            [
+              72.9785,
+              33.608
+            ],
+            [
+              72.9665,
+              33.6025
+            ],
+            [
+              72.962,
+              33.6065
+            ],
+            [
+              72.958,
+              33.614
+            ],
+            [
+              72.964,
+              33.6185
+            ],
+            [
+              72.97,
+              33.6203
             ]
           ]
         ]
@@ -128,6 +250,7 @@
     {
       "code": "g13",
       "name": "Sector G-13",
+      "zone": "Islamabad",
       "boundary": {
         "type": "Polygon",
         "coordinates": [
@@ -155,64 +278,93 @@
           ]
         ]
       }
-    },
-    {
-      "code": "g11",
-      "name": "Sector G-11",
-      "boundary": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              72.9976,
-              33.6577
-            ],
-            [
-              73.0153,
-              33.6663
-            ],
-            [
-              73.005,
-              33.6811
-            ],
-            [
-              72.9873,
-              33.6725
-            ],
-            [
-              72.9976,
-              33.6577
-            ]
-          ]
-        ]
-      }
     }
   ],
   "rules": [
     {
-      "service_area": "naseerabad",
+      "service_area": "chishtiabad",
       "category": "garbage",
-      "department": "RCB"
+      "department": "RCB_SAN"
+    },
+    {
+      "service_area": "chishtiabad",
+      "category": "water",
+      "department": "RCB_WATER"
+    },
+    {
+      "service_area": "chishtiabad",
+      "category": "road",
+      "department": "RCB_ROADS"
+    },
+    {
+      "service_area": "chishtiabad",
+      "category": "streetlight",
+      "department": "RCB_LIGHT"
     },
     {
       "service_area": "naseerabad",
+      "category": "garbage",
+      "department": "RCB_SAN"
+    },
+    {
+      "service_area": "naseerabad",
+      "category": "water",
+      "department": "RCB_WATER"
+    },
+    {
+      "service_area": "naseerabad",
+      "category": "road",
+      "department": "RCB_ROADS"
+    },
+    {
+      "service_area": "naseerabad",
+      "category": "streetlight",
+      "department": "RCB_LIGHT"
+    },
+    {
+      "service_area": "dhoke_gujran",
+      "category": "garbage",
+      "department": "RCB_SAN"
+    },
+    {
+      "service_area": "dhoke_gujran",
+      "category": "water",
+      "department": "RCB_WATER"
+    },
+    {
+      "service_area": "dhoke_gujran",
+      "category": "road",
+      "department": "RCB_ROADS"
+    },
+    {
+      "service_area": "dhoke_gujran",
+      "category": "streetlight",
+      "department": "RCB_LIGHT"
+    },
+    {
+      "service_area": "i14",
+      "category": "garbage",
+      "department": "CDA"
+    },
+    {
+      "service_area": "i14",
       "category": "drainage",
-      "department": "RCB"
+      "department": "CDA"
     },
     {
-      "service_area": "naseerabad",
+      "service_area": "i14",
       "category": "water",
-      "department": "RCB"
+      "department": "CDA"
     },
     {
-      "service_area": "naseerabad",
+      "service_area": "i14",
       "category": "road",
-      "department": "RCB"
+      "department": "CDA"
     },
     {
-      "service_area": "naseerabad",
+      "service_area": "i14",
       "category": "streetlight",
-      "department": "RCB"
+      "department": "CDA"
     },
     {
       "service_area": "g13",
@@ -238,39 +390,43 @@
       "service_area": "g13",
       "category": "streetlight",
       "department": "FGEHA"
-    },
-    {
-      "service_area": "g11",
-      "category": "garbage",
-      "department": "CDA_SAN"
-    },
-    {
-      "service_area": "g11",
-      "category": "water",
-      "department": "CDA_WATER"
-    },
-    {
-      "service_area": "g11",
-      "category": "road",
-      "department": "CDA_ENG"
-    },
-    {
-      "service_area": "g11",
-      "category": "streetlight",
-      "department": "CDA_ENG"
     }
   ],
   "accounts": [
     {
       "email": "admin@example.com",
-      "name": "System Administrator",
+      "name": "Demo Admin",
       "role": "SystemAdministrator"
     },
     {
-      "email": "officer.rcb@example.com",
-      "name": "RCB Officer",
+      "email": "officer.sanitation@example.com",
+      "name": "RCB Sanitation Officer",
       "role": "DepartmentOfficer",
-      "department": "RCB"
+      "department": "RCB_SAN"
+    },
+    {
+      "email": "officer.water@example.com",
+      "name": "RCB Water Supply Officer",
+      "role": "DepartmentOfficer",
+      "department": "RCB_WATER"
+    },
+    {
+      "email": "officer.roads@example.com",
+      "name": "RCB Roads Officer",
+      "role": "DepartmentOfficer",
+      "department": "RCB_ROADS"
+    },
+    {
+      "email": "officer.lighting@example.com",
+      "name": "RCB Lighting Officer",
+      "role": "DepartmentOfficer",
+      "department": "RCB_LIGHT"
+    },
+    {
+      "email": "officer.cda@example.com",
+      "name": "CDA Officer",
+      "role": "DepartmentOfficer",
+      "department": "CDA"
     },
     {
       "email": "officer.fgeha@example.com",
@@ -279,37 +435,181 @@
       "department": "FGEHA"
     },
     {
-      "email": "officer.cdawater@example.com",
-      "name": "CDA Water Officer",
-      "role": "DepartmentOfficer",
-      "department": "CDA_WATER"
-    },
-    {
-      "email": "officer.cdasan@example.com",
-      "name": "CDA Sanitation Officer",
-      "role": "DepartmentOfficer",
-      "department": "CDA_SAN"
-    },
-    {
-      "email": "officer.cdaeng@example.com",
-      "name": "CDA Engineering Officer",
-      "role": "DepartmentOfficer",
-      "department": "CDA_ENG"
-    },
-    {
       "email": "citizen1@example.com",
-      "name": "Citizen One",
+      "name": "Demo Citizen One",
       "role": "Citizen"
     },
     {
       "email": "citizen2@example.com",
-      "name": "Citizen Two",
+      "name": "Demo Citizen Two",
       "role": "Citizen"
     },
     {
       "email": "citizen3@example.com",
-      "name": "Citizen Three",
+      "name": "Demo Citizen Three",
       "role": "Citizen"
+    }
+  ],
+  "sample_reports": [
+    {
+      "id": "S1",
+      "citizen": "citizen1@example.com",
+      "category": "water",
+      "latitude": 33.6212,
+      "longitude": 72.9745,
+      "description": "There has been no water supply in our street since yesterday morning.",
+      "expected": "RCB_WATER",
+      "area": "chishtiabad"
+    },
+    {
+      "id": "S2",
+      "citizen": "citizen2@example.com",
+      "category": "garbage",
+      "latitude": 33.6195,
+      "longitude": 72.975,
+      "description": "The garbage container is full and waste is spreading on the road.",
+      "expected": "RCB_SAN",
+      "area": "chishtiabad"
+    },
+    {
+      "id": "S3",
+      "citizen": "citizen1@example.com",
+      "category": "garbage",
+      "latitude": 33.5985,
+      "longitude": 72.989,
+      "description": "Garbage has not been collected from our street for three days.",
+      "expected": "RCB_SAN",
+      "area": "dhoke_gujran"
+    },
+    {
+      "id": "S4",
+      "citizen": "citizen2@example.com",
+      "category": "garbage",
+      "latitude": 33.599,
+      "longitude": 72.9898,
+      "description": "A large pile of waste is lying at the corner and smells very bad.",
+      "expected": "RCB_SAN",
+      "area": "dhoke_gujran"
+    },
+    {
+      "id": "S5",
+      "citizen": "citizen3@example.com",
+      "category": "road",
+      "latitude": 33.5987,
+      "longitude": 72.9892,
+      "description": "There is a deep pothole in the street and motorcycles are slipping.",
+      "expected": "RCB_ROADS",
+      "area": "dhoke_gujran"
+    },
+    {
+      "id": "S6",
+      "citizen": "citizen3@example.com",
+      "category": "garbage",
+      "latitude": 33.6012,
+      "longitude": 72.9845,
+      "description": "People are dumping garbage in the empty plot near the main road.",
+      "expected": "RCB_SAN",
+      "area": "dhoke_gujran"
+    },
+    {
+      "id": "S7",
+      "citizen": "citizen1@example.com",
+      "category": "streetlight",
+      "latitude": 33.597,
+      "longitude": 72.988,
+      "description": "The streetlight at the corner of our street is not working.",
+      "expected": "RCB_LIGHT",
+      "area": "dhoke_gujran"
+    },
+    {
+      "id": "S8",
+      "citizen": "citizen2@example.com",
+      "category": "streetlight",
+      "latitude": 33.6212,
+      "longitude": 72.9836,
+      "description": "Four streetlights in our street have been off for a week.",
+      "expected": "RCB_LIGHT",
+      "area": "naseerabad"
+    },
+    {
+      "id": "S9",
+      "citizen": "citizen3@example.com",
+      "category": "water",
+      "latitude": 33.6202,
+      "longitude": 72.981,
+      "description": "The water pipeline is leaking and water is being wasted.",
+      "expected": "RCB_WATER",
+      "area": "naseerabad"
+    },
+    {
+      "id": "S10",
+      "citizen": "citizen1@example.com",
+      "category": "road",
+      "latitude": 33.6205,
+      "longitude": 72.986,
+      "description": "The road surface is broken outside the school.",
+      "expected": "RCB_ROADS",
+      "area": "naseerabad"
+    },
+    {
+      "id": "S11",
+      "citizen": "citizen2@example.com",
+      "category": "drainage",
+      "latitude": 33.6205,
+      "longitude": 72.9742,
+      "description": "The drain is blocked and dirty water is flowing onto the road.",
+      "expected": "PENDING_REVIEW",
+      "area": "chishtiabad"
+    },
+    {
+      "id": "S12",
+      "citizen": "citizen3@example.com",
+      "category": "road",
+      "latitude": 33.6248,
+      "longitude": 72.9714,
+      "description": "There is a deep pothole near the Golra Mor bus stop.",
+      "expected": "PENDING_REVIEW",
+      "area": null
+    },
+    {
+      "id": "S13",
+      "citizen": "citizen1@example.com",
+      "category": "streetlight",
+      "latitude": 33.6139,
+      "longitude": 72.967,
+      "description": "The streetlights on our street have been off for ten days.",
+      "expected": "CDA",
+      "area": "i14"
+    },
+    {
+      "id": "S14",
+      "citizen": "citizen2@example.com",
+      "category": "drainage",
+      "latitude": 33.609,
+      "longitude": 72.97,
+      "description": "The sewer line is blocked and dirty water is standing in the street.",
+      "expected": "CDA",
+      "area": "i14"
+    },
+    {
+      "id": "S15",
+      "citizen": "citizen3@example.com",
+      "category": "water",
+      "latitude": 33.648,
+      "longitude": 72.966,
+      "description": "There has been no water supply in our street for two days.",
+      "expected": "FGEHA",
+      "area": "g13"
+    },
+    {
+      "id": "S16",
+      "citizen": "citizen1@example.com",
+      "category": "drainage",
+      "latitude": 33.654,
+      "longitude": 72.964,
+      "description": "A manhole cover is missing and the sewer is overflowing.",
+      "expected": "FGEHA",
+      "area": "g13"
     }
   ]
 }
