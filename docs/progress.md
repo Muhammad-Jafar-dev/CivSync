@@ -19,7 +19,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | WBS | Task | Use case | Owner | Status |
 |---|---|---|---|---|
 | 4.1 | Register, login, token refresh, current user API | UC-01, UC-02 | Ziafat | Next |
-| 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | Next |
+| 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | In progress (forms, JWT session and role routes built; live API integration pending) |
 | 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Next |
 | 4.9 | Report form with map pin and category list | UC-04 | Hamza | Later |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Later |

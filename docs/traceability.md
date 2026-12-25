@@ -47,7 +47,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 ## 3. What exists now
 
 - **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check and 13 tests.
-- **Frontend:** routing, the API client, the Leaflet map component and a check page. The portal page folders are empty.
+- **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. Backend routes and live integration are pending; portal workflow pages are not yet connected.
 - **Docs:** README, conventions, API design (Increment 1), progress list, this file, pull request template.
 
 ## 4. Files still to be created
@@ -55,9 +55,9 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | When | File or folder | Purpose |
 |---|---|---|
 | Increment 1 | Code inside `accounts/serializers.py`, `views.py`, `urls.py` | Register, login, token refresh, current user |
-| Increment 1 | `frontend/src/types/index.ts` | TypeScript types for API data |
-| Increment 1 | `frontend/src/api/auth.ts`, `frontend/src/auth/AuthContext.tsx`, `frontend/src/components/ProtectedRoute.tsx` | Login state, token handling, pages allowed per role |
-| Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx` | Login and registration screens |
+| Increment 1 | `frontend/src/types/index.ts` | Built: CurrentUser and Role API types |
+| Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; live integration pending; frontend unit checks in `frontend/tests/auth.test.mjs` |
+| Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; live integration pending; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 3 | Code inside `reports/` and `incidents/services.py` (routing) | Submit report, routing, one-transaction save, tracking |
 | Increment 3 | `frontend/src/api/reports.ts`, `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Citizen reporting and tracking screens |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
