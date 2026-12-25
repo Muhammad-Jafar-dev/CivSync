@@ -10,12 +10,12 @@
       "name": "RCB Water Supply"
     },
     {
-      "code": "RCB_ROADS",
-      "name": "RCB Roads"
+      "code": "RCB_ENG",
+      "name": "RCB Engineering"
     },
     {
-      "code": "RCB_LIGHT",
-      "name": "RCB Lighting"
+      "code": "RCB_ELEC",
+      "name": "RCB Electrical"
     },
     {
       "code": "CDA",
@@ -294,12 +294,12 @@
     {
       "service_area": "chishtiabad",
       "category": "road",
-      "department": "RCB_ROADS"
+      "department": "RCB_ENG"
     },
     {
       "service_area": "chishtiabad",
       "category": "streetlight",
-      "department": "RCB_LIGHT"
+      "department": "RCB_ELEC"
     },
     {
       "service_area": "naseerabad",
@@ -314,12 +314,12 @@
     {
       "service_area": "naseerabad",
       "category": "road",
-      "department": "RCB_ROADS"
+      "department": "RCB_ENG"
     },
     {
       "service_area": "naseerabad",
       "category": "streetlight",
-      "department": "RCB_LIGHT"
+      "department": "RCB_ELEC"
     },
     {
       "service_area": "dhoke_gujran",
@@ -334,12 +334,12 @@
     {
       "service_area": "dhoke_gujran",
       "category": "road",
-      "department": "RCB_ROADS"
+      "department": "RCB_ENG"
     },
     {
       "service_area": "dhoke_gujran",
       "category": "streetlight",
-      "department": "RCB_LIGHT"
+      "department": "RCB_ELEC"
     },
     {
       "service_area": "i14",
@@ -411,16 +411,16 @@
       "department": "RCB_WATER"
     },
     {
-      "email": "officer.roads@example.com",
-      "name": "RCB Roads Officer",
+      "email": "officer.engineering@example.com",
+      "name": "RCB Engineering Officer",
       "role": "DepartmentOfficer",
-      "department": "RCB_ROADS"
+      "department": "RCB_ENG"
     },
     {
-      "email": "officer.lighting@example.com",
-      "name": "RCB Lighting Officer",
+      "email": "officer.electrical@example.com",
+      "name": "RCB Electrical Officer",
       "role": "DepartmentOfficer",
-      "department": "RCB_LIGHT"
+      "department": "RCB_ELEC"
     },
     {
       "email": "officer.cda@example.com",
@@ -498,7 +498,7 @@
       "latitude": 33.5987,
       "longitude": 72.9892,
       "description": "There is a deep pothole in the street and motorcycles are slipping.",
-      "expected": "RCB_ROADS",
+      "expected": "RCB_ENG",
       "area": "dhoke_gujran"
     },
     {
@@ -518,7 +518,7 @@
       "latitude": 33.597,
       "longitude": 72.988,
       "description": "The streetlight at the corner of our street is not working.",
-      "expected": "RCB_LIGHT",
+      "expected": "RCB_ELEC",
       "area": "dhoke_gujran"
     },
     {
@@ -528,7 +528,7 @@
       "latitude": 33.6212,
       "longitude": 72.9836,
       "description": "Four streetlights in our street have been off for a week.",
-      "expected": "RCB_LIGHT",
+      "expected": "RCB_ELEC",
       "area": "naseerabad"
     },
     {
@@ -548,7 +548,7 @@
       "latitude": 33.6205,
       "longitude": 72.986,
       "description": "The road surface is broken outside the school.",
-      "expected": "RCB_ROADS",
+      "expected": "RCB_ENG",
       "area": "naseerabad"
     },
     {
