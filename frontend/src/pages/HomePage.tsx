@@ -41,6 +41,7 @@ export default function HomePage() {
       <nav aria-label="Account" className="mt-5 flex flex-wrap gap-3">
         <Link to={auth.user ? roleHome[auth.user.role] : "/login"} className="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white hover:bg-teal-900">{auth.user ? "Open my portal" : "Sign in"}</Link>
         <Link to="/register" className="rounded-lg border border-teal-800 px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50">Create account</Link>
+      {import.meta.env.DEV && <Link to="/preview/report" className="rounded-lg border border-amber-500 px-4 py-2 font-semibold text-amber-900">MVP UI preview</Link>}
       </nav>
       <h2 className="mt-8 text-xl font-semibold">Map check</h2>
       <p className="mb-2 text-gray-600">

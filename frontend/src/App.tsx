@@ -1,4 +1,8 @@
-import { Route, Routes } from 'react-router-dom'
+import { Outlet, Route, Routes } from 'react-router-dom'
+import { WorkflowPreviewProvider } from './preview/WorkflowPreviewContext'
+import ReportFormPage from './pages/citizen/ReportFormPage'
+import MyReportsPage from './pages/citizen/MyReportsPage'
+import ReportDetailPage from './pages/citizen/ReportDetailPage'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import HomePage from './pages/HomePage'
@@ -18,6 +22,9 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute role="Citizen" />}>
           <Route path="/citizen" element={<CitizenHomePage />} />
+          <Route path="/citizen/report" element={<ReportFormPage />} />
+          <Route path="/citizen/reports" element={<MyReportsPage />} />
+          <Route path="/citizen/reports/:id" element={<ReportDetailPage />} />
         </Route>
         <Route element={<ProtectedRoute role="DepartmentOfficer" />}>
           <Route path="/officer" element={<OfficerHomePage />} />
@@ -25,6 +32,13 @@ export default function App() {
         <Route element={<ProtectedRoute role="SystemAdministrator" />}>
           <Route path="/admin" element={<AdminHomePage />} />
         </Route>
+        {import.meta.env.DEV && (
+          <Route element={<WorkflowPreviewProvider><Outlet /></WorkflowPreviewProvider>}>
+            <Route path="/preview/report" element={<ReportFormPage />} />
+            <Route path="/preview/reports" element={<MyReportsPage />} />
+            <Route path="/preview/reports/detail" element={<ReportDetailPage />} />
+          </Route>
+        )}
       </Routes>
     </AuthProvider>
   )

@@ -21,13 +21,13 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 4.1 | Register, login, token refresh, current user API | UC-01, UC-02 | Ziafat | Next |
 | 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | In progress (forms, JWT session and role routes built; live API integration pending) |
 | 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Next |
-| 4.9 | Report form with map pin and category list | UC-04 | Hamza | Later |
+| 4.9 | Report form with map pin and category list | UC-04 | Hamza | In progress (validated UI and dev preview; API pending) |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Later |
-| 4.9 | My reports page and status timeline | UC-06 | Hamza | Later |
+| 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (UI preview and timeline; API pending) |
 | 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | Later |
 | 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | Later |
 | 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Later |
-| 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | Later |
+| 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only; API pending) |
 | 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Later |
 
 ## Stretch (only if the MVP works)
