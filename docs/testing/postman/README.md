@@ -1,0 +1,12 @@
+# Postman API checks (WBS 5.2)
+
+Import `CivSync-MVP.postman_collection.json` into Postman using Import > File.
+
+1. Create and select a local private Postman environment. Set test_email and test_password to a disposable demo account. Set registration_email and registration_password only if you want to create a fresh test account in the disposable database. Keep the access_token and refresh_token variables empty until the login request runs.
+2. Mark passwords and tokens as sensitive/secret in your environment. Never commit an exported environment containing actual values.
+3. Start Django and PostgreSQL. Run 01 Health first. Expected HTTP 200 and status ok.
+4. Once accounts routes exist, run the Accounts requests one by one. Login captures the tokens into the selected local environment. Current user uses access_token; refresh uses refresh_token. Repeat the tests for Citizen and DepartmentOfficer accounts (SystemAdministrator if available).
+5. Test invalid registration, incorrect password and no-token requests. Record actual HTTP codes and results; do not assume they passed.
+6. Reports, tasks and confirmation use the new API contracts from docs/api.md when documented. Add their positive and negative tests in this collection rather than guessing routes.
+
+The repository currently implements health only. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. These are prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
