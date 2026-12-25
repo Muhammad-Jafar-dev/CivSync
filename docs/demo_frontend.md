@@ -1,4 +1,6 @@
-# CivSync MVP frontend demo guide (26 December 2026)
+# CivSync MVP frontend demo guide
+
+Demo is after exams end on 2 January 2027; exact date is not yet confirmed.
 
 ## Scope and dependencies
 - Login, registration, token/session management and role-based landing pages are built on the frontend against the planned accounts API.
