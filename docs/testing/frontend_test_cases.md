@@ -13,7 +13,7 @@ Run from frontend: node --test tests/*.test.mjs.
 | UI-06 | Simulated assigned/accepted/in-progress/resolved and confirm/reopen behavior | tests/workflow.test.mjs |
 | UI-07 | Other category has no simulated assigned task | tests/workflow.test.mjs |
 
-Observed on 25 December 2026: 7 tests passed; TypeScript and Vite production build passed. These checks do not verify live backend integration. The Windows Application Control block prevented Oxlint from running.
+Original run on 25 December 2026 recorded seven passes and a blocked lint attempt. The browser table below includes that earlier run. See the separate rerun below for current coverage.
 
 ## Browser and integration test cases
 
@@ -32,3 +32,10 @@ Observed on 25 December 2026: 7 tests passed; TypeScript and Vite production bui
 | UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Blocked: resolution APIs pending |
 
 The preview is exclusively a UI illustration, not evidence of security controls, geospatial routing, database transactions or persistence.
+
+## Repeat checks, 25 December 2026 | WBS 5.2 and 5.4
+- Node 24.24.0, node --test tests/*.test.mjs in frontend ran 13 tests, all passed. Added checks cover blank secrets and IDs, draft boundaries, reopening through closure, shared refresh, repeated 401 and late responses after logout. Axios uses a fake adapter in client.test.mjs.
+- npm.cmd run build passed (507.44 kB JS bundle warning). npm.cmd run lint exited 0 with two component-export warnings and one state-in-effect warning. No security settings changed.
+- Chrome, Vite development mode, keyboard only in a separate window. UI-14 passed with Streetlights and the Golra Mor button. PREVIEW-001 progressed from Assigned through Accepted, InProgress and Resolved. Still unresolved led to Reopened, Resume work, Mark resolved, Confirm resolved and Closed. The timeline retained both resolutions.
+- UI-13 and UI-15 passed. Other without a pin showed a validation error. Adding the demo pin produced PREVIEW-002 in PendingAdminReview. My reports showed both references. Officer preview showed only task 001. Pointer placement, mobile layout, UI-08 and UI-10 were not repeated in this run.
+- Local GET /api/health/ failed to connect and the retry timed out. Postman requests were not executed. No live login, permissions, routing, database writes or participant results verified.

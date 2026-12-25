@@ -20,3 +20,6 @@ Ask 3 to 5 consenting participants to try the CivSync report flow on the develop
 | P5 (optional) | Not tested | | | |
 
 No participant results are recorded yet. These observations assess UI usability only. Repeat against the real API once the backend is integrated.
+
+## Facilitator notes
+Start each trial with a fresh preview. Ask the participant to describe what they expect before acting. Give no directions until they ask for help. Record the first obstacle, elapsed time and any hint per task. Mark independent, assisted or incomplete. Ask them to reopen once, resolve again, then confirm and explain what Closed means. Finally ask them to file Other and explain why the officer list has only one task. Ask whether they believe any data was saved. Record misunderstandings separately from network or tile failures. Reset after each trial.

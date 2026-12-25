@@ -19,15 +19,15 @@ Status values: **Done** (built and tested), **Built** (built, not yet tested by 
 
 | Use case | Module | Increment | Scope | Status |
 |---|---|---|---|---|
-| UC-01 Register Account | accounts | 1 | MVP | Next |
-| UC-02 Log In | accounts | 1 | MVP | Next |
+| UC-01 Register Account | accounts | 1 | MVP | Built (forms), Next (accounts API) |
+| UC-02 Log In | accounts | 1 | MVP | Built (forms), Next (accounts API) |
 | UC-03 Reset Password | accounts | 1 | Stretch | Later |
-| UC-04 Submit Report (manual category) | reports | 3 | MVP | Next |
+| UC-04 Submit Report (manual category) | reports | 3 | MVP | Built (simulation), Next (live) |
 | UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
-| UC-06 Track Report | reports | 3 | MVP | Later |
-| UC-07 Confirm Resolution | incidents | 5 | MVP | Later |
-| UC-08 View Assigned Work | tasks | 4 | MVP | Later |
-| UC-09 Process Departmental Task | tasks | 4 | MVP | Later |
+| UC-06 Track Report | reports | 3 | MVP | Built (simulation), Later (live) |
+| UC-07 Confirm Resolution | incidents | 5 | MVP | Built (simulation), Later (live) |
+| UC-08 View Assigned Work | tasks | 4 | MVP | Built (simulation), Later (live) |
+| UC-09 Process Departmental Task | tasks | 4 | MVP | Built (simulation), Later (live) |
 | UC-10 Link Related Reports | incidents | 5 | Next semester | Next semester |
 | UC-11 Unlink Report | incidents | 5 | Next semester | Next semester |
 | UC-12 Request Additional Department | tasks | 4 | Next semester | Next semester |
@@ -87,3 +87,6 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; live report and task APIs are not implemented on this branch.
 
 Frontend demo instructions: `docs/demo_frontend.md`. Frontend validation and planned integration checks: `docs/testing/frontend_test_cases.md`.
+
+### Hamza Shahid, 25 December 2026
+[WBS 2.6 wireframes](wireframes.md) map to pages/citizen, pages/officer and pages/admin under frontend/src. UC-01/02 use api/client.ts and auth/AuthContext.tsx with mocked adapter checks in frontend/tests/client.test.mjs. UC-04/06/07/08/09 share preview/WorkflowPreviewContext.tsx and preview/workflow.ts. WorkflowGateway in types/workflow.ts describes UI needs only. No server payloads or new URLs have been agreed. See [test evidence](testing/frontend_test_cases.md), [UAT](testing/user_acceptance_checklist.md) and [WBS 6.5](demo_frontend.md).

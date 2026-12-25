@@ -30,6 +30,17 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only; API pending) |
 | 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Later |
 
+## Hamza Shahid | 25 December 2026
+
+| WBS | Deliverable | Status |
+|---|---|---|
+| 2.6 | [Citizen, officer and administrator sketches](wireframes.md) | Done |
+| 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | In progress (simulated workflow verified, live APIs pending) |
+| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health unreachable, accounts planned, remaining contracts absent) |
+| 5.4 | [Frontend checks](testing/frontend_test_cases.md) | In progress (13 automated checks and keyboard preview verified, integration pending) |
+| 5.9 | [Usability protocol](testing/user_acceptance_checklist.md) | In progress (no participants yet) |
+| 6.5 | [Frontend demo and recovery guide](demo_frontend.md) | Done for preview |
+
 ## Stretch (only if the MVP works)
 Nearby search and join (UC-05), photographs, password reset with console email (UC-03), in-app notifications, daily closing command.
 

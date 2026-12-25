@@ -47,6 +47,38 @@
               }
             }
           ]
+        },
+        {
+          "name": "Reject unsupported method on GET-only health check",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health",
+                ""
+              ]
+            },
+            "description": "Empty request. Django health accepts GET only. No record is created."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Method rejected', function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

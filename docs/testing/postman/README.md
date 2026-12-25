@@ -10,3 +10,8 @@ Import `CivSync-MVP.postman_collection.json` into Postman using Import > File.
 6. Reports, tasks and confirmation use the new API contracts from docs/api.md when documented. Add their positive and negative tests in this collection rather than guessing routes.
 
 The repository currently implements health only. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. These are prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
+
+## 25 December review
+Folder 01 pairs GET health (200, status ok) with an empty POST to that same URL (405 expected from the GET-only view in backend/civsync/views.py). Keep both unauthenticated. The negative case checks the method restriction. It adds no route. Local health was unreachable in this run. JSON and script syntax were checked offline only.
+
+Keep folder 02 separate until accounts ships. Verify registration returns Citizen, then check invalid fields, incorrect password, missing bearer and invalid refresh alongside successful login, profile and refresh. Confirm exact error codes with the owner. Once contracts exist, use separate test accounts to verify another citizen's report and a different department's task cannot be read or changed. Check that denied operations leave history unchanged.
