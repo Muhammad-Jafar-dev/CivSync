@@ -35,6 +35,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | WBS | Deliverable | Status |
 |---|---|---|
 | 2.6 | [Citizen, officer and administrator sketches](wireframes.md) | Done |
+| 4.7 | [Offline category classifier experiment](../backend/ai/EXPERIMENT.md) | In progress (synthetic starter samples and trained baseline; real data and API pending; excluded from core MVP) |
 | 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | In progress (simulated workflow verified, live APIs pending) |
 | 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, remaining contracts absent) |
 | 5.4 | [Frontend checks](testing/frontend_test_cases.md) | In progress (13 automated checks and keyboard preview verified, integration pending) |

@@ -90,3 +90,5 @@ Frontend demo instructions: `docs/demo_frontend.md`. Frontend validation and pla
 
 ### Hamza Shahid, 25 December 2026
 [WBS 2.6 wireframes](wireframes.md) map to pages/citizen, pages/officer and pages/admin under frontend/src. UC-01/02 use api/client.ts and auth/AuthContext.tsx with mocked adapter checks in frontend/tests/client.test.mjs. UC-04/06/07/08/09 share preview/WorkflowPreviewContext.tsx and preview/workflow.ts. WorkflowGateway in types/workflow.ts describes UI needs only. No server payloads or new URLs have been agreed. See [test evidence](testing/frontend_test_cases.md), [UAT](testing/user_acceptance_checklist.md) and [WBS 6.5](demo_frontend.md).
+
+WBS 4.7 offline research: `backend/ai/train.py`, `data/category_samples.csv` and `data/baseline_metrics.json` record a synthetic TF-IDF/logistic-regression baseline. This is not real-data evaluation or a deployed AI service; runtime integration and related-report ranking remain later work.
