@@ -1,0 +1,93 @@
+# CivSync task board
+
+This is the one authoritative task list. `docs/progress.md` is the short summary for the team and the report. When the two differ, this file wins. Merge them after Hamza's branch lands (T-00).
+
+**Status values:** BACKLOG, READY, IN_PROGRESS, BLOCKED, IMPLEMENTED (code written), VERIFIED (checked against the acceptance criteria), DONE (merged into develop), DEFERRED.
+
+**Priority:** P0 needed for the demo, P1 worth doing before the demo, P2 can wait.
+
+**Owners** follow `docs/CONVENTIONS.md`. Where proposal DEC-020 would change the owner, it says so.
+
+## Critical path
+
+```
+T-00 merge frontend ──┐
+T-01 accounts API ────┼──> T-08 frontend live connection ──> T-10 end-to-end demo run
+T-02 categories API ──┤
+T-03 API contract ──> T-04 submit report ──> T-05 my reports
+                  └─> T-06 officer tasks ──> T-07 confirm or reopen
+```
+
+T-01, T-02 and T-03 can run **at the same time** on three laptops.
+
+## Active tasks
+
+| ID | P | Task | Owner | Status | Depends on |
+|---|---|---|---|---|---|
+| T-00 | P0 | Merge Hamza's frontend work into develop | Hamza (author), Jafar (reviewer) | READY | none |
+| T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat | READY | none |
+| T-02 | P0 | Category list API for the report form | Ziafat | READY | none |
+| T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | READY | none |
+| T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | BLOCKED by T-03 | T-03 |
+| T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | BACKLOG | T-04 |
+| T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Jafar (Ziafat if DEC-020 is approved) | BACKLOG | T-03, T-04 |
+| T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | BACKLOG | T-06 |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | BACKLOG | T-00, T-01, T-03, then each API |
+| T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | BACKLOG | T-04, T-06 |
+| T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
+| T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |
+| T-12 | P2 | Update the ownership table in `docs/CONVENTIONS.md` once DEC-020 is decided | Jafar | BLOCKED by team decision | DEC-020 |
+| T-13 | P2 | Record DEC-016 as Approved and add the commit message standard to `docs/CONVENTIONS.md` | Jafar | READY (after T-00) | T-00 |
+| T-14 | P2 | Fix the 3 lint warnings (`AuthContext.tsx`, `WorkflowPreviewContext.tsx`) | Hamza | BACKLOG | T-00 |
+
+## Acceptance criteria
+
+**T-00 Merge frontend.** One PR from `feature/5.2-api-test-prep`, which already contains the other three branches. The reviewer runs `npm ci`, `node --test tests/*.test.mjs` and `npm run build` in `frontend`. Merge with "Create a merge commit", never squash. Afterwards, delete the four branches.
+
+**T-01 Accounts API.** Files: `accounts/serializers.py`, `views.py`, `urls.py`, `tests.py`. Use simplejwt for login and refresh.
+- `POST /api/auth/register/` returns 201 with exactly `{id, name, email, role}`. `role` is always `"Citizen"`, even if the request sends another role.
+- `POST /api/auth/login/` with email and password returns `{access, refresh}`. A wrong password gives 401.
+- `POST /api/auth/refresh/` returns `{access}`.
+- `GET /api/auth/me/` returns `{id, name, email, role, department}` and gives 401 without a token.
+- Tests for each of these. The frontend checks these exact field names (see `docs/context/SYSTEM.md`, section 6.1).
+
+**T-02 Categories API.** `GET /api/configuration/categories/` returns the active categories, `[{id, name, description}]`, including Other. Logged-in users only.
+
+**T-03 API contract.** Hamza and Jafar approve the endpoint table in `docs/api.md`, using the proposal in `docs/context/SYSTEM.md`, section 6.3 as the starting point. Confirm DEC-024.
+
+**T-04 Submit report.** The logic goes in `reports/services.py` (`submit_report`), with a thin view.
+- Find the active service area that contains the pin (shapely), then the rule for that category and area.
+- Inside `transaction.atomic()`, create the Incident (Open), the Report (LinkedToIncident) and the DepartmentalTask (Assigned), plus StatusHistory rows.
+- Category Other, a pin outside every area, or no rule creates the Incident and a Report with status PendingAdminReview, and **no task**.
+- Description must be 10 to 1000 characters.
+- A forced error inside the transaction leaves no rows.
+- Tests: demo sample reports S1 to S16 give their expected result (the `sample_reports` list in `backend/configuration/fixtures/demo_data.json`, each with its expected result).
+
+**T-05 My reports.** A citizen sees only their own reports, paginated. The detail view includes the incident status, the task status per department and the status history. Another citizen's report gives 404 or 403.
+
+**T-06 Officer tasks.** An officer sees only tasks of their own department. The allowed moves are Assigned to Accepted, Accepted to InProgress, and InProgress to Resolved. Each move writes StatusHistory. The incident status follows its tasks, as in `docs/CONVENTIONS.md` section 3: InProgress when a task is accepted, Resolved when all tasks that aren't cancelled are resolved.
+
+**T-07 Confirm or reopen.** A linked citizen confirms a Resolved incident, which becomes Closed (MVP: one citizen per incident), and the report becomes Closed. "Still unresolved" makes the incident Reopened and its resolved tasks Reopened. Both write StatusHistory.
+
+**T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes.
+
+**T-10 Demo run.** Follow the demo script in `docs/context/PROJECT.md`, section 8 on one laptop with a freshly seeded database. Every step gives the expected result.
+
+## Stretch (only after T-10 passes)
+
+| ID | Task | Owner |
+|---|---|---|
+| T-20 | Nearby search and join an existing incident (UC-05, 300 m, same category, open statuses) | Jafar |
+| T-21 | Photographs (up to 3, JPG or PNG, 5 MB, stored before the transaction) | Jafar, Hamza |
+| T-22 | Password reset with console email (UC-03) | Ziafat |
+| T-23 | In-app notifications list | Ziafat, Hamza |
+| T-24 | Daily command that closes incidents resolved for 7 days | Jafar |
+| T-25 | Connect the AI category suggestion (experiment exists in `backend/ai/`) | Hamza |
+
+## Done
+
+| ID | Task | Evidence |
+|---|---|---|
+| D-01 | Foundation: backend, six modules, models, migrations, admin, frontend skeleton | develop 46dcc69, c1b09a8 |
+| D-02 | Demo data version 6 and the seed command | develop eaa72e5 (PR #1) |
+| D-03 | Jafar's laptop setup | Team confirmation, 25 Dec |
