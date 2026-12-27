@@ -1,0 +1,46 @@
+# How CivSync works
+
+One entry for each finished feature: the request flow, the files and functions, and the rules it enforces. Addresses, fields and errors are in `docs/api.md`.
+
+## T-01 Accounts API (WBS 4.1, UC-01, UC-02)
+
+All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/urls.py`. All files below are in `backend/accounts`.
+
+**The email rule:** `UserManager.normalize_email()` in `models.py` removes outer spaces and changes the email to lowercase. Registration, login, the login limit, the admin user form (`UserAdminForm.clean_email()` in `admin.py`) and `create_user()` all use it (DEC-026).
+
+### Register: `POST /api/auth/register/`
+
+1. `urls.py` sends the request to `RegisterView` in `views.py`. No login is needed.
+2. `RegisterSerializer` checks that name, email and password are present and valid. It ignores every other field, such as role.
+3. The view calls `register_citizen()` in `services.py`, which cleans the email.
+4. `email_is_taken()` looks for the same email, ignoring capitals.
+5. `password_problems()` runs Django's password validators and compares the password with the name and email.
+6. `User.objects.create_user()` in `models.py` stores the password as a hash and saves the user. The role is always Citizen.
+7. If another request saved the same email a moment earlier, the database refuses the second one and the service returns the normal 400 `email` error.
+8. `RegisteredUserSerializer` returns id, name, email and role with status 201.
+
+### Login: `POST /api/auth/login/`
+
+1. `urls.py` sends the request to `LoginView`, which extends the simplejwt login view.
+2. `LoginRateThrottle` in `throttles.py` counts the attempt first. After 10 attempts in one minute for the same IP address and email, the answer is 429.
+3. The counter is kept per server process, so a shared cache is needed when several server workers run.
+4. `LoginSerializer` cleans the email and keeps the password exactly as typed.
+5. simplejwt asks Django to find the `User` and check the password hash. There is no function of ours in `services.py` for this step.
+6. Wrong details and inactive accounts both give 401 with the same message.
+7. The answer holds an access token (30 minutes) and a refresh token (1 day).
+
+### Refresh: `POST /api/auth/refresh/`
+
+1. `urls.py` sends the request to `RefreshView`, which extends the simplejwt refresh view.
+2. `RefreshSerializer` lets simplejwt check the signature, the type and the expiry time of the refresh token.
+3. simplejwt then loads the `User` and checks that the account is active. No function in `services.py` is needed.
+4. An invalid or expired token, or an inactive or deleted account, gives 401.
+5. The answer holds a new access token. The refresh token stays the same.
+
+### Current user: `GET /api/auth/me/`
+
+1. The frontend sends the access token in the `Authorization: Bearer` header.
+2. `JWTAuthentication` (set in `settings.py`) checks the token and loads the `User`. No token or an invalid token gives 401.
+3. `urls.py` sends the request to `CurrentUserView`, which allows only logged-in users.
+4. `CurrentUserSerializer` shapes the answer: id, name, email, role and department. No function in `services.py` is needed, because the view only returns the logged-in user.
+5. Department is the id and name for an officer, and null for everyone else.

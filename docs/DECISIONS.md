@@ -34,6 +34,7 @@ Rules for this file:
 | DEC-017 | Dec 2026 | Service area boundaries are GeoJSON in a JSON field, checked with shapely. Areas must not overlap | No PostGIS needed | PostGIS | ACCEPTED |
 | DEC-018 | Dec 2026 | Nearby search: same category, incident status Open, InProgress or Reopened, within 300 m | Report chapter 4 | Text similarity alone | ACCEPTED (stretch T-20) |
 | DEC-024 | 26 Dec 2026 | Every report gets an incident, even when it goes to PendingAdminReview with no task, because `Report.incident` is required in the model | Found in the code (`reports/models.py`) | A report without an incident | REQUIRES_REVIEW (confirm in T-03) |
+| DEC-026 | 27 Dec 2026 | Accounts API rules. (1) Emails are trimmed and lowercased everywhere by one rule, `UserManager.normalize_email()`, which registration, login, the login limit, the Django admin user form and `create_user()` (so also `createsuperuser`) all use. (2) `/api/auth/me/` returns `department` as `{id, name}` for officers and null for others. (3) Django's password validators are kept, and the password is also compared with the user's name and email. (4) At most 10 login attempts per minute for the same IP address and email, then 429. The counter is kept per server process, so a shared cache is needed when several server workers run | One account per email, clear errors, protection against password guessing | Emails that differ only by capitals, a department id alone, a limit in `settings.py` | ACCEPTED |
 
 ## Process and team
 
@@ -44,7 +45,7 @@ Rules for this file:
 | DEC-021 | 25 Dec 2026 | Git: `main` is stable, `develop` is joined work, branches named `feature/<WBS>-<name>`. Every change goes through a PR. Reviews: Jafar reviews Hamza, Hamza reviews Ziafat, Ziafat reviews Jafar. Commit message: `<WBS> <verb> <what>`. Merge with a merge commit, never squash | No conflicts, traceable history | Pushing to develop directly | ACCEPTED |
 | DEC-022 | 25 Dec 2026 | Commits and tracked repository files never name an AI tool or carry an AI co-author line. AI instruction files stay local on each laptop | Team preference | Committing AI instruction files | ACCEPTED |
 | DEC-023 | 25 Dec 2026 | Laptop versions: Python 3.14, Node.js 24 LTS, PostgreSQL 17 (16 to 18 work). Each person's `.env` holds their own DB password and port. All use the same `DEMO_PASSWORD`, shared privately | Same behaviour on every laptop | Python 3.13 (no new Windows installers), 3.15 (not supported by Django 5.2), Node 26 (too new) | ACCEPTED |
-| DEC-025 | 25 Dec 2026 | Frontend development preview with simulated data under `/preview`, left out of production builds. Tokens are kept per browser tab (sessionStorage) | Lets the screens be shown before the APIs exist | none recorded | PROPOSED (in Hamza's unmerged branch, accepted when T-00 merges) |
+| DEC-025 | 25 Dec 2026 | Frontend development preview with simulated data under `/preview`, left out of production builds. Tokens are kept per browser tab (sessionStorage) | Lets the screens be shown before the APIs exist | none recorded | ACCEPTED (T-00 merged, PR #3) |
 
 ## Lessons learned (do not repeat these)
 

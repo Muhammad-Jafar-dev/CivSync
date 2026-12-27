@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Checked against develop eaa72e5 and Hamza's branch 94d499a on 26 Dec 2026. Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Checked against develop eaa72e5 and Hamza's branch 94d499a on 26 Dec 2026. Hamza's branch is now in develop (PR #3, c18a7e5). The accounts parts were updated for T-01 on 27 Dec 2026. Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -58,12 +58,13 @@ Don't upgrade anything before the demo.
 | `backend/civsync/settings.py` | Settings read from `.env`, DRF, JWT, CORS, time zone Asia/Karachi, 20 items per page | Jafar |
 | `backend/civsync/urls.py` | Module prefixes: `api/` for accounts, `api/configuration/`, `api/reports/`, `api/incidents/`, `api/tasks/`, `api/ai/`, and `api/health/` | Jafar |
 | `backend/<module>/models.py` | The tables (section 4) | Module owner |
-| `backend/<module>/services.py` | Business logic. Currently empty shells, except `configuration/services.py`, which has `validate_boundary()` and `find_overlapping_area()` | Module owner |
-| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Currently empty (`urlpatterns = []`) | Module owner |
+| `backend/<module>/services.py` | Business logic. Built: `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`validate_boundary()`, `find_overlapping_area()`). The others are empty shells | Module owner |
+| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01). Empty in the other modules (`urlpatterns = []`) | Module owner |
+| `backend/accounts/throttles.py` | `LoginRateThrottle`: 10 login attempts per minute for each IP address and email | Ziafat |
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 13 tests (configuration, accounts, reports) | Module owner |
+| `backend/*/tests.py` | 42 tests (configuration, accounts, reports) | Module owner |
 | `backend/ai/` | Empty module shell. Hamza's branch adds an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). On Hamza's branch: tokens in sessionStorage, automatic refresh | Hamza |
 | `frontend/src/App.tsx` | Routes (section 7) | Hamza |
@@ -104,8 +105,8 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 13 tests OK on develop, 26 Dec [RUN] |
-| backend | `python manage.py makemigrations --check --dry-run` | No changes, 26 Dec [RUN] |
+| backend (venv active) | `python manage.py test` | 42 tests OK on `feature/4.1-accounts-api`, 27 Dec [RUN] |
+| backend | `python manage.py makemigrations --check --dry-run` | No changes, 27 Dec [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 13 pass on Hamza's branch 94d499a, 26 Dec [RUN] |
 | frontend | `npm run build` | Passes on 94d499a, 26 Dec [RUN] |
 | frontend | `npm run lint` | 3 warnings, 0 errors on 94d499a, 26 Dec [RUN] |
@@ -118,7 +119,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 | Method | URL | Status |
 |---|---|---|
 | GET | `/api/health/` | Built |
-| POST | `/api/auth/register/`, `/api/auth/login/`, `/api/auth/refresh/`; GET `/api/auth/me/` | Agreed in `docs/api.md`, **not built** (T-01) |
+| POST | `/api/auth/register/`, `/api/auth/login/`, `/api/auth/refresh/`; GET `/api/auth/me/` | Built (T-01), not merged yet. Details in `docs/api.md` |
 
 **What Hamza's frontend checks** (`src/api/auth.ts`, `src/auth/sessionValidation.ts`). The backend must match these exactly:
 - `register` → status **201**, body has `id` (positive integer), `name`, `email` and `role` equal to `"Citizen"`. The frontend sends only `name`, `email` and `password`, with a password of at least 8 characters.
@@ -152,7 +153,7 @@ Errors follow `docs/CONVENTIONS.md` section 5. Once agreed, copy the final versi
 | Route | Who | Page | Data source today |
 |---|---|---|---|
 | `/` | anyone | HomePage: health badge and links | `/api/health/` |
-| `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (not built yet, so shows "service not available") |
+| `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (built in T-01, not yet tested together with these pages) |
 | `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Needs T-04, T-05 (T-08) |
 | `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | Needs T-06 (T-08) |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |

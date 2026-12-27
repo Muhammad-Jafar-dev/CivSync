@@ -1,6 +1,13 @@
 """
 API layer: Accounts module (UC-01 to UC-03). Routes of this module.
 """
+from django.urls import path
 
-# Add routes with django.urls.path as features are built.
-urlpatterns = []
+from .views import CurrentUserView, LoginView, RefreshView, RegisterView
+
+urlpatterns = [
+    path("auth/register/", RegisterView.as_view(), name="auth-register"),
+    path("auth/login/", LoginView.as_view(), name="auth-login"),
+    path("auth/refresh/", RefreshView.as_view(), name="auth-refresh"),
+    path("auth/me/", CurrentUserView.as_view(), name="auth-me"),
+]
