@@ -8,7 +8,7 @@ type Preview = {
   reports: PreviewReport[]
   report: PreviewReport | null
   create: (draft: ReportDraft) => string
-  advance: () => void
+  advance: (workNote?: string) => void
   confirm: (resolved: boolean) => void
   reset: () => void
 }
@@ -34,7 +34,7 @@ export function WorkflowPreviewProvider({ children }: { children: ReactNode }) {
       setReports(items => [item, ...items])
       return reference
     },
-    advance: () => update(advancePreview),
+    advance: workNote => update(item => advancePreview(item, workNote)),
     confirm: resolved => update(item => confirmPreview(item, resolved)),
     reset: () => setReports([]),
   }}>{children}</Context.Provider>

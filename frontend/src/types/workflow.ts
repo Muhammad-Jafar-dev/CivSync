@@ -1,15 +1,16 @@
 export type Coordinates = { lat: number; lng: number }
 export type ReportDraft = { category: string; description: string; pin: Coordinates | null }
 export type IncidentStatus = 'Open' | 'InProgress' | 'Resolved' | 'Reopened' | 'Closed'
-export type TaskStatus = 'Assigned' | 'Accepted' | 'InProgress' | 'Resolved' | 'Reopened'
+export type TaskStatus = 'Assigned' | 'Accepted' | 'InProgress' | 'Resolved' | 'Reopened' | 'Cancelled'
 export type ReportStatus = 'Submitted' | 'PendingAdminReview' | 'LinkedToIncident' | 'Closed'
-export type TimelineEntry = { label: string; time: string }
+export type TimelineEntry = { label: string; time: string; note?: string }
 export type PreviewReport = {
   reference: string
   draft: ReportDraft
   reportStatus: ReportStatus
-  incidentStatus: IncidentStatus | null
+  incidentStatus: IncidentStatus
   taskStatus: TaskStatus | null
+  workNote: string | null
   history: TimelineEntry[]
 }
 
@@ -23,5 +24,6 @@ export interface WorkflowGateway<Id, Category, Submission, Reports, Report, Task
   respond(incidentId: Id, resolved: boolean): Promise<void>
   departmentTasks(page: number): Promise<Tasks>
   task(id: Id): Promise<Task>
-  act(taskId: Id, action: 'accept' | 'start' | 'resolve'): Promise<Task>
+  act(taskId: Id, action: 'accept' | 'start'): Promise<Task>
+  act(taskId: Id, action: 'resolve', workNote: string): Promise<Task>
 }

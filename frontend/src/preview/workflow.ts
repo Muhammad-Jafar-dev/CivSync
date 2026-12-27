@@ -14,14 +14,22 @@ export function validateDraft(draft: ReportDraft): string {
   return ''
 }
 
-function entry(label: string) { return { label, time: new Date().toISOString() } }
+function entry(label: string, note?: string) {
+  return { label, time: new Date().toISOString(), ...(note ? { note } : {}) }
+}
 
 // UI-only illustration: never use this function to decide real routing.
 export function makePreview(draft: ReportDraft): PreviewReport {
-  if (draft.category === 'other') { return { reference: 'PREVIEW-001', draft, reportStatus: 'PendingAdminReview', incidentStatus: null, taskStatus: null, history: [entry('Report submitted (preview)'), entry('Pending administrator review (Other category)')] } }
+  if (draft.category === 'other') {
+    return {
+      reference: 'PREVIEW-001', draft,
+      reportStatus: 'PendingAdminReview', incidentStatus: 'Open', taskStatus: null, workNote: null,
+      history: [entry('Report submitted (preview)'), entry('Pending Admin Review (Other category)')],
+    }
+  }
   return {
     reference: 'PREVIEW-001', draft,
-    reportStatus: 'LinkedToIncident', incidentStatus: 'Open', taskStatus: 'Assigned',
+    reportStatus: 'LinkedToIncident', incidentStatus: 'Open', taskStatus: 'Assigned', workNote: null,
     history: [entry('Report submitted (preview)'), entry('Example department assigned (simulated)')],
   }
 }
@@ -33,16 +41,32 @@ export function nextTaskAction(status: TaskStatus): TaskStatus | null {
   return null
 }
 
-export function advancePreview(report: PreviewReport): PreviewReport {
-  if (!report.taskStatus) return report
+export function citizenStatus(report: PreviewReport): string {
+  return report.reportStatus === 'PendingAdminReview' ? 'Pending Admin Review' : report.incidentStatus
+}
+
+export function canConfirmPreview(report: PreviewReport): boolean {
+  return report.reportStatus === 'LinkedToIncident'
+    && report.incidentStatus === 'Resolved'
+    && report.taskStatus === 'Resolved'
+    && Boolean(report.workNote?.trim())
+}
+
+export function advancePreview(report: PreviewReport, workNote = ''): PreviewReport {
+  if (!report.taskStatus || report.reportStatus !== 'LinkedToIncident') return report
   const next = nextTaskAction(report.taskStatus)
-  if (!next || report.reportStatus === 'Closed') return report
-  return { ...report, taskStatus: next, incidentStatus: next === 'Resolved' ? 'Resolved' : 'InProgress',
-    history: [...report.history, entry('Task: ' + next)] }
+  if (!next) return report
+  const note = workNote.trim()
+  if (next === 'Resolved' && !note) return report
+  return {
+    ...report, taskStatus: next, incidentStatus: next === 'Resolved' ? 'Resolved' : 'InProgress',
+    workNote: next === 'Resolved' ? note : report.workNote,
+    history: [...report.history, entry('Task: ' + next, next === 'Resolved' ? note : undefined)],
+  }
 }
 
 export function confirmPreview(report: PreviewReport, resolved: boolean): PreviewReport {
-  if (report.incidentStatus !== 'Resolved' || report.taskStatus !== 'Resolved' || report.reportStatus !== 'LinkedToIncident') return report
+  if (!canConfirmPreview(report)) return report
   return { ...report, reportStatus: resolved ? 'Closed' : 'LinkedToIncident',
     incidentStatus: resolved ? 'Closed' : 'Reopened', taskStatus: resolved ? 'Resolved' : 'Reopened',
     history: [...report.history, entry(resolved ? 'Citizen confirmed resolution (preview)' : 'Citizen reported unresolved (preview)')] }

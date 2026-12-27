@@ -47,3 +47,6 @@ Nearby search and join (UC-05), photographs, password reset with console email (
 
 ## Next semester
 Link and unlink reports, department requests, task return, admin review, monitoring, React admin portal, AI category suggestion, Gmail password reset, load test.
+
+## 27 December 2026 | Hamza's local MVP clarification
+WBS 4.9 and 4.10: required resolution work note, citizen note and timeline, same-task resume and explicit Pending Admin Review in development preview. Live API integration still pending. Second unresolved admin escalation and assigning a department from Django admin review are next semester.

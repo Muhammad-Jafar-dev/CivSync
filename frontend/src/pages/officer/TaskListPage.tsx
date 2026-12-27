@@ -13,6 +13,6 @@ export default function TaskListPage() {
         <p className="mt-2 font-medium">{categories.find(([code]) => code === report.draft.category)?.[1]}</p>
         <p className="mt-1 text-sm text-slate-600">Example department (simulated assignment)</p>
         <p className="mt-4 text-sm font-semibold text-teal-800">View task details</p>
-      </Link>) : <div className="rounded-xl border border-slate-200 bg-white p-6">{preview.reports.length > 0 ? 'Awaiting administrator review. No tasks assigned.' : <>No simulated task yet. <Link to="/preview/report" className="font-semibold text-teal-800 underline">Create a preview report</Link>.</>}</div>}
+      </Link>) : <div className="rounded-xl border border-slate-200 bg-white p-6">No simulated tasks assigned. <Link to="/preview/report" className="font-semibold text-teal-800 underline">Create a preview report</Link>.</div>}
   </WorkflowLayout>
 }
