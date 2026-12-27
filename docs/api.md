@@ -8,18 +8,43 @@ Endpoints are designed here at the start of each increment, before they are buil
 |---|---|---|---|
 | GET | `/api/health/` | Anyone | `{"status": "ok"}` |
 
-## Increment 1: accounts (planned)
+## Increment 1: accounts
+
+Built (T-01):
 
 | Method | URL | Who | Sends | Returns |
 |---|---|---|---|---|
-| POST | `/api/auth/register/` | Anyone | name, email, password | 201: id, name, email, role (always Citizen) |
-| POST | `/api/auth/login/` | Anyone | email, password | access token, refresh token |
-| POST | `/api/auth/refresh/` | Anyone | refresh token | new access token |
-| GET | `/api/auth/me/` | Logged-in user | nothing | id, name, email, role, department |
-| POST | `/api/auth/password-reset/` | Anyone | email | 200 with the same message whether or not the email exists (stretch) |
-| POST | `/api/auth/password-reset/confirm/` | Anyone | uid, token, new password | 200, or 400 if the link is invalid or expired (stretch) |
-| GET | `/api/notifications/` | Logged-in user | nothing | the user's own notifications, paginated (stretch) |
-| PATCH | `/api/notifications/{id}/read/` | Owner only | nothing | 200, marked as read (stretch) |
+| POST | `/api/auth/register/` | Anyone | name, email, password | 201: `{id, name, email, role}`. Role is always Citizen. A role or department in the request is ignored |
+| POST | `/api/auth/login/` | Anyone | email, password | 200: `{access, refresh}` |
+| POST | `/api/auth/refresh/` | Anyone | refresh | 200: `{access}` |
+| GET | `/api/auth/me/` | Logged-in user | nothing | 200: `{id, name, email, role, department}`. Department is `{id, name}` for officers and null for others |
+
+Errors:
+
+| URL | Status | When |
+|---|---|---|
+| register | 400 | A field is missing or invalid, the email is already used, or the password is weak. Messages are listed under `name`, `email` or `password` |
+| login | 400 | A field is missing |
+| login | 401 | Wrong details, or the account is inactive |
+| login | 429 | More than 10 attempts in one minute for the same IP address and email |
+| refresh | 400 | The `refresh` field is missing |
+| refresh | 401 | The token is invalid or expired, or its account is inactive or deleted |
+| me | 401 | No token, or an invalid token |
+
+Rules:
+- Emails are trimmed and lowercased, so capitals never matter. If two registrations with the same email arrive together, the second gets the normal 400 under `email`.
+- Passwords are used exactly as typed, including spaces, but a whitespace-only password is rejected. They are never returned.
+- After upgrading from pre-Accounts-API data, run `python manage.py migrate` before starting the API. Existing emails are normalized without changing account IDs or passwords. If two existing accounts normalize to the same email, migration stops before changing either account; the project team must resolve the conflict explicitly.
+- Every login attempt counts towards the limit, including successful ones. The counter is kept per server process, so a shared cache is needed when several server workers run. The limit uses the connection address, so it must be reviewed if the server runs behind a proxy.
+
+Planned (stretch):
+
+| Method | URL | Who | Sends | Returns |
+|---|---|---|---|---|
+| POST | `/api/auth/password-reset/` | Anyone | email | 200 with the same message whether or not the email exists |
+| POST | `/api/auth/password-reset/confirm/` | Anyone | uid, token, new password | 200, or 400 if the link is invalid or expired |
+| GET | `/api/notifications/` | Logged-in user | nothing | the user's own notifications, paginated |
+| PATCH | `/api/notifications/{id}/read/` | Owner only | nothing | 200, marked as read |
 
 There is no logout endpoint. The frontend deletes the token.
 

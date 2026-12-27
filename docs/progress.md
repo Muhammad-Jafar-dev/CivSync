@@ -18,7 +18,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 ## MVP features
 | WBS | Task | Use case | Owner | Status |
 |---|---|---|---|---|
-| 4.1 | Register, login, token refresh, current user API | UC-01, UC-02 | Ziafat | Next |
+| 4.1 | Register, login, token refresh, current user API | UC-01, UC-02 | Ziafat (covered by Jafar) | In progress (built and tested on `feature/4.1-accounts-api`, review and merge pending) |
 | 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | In progress (forms, JWT session and role routes built; live API integration pending) |
 | 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Next |
 | 4.9 | Report form with map pin and category list | UC-04 | Hamza | In progress (validated UI and dev preview; API pending) |

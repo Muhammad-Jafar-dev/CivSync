@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import admin
 
 from .models import Notification, User
+from .services import EMAIL_TAKEN_MESSAGE, email_is_taken
 
 
 class UserAdminForm(forms.ModelForm):
@@ -13,6 +14,12 @@ class UserAdminForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("name", "email", "role", "department", "is_active")
+
+    def clean_email(self):
+        email = User.objects.normalize_email(self.cleaned_data["email"])
+        if email_is_taken(email, exclude_id=self.instance.pk):
+            raise forms.ValidationError(EMAIL_TAKEN_MESSAGE)
+        return email
 
     def clean(self):
         cleaned = super().clean()

@@ -24,8 +24,8 @@ T-01, T-02 and T-03 can run **at the same time** on three laptops.
 
 | ID | P | Task | Owner | Status | Depends on |
 |---|---|---|---|---|---|
-| T-00 | P0 | Merge Hamza's frontend work into develop | Hamza (author), Jafar (reviewer) | READY | none |
-| T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat | READY | none |
+| T-00 | P0 | Merge Hamza's frontend work into develop | Hamza (author), Jafar (reviewer) | DONE (PR #3, c18a7e5) | none |
+| T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat (covered by Jafar) | IMPLEMENTED | none |
 | T-02 | P0 | Category list API for the report form | Ziafat | READY | none |
 | T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | READY | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | BLOCKED by T-03 | T-03 |
@@ -44,7 +44,7 @@ T-01, T-02 and T-03 can run **at the same time** on three laptops.
 
 **T-00 Merge frontend.** One PR from `feature/5.2-api-test-prep`, which already contains the other three branches. The reviewer runs `npm ci`, `node --test tests/*.test.mjs` and `npm run build` in `frontend`. Merge with "Create a merge commit", never squash. Afterwards, delete the four branches.
 
-**T-01 Accounts API.** Files: `accounts/serializers.py`, `views.py`, `urls.py`, `tests.py`. Use simplejwt for login and refresh.
+**T-01 Accounts API.** Files: `accounts/services.py`, `serializers.py`, `throttles.py`, `views.py`, `urls.py`, `admin.py`, `tests.py`, and the email rule in `models.py`. Use simplejwt for login and refresh. The full contract is in `docs/api.md`, the rules in DEC-026.
 - `POST /api/auth/register/` returns 201 with exactly `{id, name, email, role}`. `role` is always `"Citizen"`, even if the request sends another role.
 - `POST /api/auth/login/` with email and password returns `{access, refresh}`. A wrong password gives 401.
 - `POST /api/auth/refresh/` returns `{access}`.

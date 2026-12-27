@@ -4,10 +4,16 @@ from django.db import models
 
 
 class UserManager(BaseUserManager):
+    @classmethod
+    def normalize_email(cls, email):
+        """The one rule for cleaning emails: no outer spaces, all lowercase (DEC-026)."""
+        return (email or "").strip().lower()
+
     def create_user(self, email, name, password=None, **extra):
+        email = self.normalize_email(email)
         if not email:
             raise ValueError("An email address is required.")
-        user = self.model(email=self.normalize_email(email), name=name, **extra)
+        user = self.model(email=email, name=name, **extra)
         user.set_password(password)  # stored as a hash, never as plain text
         user.save(using=self._db)
         return user
