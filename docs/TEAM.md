@@ -1,0 +1,58 @@
+# CivSync team and coordination
+
+## Members
+
+| Member | Student ID | Main role | Builds (current `CONVENTIONS.md`) | Proposed change (DEC-020) |
+|---|---|---|---|---|
+| Muhammad Jafar Nawaz | 56474 | Project lead, architect, integration owner | `backend/reports`, `backend/incidents`, `backend/tasks`; owns `settings.py`, `civsync/urls.py`, `requirements.txt` | Hands `backend/tasks` to Ziafat and AI to Hamza |
+| Ziafat Hussain | 55062 | Backend developer, testing lead | `backend/accounts`, `backend/configuration`, Django admin, seed data, tests | Also owns `backend/tasks` and permission tests |
+| Hamza Shahid | 54523 | Frontend developer, UI designer | Everything in `frontend/`; owns `package.json` and `package-lock.json` | Also owns `backend/ai` |
+
+Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Islamabad.
+
+**Integration owner:** Jafar. He keeps `docs/STATE.md` and `docs/TASKS.md` current after each merge and decides the order of merges.
+
+## Shared resources (one owner each)
+
+| Resource | Owner | Rule |
+|---|---|---|
+| Models and migrations of an app | Owner of that app | Announce a model change in the group chat first. Small separate PR. Never edit a merged migration |
+| `backend/civsync/settings.py`, `urls.py`, `requirements.txt` | Jafar | Ask before changing |
+| `frontend/package.json`, lock file, `src/api/client.ts`, `App.tsx` routes | Hamza | Ask before changing |
+| `docs/api.md` (API contract) | Endpoint builder and Hamza together | An endpoint is agreed here before it is built. A change after agreement must be announced |
+| `demo_data.json` and `seed_demo` | Ziafat | Changes go through a PR. Everyone runs `seed_demo` after pulling it |
+| `docs/STATE.md`, `docs/TASKS.md`, `docs/DECISIONS.md` | Jafar | Others may add lines in a PR. Jafar resolves conflicts |
+| `docs/team/<name>.md` | That member | Each person edits only their own file |
+
+## Who can work at the same time
+
+| In parallel (safe) | In sequence (wait) |
+|---|---|
+| T-01 accounts API (Ziafat), T-02 categories API (Ziafat), T-03 contract (Jafar and Hamza) | T-04 after T-03. T-06 after T-04 (it needs tasks to exist) |
+| Frontend live auth (Hamza) once T-01 is merged | Frontend live reports and tasks after each API is merged |
+
+Likely conflict points: `backend/civsync/urls.py` (each module's prefix is already there, so it shouldn't need editing), `frontend/src/App.tsx`, and the doc files listed above.
+
+## Review pairs
+
+Jafar reviews Hamza, Hamza reviews Ziafat, Ziafat reviews Jafar.
+
+## Keeping three laptops in sync
+
+1. Start of each work session: `git switch develop`, then `git pull`. Then check whether you need `migrate`, `pip install -r requirements.txt`, `npm install` or `seed_demo` (see `docs/RECOVERY.md`, step 3).
+2. Start a task: `git switch -c feature/<WBS>-<name>`.
+3. Work, commit often, and update your own `docs/team/<name>.md` in the same branch.
+4. Before the PR: `git switch develop`, `git pull`, `git switch feature/...`, `git merge develop --no-edit`, then run the tests.
+5. Push, open a PR into develop, get it reviewed, merge, delete the branch.
+6. After a merge, the integration owner updates `docs/STATE.md` and `docs/TASKS.md`.
+
+Nothing travels between laptops by itself. Files, including these docs, reach the other laptops only through GitHub: commit, push, PR, merge, pull.
+
+**Unfinished work** stays on your feature branch. Push the branch (without opening a PR) if you want a backup. Never put unfinished work on develop.
+
+## One member, two assistants
+
+If you switch between two AI assistants on the same task:
+- use the same project folder and the same branch, so the uncommitted changes stay in place
+- never run both assistants on the same task at the same time
+- before switching, say HANDOVER to the current assistant. If it stopped suddenly, say RECOVER to the new one (see `docs/RECOVERY.md`)
