@@ -1,8 +1,11 @@
 from datetime import timedelta
+from importlib import import_module
 from unittest.mock import patch
 
+from django.apps import apps
 from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
+from django.db import connection
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APITestCase
@@ -144,6 +147,14 @@ class RegisterTests(AccountsAPITestCase):
         response = self.register(password="sanatariq", email="other@example.com")
         self.assertEqual(response.status_code, 400)
         self.assertIn("similar to the name", response.json()["password"][0])
+
+    def test_whitespace_only_password_is_rejected(self):
+        for password in ("        ", " \t  \n  "):
+            with self.subTest(password=password):
+                response = self.register(password=password)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("password", response.json())
+        self.assertEqual(User.objects.count(), 0)
 
     def test_password_spaces_are_kept(self):
         password = f" {PASSWORD} "
@@ -302,3 +313,35 @@ class UserAdminFormTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.admin.refresh_from_db()
         self.assertEqual(self.admin.name, "New name")
+
+
+class NormalizeLegacyEmailsTests(AccountsAPITestCase):
+    """Migration 0002 cleans emails that were saved before the lowercase rule (DEC-026)."""
+
+    def old_user(self, email):
+        user = User(email=email, name="Old User")  # saved directly, so the email is not cleaned
+        user.set_password(PASSWORD)
+        user.save()
+        return user
+
+    def run_migration(self):
+        migration = import_module("accounts.migrations.0002_normalize_existing_emails")
+        with connection.schema_editor() as schema_editor:
+            migration.normalize_existing_emails(apps, schema_editor)
+
+    def test_old_account_keeps_its_id_and_password_and_can_log_in(self):
+        user = self.old_user("Old.User@Example.COM")
+        self.assertEqual(self.login(email="Old.User@Example.COM").status_code, 401)
+        self.run_migration()
+        self.assertEqual(User.objects.get(pk=user.pk).email, "old.user@example.com")
+        response = self.login(email="Old.User@Example.COM")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.me(response.json()["access"]).json()["id"], user.pk)
+
+    def test_two_accounts_with_the_same_email_stop_the_migration_before_any_change(self):
+        emails = ["First@Example.COM", "Sana@Example.COM", "sana@example.com"]
+        for email in emails:
+            self.old_user(email)
+        with self.assertRaisesRegex(RuntimeError, "Email normalization conflict"):
+            self.run_migration()
+        self.assertEqual(list(User.objects.order_by("id").values_list("email", flat=True)), emails)

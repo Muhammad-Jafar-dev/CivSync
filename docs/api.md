@@ -33,7 +33,8 @@ Errors:
 
 Rules:
 - Emails are trimmed and lowercased, so capitals never matter. If two registrations with the same email arrive together, the second gets the normal 400 under `email`.
-- Passwords are used exactly as typed, including spaces. They are never returned.
+- Passwords are used exactly as typed, including spaces, but a whitespace-only password is rejected. They are never returned.
+- After upgrading from pre-Accounts-API data, run `python manage.py migrate` before starting the API. Existing emails are normalized without changing account IDs or passwords. If two existing accounts normalize to the same email, migration stops before changing either account; the project team must resolve the conflict explicitly.
 - Every login attempt counts towards the limit, including successful ones. The counter is kept per server process, so a shared cache is needed when several server workers run. The limit uses the connection address, so it must be reviewed if the server runs behind a proxy.
 
 Planned (stretch):

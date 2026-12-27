@@ -26,7 +26,7 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - Hamza's frontend work (T-00, PR #3): login and register pages, token session, role-protected routes, citizen and officer screens, a Postman collection, test cases, a UAT checklist, wireframes, a demo guide and an offline AI classifier experiment (`backend/ai/train.py`) [CODE]
 
 **Built on `feature/4.1-accounts-api`, not merged yet:**
-- Accounts API (T-01): register, login with an attempt limit, refresh and me [CODE]. 42 backend tests pass, no missing migrations [RUN 27 Dec]. Not yet tested together with the frontend pages
+- Accounts API (T-01): register, login with an attempt limit, refresh and me [CODE]. 45 backend tests pass, no missing migrations [RUN 27 Dec]. Register, login and sign out work with the frontend pages [RUN 27 Dec]. Migration `accounts/0002` cleans old emails, so everyone runs `python manage.py migrate` after the merge
 
 Jafar is covering Ziafat's backend work.
 
@@ -52,7 +52,7 @@ The citizen and officer screens run in a **development preview with simulated da
 
 ## Exact next actions
 
-1. **T-01:** Jafar commits and pushes `feature/4.1-accounts-api` and opens a PR into develop. Hamza reviews it.
+1. **T-01:** PR #4 is open. Hamza found two problems in review (a password of only spaces, and old emails with capitals), and both are fixed. Hamza approves, then Jafar merges.
 2. **T-02:** Jafar, covering for Ziafat, builds the category list API.
 3. **T-03:** Jafar and Hamza agree the report and task API in `docs/api.md`. A ready proposal is in `docs/context/SYSTEM.md`, section 6.3. Then Jafar builds T-04.
 

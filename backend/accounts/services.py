@@ -23,6 +23,9 @@ def email_is_taken(email, exclude_id=None):
 
 def password_problems(password, name, email):
     """Run the password validators from settings.py. Returns a list of messages."""
+    # Reject whitespace-only passwords without stripping spaces from a valid password.
+    if not password.strip():
+        return ["Password cannot be blank."]
     # The standard similarity check covers the email but not our "name" field.
     validators = get_default_password_validators() + [
         UserAttributeSimilarityValidator(user_attributes=("name",)),

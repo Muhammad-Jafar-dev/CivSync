@@ -64,7 +64,7 @@ Don't upgrade anything before the demo.
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 42 tests (configuration, accounts, reports) | Module owner |
+| `backend/*/tests.py` | 45 tests (configuration, accounts, reports) | Module owner |
 | `backend/ai/` | Empty module shell. Hamza's branch adds an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). On Hamza's branch: tokens in sessionStorage, automatic refresh | Hamza |
 | `frontend/src/App.tsx` | Routes (section 7) | Hamza |
@@ -99,13 +99,13 @@ Don't upgrade anything before the demo.
 | DepartmentalTask (`departmental_tasks`) | incident, department, status, field_staff_name, work_note, created_at | |
 | DepartmentRequest (`department_requests`) | incident, department, requested_by, reason, status | Next semester |
 
-The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md` section 3. The migrations are `0001` in each app, plus `incidents/0002`. **Changing a model is a design change** (see `docs/TEAM.md`).
+The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md` section 3. The migrations are `0001` in each app, plus `incidents/0002` and `accounts/0002` (cleans old emails, changes no table). **Changing a model is a design change** (see `docs/TEAM.md`).
 
 ## 5. Verification commands
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 42 tests OK on `feature/4.1-accounts-api`, 27 Dec [RUN] |
+| backend (venv active) | `python manage.py test` | 45 tests OK on `feature/4.1-accounts-api`, 27 Dec [RUN] |
 | backend | `python manage.py makemigrations --check --dry-run` | No changes, 27 Dec [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 13 pass on Hamza's branch 94d499a, 26 Dec [RUN] |
 | frontend | `npm run build` | Passes on 94d499a, 26 Dec [RUN] |
@@ -153,7 +153,7 @@ Errors follow `docs/CONVENTIONS.md` section 5. Once agreed, copy the final versi
 | Route | Who | Page | Data source today |
 |---|---|---|---|
 | `/` | anyone | HomePage: health badge and links | `/api/health/` |
-| `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (built in T-01, not yet tested together with these pages) |
+| `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (T-01, tested together with these pages) |
 | `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Needs T-04, T-05 (T-08) |
 | `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | Needs T-06 (T-08) |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |

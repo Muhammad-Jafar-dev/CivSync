@@ -6,7 +6,7 @@ One entry for each finished feature: the request flow, the files and functions, 
 
 All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/urls.py`. All files below are in `backend/accounts`.
 
-**The email rule:** `UserManager.normalize_email()` in `models.py` removes outer spaces and changes the email to lowercase. Registration, login, the login limit, the admin user form (`UserAdminForm.clean_email()` in `admin.py`) and `create_user()` all use it (DEC-026).
+**The email rule:** `UserManager.normalize_email()` in `models.py` removes outer spaces and changes the email to lowercase. Registration, login, the login limit, the admin user form (`UserAdminForm.clean_email()` in `admin.py`) and `create_user()` all use it (DEC-026). Migration `0002_normalize_existing_emails.py` applies the same rule once to accounts saved earlier. It keeps their ids and passwords, and it stops without changing anything if two accounts would get the same email.
 
 ### Register: `POST /api/auth/register/`
 
@@ -14,7 +14,7 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 2. `RegisterSerializer` checks that name, email and password are present and valid. It ignores every other field, such as role.
 3. The view calls `register_citizen()` in `services.py`, which cleans the email.
 4. `email_is_taken()` looks for the same email, ignoring capitals.
-5. `password_problems()` runs Django's password validators and compares the password with the name and email.
+5. `password_problems()` rejects a password of only spaces, runs Django's password validators and compares the password with the name and email.
 6. `User.objects.create_user()` in `models.py` stores the password as a hash and saves the user. The role is always Citizen.
 7. If another request saved the same email a moment earlier, the database refuses the second one and the service returns the normal 400 `email` error.
 8. `RegisteredUserSerializer` returns id, name, email and role with status 201.
