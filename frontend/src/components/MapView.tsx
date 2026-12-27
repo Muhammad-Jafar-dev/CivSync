@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import L from 'leaflet'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
@@ -22,23 +23,24 @@ type Props = {
   height?: string
 }
 
-function ClickHandler({ onPick }: { onPick?: (point: LatLng) => void }) {
-  useMapEvents({
+function ClickHandler({ onPick, pin }: Props) {
+  const map = useMapEvents({
     click(e) {
       onPick?.({ lat: e.latlng.lat, lng: e.latlng.lng })
     },
   })
+  useEffect(() => { if (pin) map.panTo(pin) }, [map, pin])
   return null
 }
 
 export default function MapView({ pin, onPick, height = '400px' }: Props) {
   return (
-    <MapContainer center={DEFAULT_CENTRE} zoom={13} style={{ height, width: '100%' }}>
+    <MapContainer center={pin ?? DEFAULT_CENTRE} zoom={13} style={{ height, width: '100%' }}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <ClickHandler onPick={onPick} />
+      <ClickHandler pin={pin} onPick={onPick} />
       {pin && <Marker position={pin} />}
     </MapContainer>
   )

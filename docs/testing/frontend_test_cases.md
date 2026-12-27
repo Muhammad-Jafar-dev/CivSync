@@ -1,0 +1,51 @@
+# Frontend test plan (WBS 4.9, 4.10; UC-01, UC-02, UC-04, UC-06, UC-07, UC-08, UC-09)
+
+## Automated unit checks
+Run from frontend: node --test tests/*.test.mjs.
+
+| ID | Check | Location |
+|---|---|---|
+| UI-01 | All supported roles map to distinct landing routes; unknown role rejected | tests/auth.test.mjs |
+| UI-02 | Name, minimum password length, confirmation | tests/auth.test.mjs |
+| UI-03 | Current-user response rejects malformed records and invalid roles | tests/auth.test.mjs |
+| UI-04 | Login token response requires both tokens | tests/auth.test.mjs |
+| UI-05 | Required category, description length, valid map coordinates | tests/workflow.test.mjs |
+| UI-06 | Simulated assigned/accepted/in-progress/resolved and confirm/reopen behavior | tests/workflow.test.mjs |
+| UI-07 | Other category has no simulated assigned task | tests/workflow.test.mjs |
+
+Original run on 25 December 2026 recorded seven passes and a blocked lint attempt. The browser table below includes that earlier run. See the separate rerun below for current coverage.
+
+## Browser and integration test cases
+
+| ID | Scenario | Expected | Status |
+|---|---|---|---|
+| UI-08 | Register with mismatched passwords | Validation error before submission | Passed (isolated local Chrome) |
+| UI-09 | Login with valid demo account | JWT response, /me and correct role route | Blocked: accounts API pending |
+| UI-10 | Attempt protected route without login | Redirect to login | Passed (isolated local Chrome) |
+| UI-11 | Expired access with valid refresh | One refresh, successful retry | Blocked: accounts API pending |
+| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Blocked: accounts API pending |
+| UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
+| UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
+| UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
+| UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Blocked: report API pending |
+| UI-17 | Officer sees own department only, not others | Backend rejects unauthorized records | Blocked: task API pending |
+| UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Blocked: resolution APIs pending |
+
+The preview is exclusively a UI illustration, not evidence of security controls, geospatial routing, database transactions or persistence.
+
+## Repeat checks, 25 December 2026 | WBS 5.2 and 5.4
+- Node 24.24.0, node --test tests/*.test.mjs in frontend ran 13 tests, all passed. Added checks cover blank secrets and IDs, draft boundaries, reopening through closure, shared refresh, repeated 401 and late responses after logout. Axios uses a fake adapter in client.test.mjs.
+- npm.cmd run build passed (507.44 kB JS bundle warning). npm.cmd run lint exited 0 with two component-export warnings and one state-in-effect warning. No security settings changed.
+- Chrome, Vite development mode, keyboard only in a separate window. UI-14 passed with Streetlights and the Golra Mor button. PREVIEW-001 progressed from Assigned through Accepted, InProgress and Resolved. Still unresolved led to Reopened, Resume work, Mark resolved, Confirm resolved and Closed. The timeline retained both resolutions.
+- UI-13 and UI-15 passed. Other without a pin showed a validation error. Adding the demo pin produced PREVIEW-002 in PendingAdminReview. My reports showed both references. Officer preview showed only task 001. Pointer placement, mobile layout, UI-08 and UI-10 were not repeated in this run.
+- Local GET /api/health/ failed to connect and the retry timed out. Postman requests were not executed. No live login, permissions, routing, database writes or participant results verified.
+
+## Local backend verification, later on 25 December 2026
+The earlier health timeout was resolved by completing the local PostgreSQL configuration. Verified fresh civsync_fyp database, applied all migrations, seeded 6 departments, 6 categories, 5 service areas, 22 rules and 10 fictional accounts. Django check passed and all 13 existing backend tests passed in a separate temporary test database. A direct GET /api/health/ returned 200 (status ok); POST returned 405; CORS allowed localhost:5173. GET /api/auth/me/ returned 404, confirming that the account routes are still absent. The seeded administrator password was verified privately using Django authentication. No live account, report, or task API integration has been tested. These direct HTTP checks are not a Postman collection run.
+
+## 27 December 2026: clarified MVP workflow (local frontend only)
+- Resolve must require non-blank work note in UI and preview logic; citizen reads latest note before responding, and both old and new resolution notes remain in history.
+- Reopening preserves the report reference and task identity in the preview; Resume work sets task and incident InProgress. Resolved/Cancelled have no work action. Repeat reopen remains supported in MVP; second-reopen admin escalation is next semester.
+- PendingAdminReview still has an Open incident, no task, no confirmation; citizen report status is prominent, and no task appears for officers.
+- Live API acceptance remains blocked: require server-side work-note validation and citizen report detail to expose the task work note; verify same persisted task ID after reopen. No claim of live routing or database tests from this preview.
+- 27 Dec run: 16/16 frontend tests passed; production build passed; lint 0 errors and the same three warnings. Isolated headless Chrome verified blank/whitespace note disabled, note visible before response, same simulated reference reopened, new note required after resume, both notes retained, closure, and Other pending-review report list with no officer task. Map pin shortcut used; no live network API or DB writes.
