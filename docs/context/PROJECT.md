@@ -122,6 +122,5 @@ Backup plan: if the live system fails, Hamza's frontend preview (`/preview/repor
 | Exact demo date and FYP-I marking criteria | Sets the real deadline | No | Ask the supervisor or coordinator |
 | Full text of the 47 FRs (report chapter 3) | For checking features against requirements | No | It's in the team's report file. Add a copy to `docs/` if useful |
 | The final Table 5.2 (RAM) in the report vs DEC-020 | The report and the repo should agree | No | Team decides DEC-020, then update the report or the repo |
-| Ziafat's laptop setup and any local work | T-01 and T-02 depend on Ziafat | Possibly | Ziafat updates `docs/team/ziafat.md` |
 | Hamza's uncommitted local work, if any | Could be lost or duplicated | No | Hamza checks `git status` |
 | Supervisor informed of the demo-area change and the MVP scope | Avoids surprises at evaluation | No | Mention at the next supervisor meeting |

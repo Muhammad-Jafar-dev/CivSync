@@ -50,7 +50,7 @@ There is no logout endpoint. The frontend deletes the token.
 
 ## Increment 2: configuration (T-02, WBS 4.2)
 
-Implemented on `feature/4.2-categories-api`. Approved contract for FR-06 and UC-04 action 1.1, related to FR-42 and UC-16.
+Built (T-02, PR #5). Approved contract for FR-06 and UC-04 action 1.1, related to FR-42 and UC-16.
 
 `GET /api/configuration/categories/` accepts a JWT Bearer access token from any active
 Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters are required.

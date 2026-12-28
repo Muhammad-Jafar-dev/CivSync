@@ -1,6 +1,6 @@
 # CivSync task board
 
-This is the one authoritative task list. `docs/progress.md` is the short summary for the team and the report. When the two differ, this file wins. Merge them after Hamza's branch lands (T-00).
+This is the one authoritative task list. `docs/progress.md` is the short summary for the team and the report. When the two differ, this file wins.
 
 **Status values:** BACKLOG, READY, IN_PROGRESS, BLOCKED, IMPLEMENTED (code written), VERIFIED (checked against the acceptance criteria), DONE (merged into develop), DEFERRED.
 
@@ -18,7 +18,7 @@ T-03 API contract ──> T-04 submit report ──> T-05 my reports
                   └─> T-06 officer tasks ──> T-07 confirm or reopen
 ```
 
-T-01, T-02 and T-03 can run **at the same time** on three laptops.
+T-00, T-01 and T-02 are done.
 
 ## Active tasks
 
@@ -26,7 +26,7 @@ T-01, T-02 and T-03 can run **at the same time** on three laptops.
 |---|---|---|---|---|---|
 | T-00 | P0 | Merge Hamza's frontend work into develop | Hamza (author), Jafar (reviewer) | DONE (PR #3, c18a7e5) | none |
 | T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat (covered by Jafar) | DONE (PR #4, ad48394) | none |
-| T-02 | P0 | Category list API for the report form (WBS 4.2, Increment 2, FR-06, UC-04) | Ziafat | IMPLEMENTED | none |
+| T-02 | P0 | Category list API for the report form (WBS 4.2, Increment 2, FR-06, UC-04) | Ziafat | DONE (PR #5, 32798c1) | none |
 | T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | READY | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | BLOCKED by T-03 | T-03 |
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | BACKLOG | T-04 |
@@ -37,7 +37,7 @@ T-01, T-02 and T-03 can run **at the same time** on three laptops.
 | T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |
 | T-12 | P2 | Update the ownership table in `docs/CONVENTIONS.md` once DEC-020 is decided | Jafar | BLOCKED by team decision | DEC-020 |
-| T-13 | P2 | Record DEC-016 as Approved and add the commit message standard to `docs/CONVENTIONS.md` | Jafar | READY (after T-00) | T-00 |
+| T-13 | P2 | Add the commit message standard to `docs/CONVENTIONS.md` (DEC-016 was recorded as Approved in PR #5) | Jafar | READY | T-00 |
 | T-14 | P2 | Fix the 3 lint warnings (`AuthContext.tsx`, `WorkflowPreviewContext.tsx`) | Hamza | BACKLOG | T-00 |
 
 ## Acceptance criteria
