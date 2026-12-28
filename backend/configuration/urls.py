@@ -2,5 +2,10 @@
 API layer: Configuration module (UC-14 to UC-18). Routes of this module.
 """
 
-# Add routes with django.urls.path as features are built.
-urlpatterns = []
+from django.urls import path
+
+from .views import CategoryListView
+
+urlpatterns = [
+    path("categories/", CategoryListView.as_view(), name="category-list"),
+]

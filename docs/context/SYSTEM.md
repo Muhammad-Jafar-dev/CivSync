@@ -58,13 +58,13 @@ Don't upgrade anything before the demo.
 | `backend/civsync/settings.py` | Settings read from `.env`, DRF, JWT, CORS, time zone Asia/Karachi, 20 items per page | Jafar |
 | `backend/civsync/urls.py` | Module prefixes: `api/` for accounts, `api/configuration/`, `api/reports/`, `api/incidents/`, `api/tasks/`, `api/ai/`, and `api/health/` | Jafar |
 | `backend/<module>/models.py` | The tables (section 4) | Module owner |
-| `backend/<module>/services.py` | Business logic. Built: `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`validate_boundary()`, `find_overlapping_area()`). The others are empty shells | Module owner |
-| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01). Empty in the other modules (`urlpatterns = []`) | Module owner |
+| `backend/<module>/services.py` | Business logic. Built: `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`). The others are empty shells | Module owner |
+| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01) and configuration (T-02 branch). Empty in the other modules (`urlpatterns = []`) | Module owner |
 | `backend/accounts/throttles.py` | `LoginRateThrottle`: 10 login attempts per minute for each IP address and email | Ziafat |
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 45 tests (configuration, accounts, reports) | Module owner |
+| `backend/*/tests.py` | 63 tests (configuration, accounts, reports) | Module owner |
 | `backend/ai/` | Empty module shell. Hamza's branch adds an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). On Hamza's branch: tokens in sessionStorage, automatic refresh | Hamza |
 | `frontend/src/App.tsx` | Routes (section 7) | Hamza |
@@ -105,7 +105,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 45 tests OK on `feature/4.1-accounts-api`, 27 Dec [RUN] |
+| backend (venv active) | `python manage.py test` | 63 tests OK with --keepdb on `feature/4.2-categories-api`, 29 Dec [RUN] |
 | backend | `python manage.py makemigrations --check --dry-run` | No changes, 27 Dec [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 13 pass on Hamza's branch 94d499a, 26 Dec [RUN] |
 | frontend | `npm run build` | Passes on 94d499a, 26 Dec [RUN] |
@@ -119,7 +119,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 | Method | URL | Status |
 |---|---|---|
 | GET | `/api/health/` | Built |
-| POST | `/api/auth/register/`, `/api/auth/login/`, `/api/auth/refresh/`; GET `/api/auth/me/` | Built (T-01), not merged yet. Details in `docs/api.md` |
+| POST | `/api/auth/register/`, `/api/auth/login/`, `/api/auth/refresh/`; GET `/api/auth/me/` | T-01 merged in PR #4 (ad48394). Details in `docs/api.md` |
 
 **What Hamza's frontend checks** (`src/api/auth.ts`, `src/auth/sessionValidation.ts`). The backend must match these exactly:
 - `register` → status **201**, body has `id` (positive integer), `name`, `email` and `role` equal to `"Citizen"`. The frontend sends only `name`, `email` and `password`, with a password of at least 8 characters.
@@ -128,9 +128,11 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 - Validation errors → 400 with field keys `name`, `email`, `password`, `non_field_errors` or `detail`.
 - The frontend refreshes the access token with `POST /auth/refresh/` and accepts a rotated `refresh` if one is returned.
 
-### 6.2 Configuration (T-02, planned)
+### 6.2 Configuration (T-02, implemented on feature/4.2-categories-api)
 
-`GET /api/configuration/categories/` (logged in) → `[{id, name, description}]`, active categories only. The list is short, so turn pagination off for it.
+`GET /api/configuration/categories/` (logged in) → `[{id, name, description}]`, active categories only. All three authenticated roles receive one array ordered A to Z by name, with Other last when active. Empty results return []. Global pagination stays at 20.
+
+`CategoryListView.get()` uses `get_active_categories()` and read-only `CategorySerializer` with many=True. See docs/api.md for 401 and 405 responses. Increment 2, WBS 4.2 supports FR-06 and UC-04 action 1.1, with FR-42 and UC-16 related.
 
 ### 6.3 Reports, incidents and tasks: PROPOSAL for T-03 (not agreed, not built)
 

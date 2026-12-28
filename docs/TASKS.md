@@ -25,8 +25,8 @@ T-01, T-02 and T-03 can run **at the same time** on three laptops.
 | ID | P | Task | Owner | Status | Depends on |
 |---|---|---|---|---|---|
 | T-00 | P0 | Merge Hamza's frontend work into develop | Hamza (author), Jafar (reviewer) | DONE (PR #3, c18a7e5) | none |
-| T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat (covered by Jafar) | IMPLEMENTED | none |
-| T-02 | P0 | Category list API for the report form | Ziafat | READY | none |
+| T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat (covered by Jafar) | DONE (PR #4, ad48394) | none |
+| T-02 | P0 | Category list API for the report form (WBS 4.2, Increment 2, FR-06, UC-04) | Ziafat | IMPLEMENTED | none |
 | T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | READY | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | BLOCKED by T-03 | T-03 |
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | BACKLOG | T-04 |
@@ -51,7 +51,7 @@ T-01, T-02 and T-03 can run **at the same time** on three laptops.
 - `GET /api/auth/me/` returns `{id, name, email, role, department}` and gives 401 without a token.
 - Tests for each of these. The frontend checks these exact field names (see `docs/context/SYSTEM.md`, section 6.1).
 
-**T-02 Categories API.** `GET /api/configuration/categories/` returns the active categories, `[{id, name, description}]`, including Other. Logged-in users only.
+**T-02 Categories API.** `GET /api/configuration/categories/` returns active categories as `[{id, name, description}]`. All authenticated roles receive one unpaginated array ordered A to Z by name, with Other last when active.
 
 **T-03 API contract.** Hamza and Jafar approve the endpoint table in `docs/api.md`, using the proposal in `docs/context/SYSTEM.md`, section 6.3 as the starting point. Confirm DEC-024.
 

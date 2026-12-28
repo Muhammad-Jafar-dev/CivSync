@@ -15,6 +15,17 @@ Status values: **Done** (built and tested), **Built** (built, not yet tested by 
 | Activity and sequence diagrams (Figures 4.6 to 4.13) | The workflow logic in each module's `services.py` | Built with each feature |
 | Non-functional requirements NFR-01 to NFR-03 | NFR-01: pagination, indexes, stateless JWT API. NFR-02: `accounts/permissions.py` plus object-level checks. NFR-03: one transaction in report submission | Foundation done, rest built with features |
 
+### T-02 category list API (Increment 2)
+
+Ziafat verified WBS 4.2 (Configuration module) against report section 5.1.2.
+The primary links are FR-06 and UC-04 Submit Report, system action 1.1.
+The API supplies active category names and short descriptions. T-08 still needs to display them on the live form.
+FR-42 and UC-16 Manage Categories are related through the records maintained in Django admin.
+This endpoint alone does not complete either requirement or use case.
+
+Figure 4.1 separates the API view and serializer from the service and model.
+Under DEC-016 (Figure 4.17), `get_active_categories()` queries the existing Category model (Figure 4.18).
+
 ## 2. Use cases
 
 | Use case | Module | Increment | Scope | Status |
@@ -82,7 +93,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | 25 Dec 2026 | Django admin is used for configuration in the MVP. React admin screens next semester. Priority this semester is working core logic, not polished screens | None, the API, logic and data follow the design | Approved |
 | 25 Dec 2026 | Demo data finalised by the team: three Rawalpindi Cantonment areas and two Islamabad sectors near Golra Mor, six departments, 22 rules. Replaces the earlier Rawalpindi-only plan, to show routing across authorities at a real boundary | Update the demo data description in the report if it names areas | Approved |
 | 25 Dec 2026 | RCB demo departments renamed to RCB's own section names: RCB Roads becomes RCB Engineering, RCB Lighting becomes RCB Electrical. Routing is unchanged. I-14 garbage under CDA confirmed by a July 2026 source | None | Approved |
-| 25 Dec 2026 | Class diagram operations are built as functions in each module's `services.py`, the usual Django practice | Explain this mapping in Chapter 5 when code is shown | Proposed |
+| 25 Dec 2026 | Class diagram operations are built as functions in each module's `services.py`, the usual Django practice | Explain this mapping in Chapter 5 when code is shown | Approved (DEC-016) |
 | 25 Dec 2026 | Frontend development preview with simulated data, left out of production builds (DEC-025) | None | Approved |
 | 27 Dec 2026 | Accounts API rules: lowercase emails, department as id and name in the current user response, Django password validators kept, and at most 10 login attempts per minute for the same IP address and email (DEC-026) | Mention the login limit under NFR-02 if security measures are listed | Approved |
 
