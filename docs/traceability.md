@@ -30,8 +30,8 @@ Under DEC-016 (Figure 4.17), `get_active_categories()` queries the existing Cate
 
 | Use case | Module | Increment | Scope | Status |
 |---|---|---|---|---|
-| UC-01 Register Account | accounts | 1 | MVP | Built (forms and accounts API), Next (live integration) |
-| UC-02 Log In | accounts | 1 | MVP | Built (forms and accounts API), Next (live integration) |
+| UC-01 Register Account | accounts | 1 | MVP | Built (forms connected to the accounts API) |
+| UC-02 Log In | accounts | 1 | MVP | Built (forms connected to the accounts API) |
 | UC-03 Reset Password | accounts | 1 | Stretch | Later |
 | UC-04 Submit Report (manual category) | reports | 3 | MVP | Built (simulation), Next (live) |
 | UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
@@ -57,8 +57,8 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 
 ## 3. What exists now
 
-- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user) and 45 tests.
-- **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. The accounts API is built, and live integration is pending; portal workflow pages are not yet connected. Citizen form, list, status timeline, confirmation actions and officer task list/detail have a development-only simulated preview with no database writes.
+- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user), the category list API and 63 tests.
+- **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. Register, login and sign out work with the accounts API; portal workflow pages are not yet connected. Citizen form, list, status timeline, confirmation actions and officer task list/detail have a development-only simulated preview with no database writes.
 - **Docs:** README, conventions, API design (Increment 1), progress list, this file, pull request template.
 
 ## 4. Files still to be created

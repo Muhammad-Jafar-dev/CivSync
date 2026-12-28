@@ -4,6 +4,9 @@ Important milestones only, newest first. Each person's detailed log is in `docs/
 
 | Date | Who | Milestone | Evidence |
 |---|---|---|---|
+| 29 Dec 2026 | Ziafat | Category list API merged (T-02) | PR #5, 32798c1 |
+| 28 Dec 2026 | Jafar | Accounts API merged (T-01): register, login, refresh, current user | PR #4, ad48394 |
+| 27 Dec 2026 | Hamza | Frontend screens merged into develop (T-00) | PR #3, c18a7e5 |
 | 26 Dec 2026 | Jafar | Shared working docs created: state, tasks, decisions, team, recovery, context | This file |
 | 25 Dec 2026 | Hamza | Frontend screens pushed on four stacked branches (auth, citizen, officer, test prep). Postman collection, wireframes, demo guide and AI classifier experiment added. 13 frontend tests pass | `feature/5.2-api-test-prep` at 94d499a |
 | 25 Dec 2026 | Jafar | Laptop setup complete: backend, admin and frontend running | Team confirmation |

@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Checked against develop eaa72e5 and Hamza's branch 94d499a on 26 Dec 2026. Hamza's branch is now in develop (PR #3, c18a7e5). The accounts parts were updated for T-01 on 27 Dec 2026. Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 29 Dec 2026 for develop 32798c1 (T-00, T-01 and T-02 merged). Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -59,19 +59,19 @@ Don't upgrade anything before the demo.
 | `backend/civsync/urls.py` | Module prefixes: `api/` for accounts, `api/configuration/`, `api/reports/`, `api/incidents/`, `api/tasks/`, `api/ai/`, and `api/health/` | Jafar |
 | `backend/<module>/models.py` | The tables (section 4) | Module owner |
 | `backend/<module>/services.py` | Business logic. Built: `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`). The others are empty shells | Module owner |
-| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01) and configuration (T-02 branch). Empty in the other modules (`urlpatterns = []`) | Module owner |
+| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01) and configuration (T-02). Empty in the other modules (`urlpatterns = []`) | Module owner |
 | `backend/accounts/throttles.py` | `LoginRateThrottle`: 10 login attempts per minute for each IP address and email | Ziafat |
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
 | `backend/*/tests.py` | 63 tests (configuration, accounts, reports) | Module owner |
-| `backend/ai/` | Empty module shell. Hamza's branch adds an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) | Hamza (DEC-020) |
-| `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). On Hamza's branch: tokens in sessionStorage, automatic refresh | Hamza |
+| `backend/ai/` | Empty module shell, plus an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) that is not connected to the app | Hamza (DEC-020) |
+| `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). Keeps tokens in sessionStorage and refreshes them automatically | Hamza |
 | `frontend/src/App.tsx` | Routes (section 7) | Hamza |
-| `frontend/src/auth/`, `components/ProtectedRoute.tsx` | Session, role checks, role home pages (Hamza's branch) | Hamza |
-| `frontend/src/pages/citizen`, `officer`, `admin` | Portal pages (Hamza's branch) | Hamza |
+| `frontend/src/auth/`, `components/ProtectedRoute.tsx` | Session, role checks, role home pages | Hamza |
+| `frontend/src/pages/citizen`, `officer`, `admin` | Portal pages | Hamza |
 | `frontend/src/preview/` | Simulated workflow for the development preview only | Hamza |
-| `frontend/tests/*.test.mjs` | 13 frontend checks, run with `node --test` | Hamza |
+| `frontend/tests/*.test.mjs` | 16 frontend checks, run with `node --test` | Hamza |
 | `docs/` | Conventions, API contract, progress, traceability, and these working docs | See `docs/TEAM.md` |
 
 **Where to start reading for a task:**
@@ -105,11 +105,11 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 63 tests OK with --keepdb on `feature/4.2-categories-api`, 29 Dec [RUN] |
-| backend | `python manage.py makemigrations --check --dry-run` | No changes, 27 Dec [RUN] |
-| frontend | `node --test tests/*.test.mjs` | 13 pass on Hamza's branch 94d499a, 26 Dec [RUN] |
-| frontend | `npm run build` | Passes on 94d499a, 26 Dec [RUN] |
-| frontend | `npm run lint` | 3 warnings, 0 errors on 94d499a, 26 Dec [RUN] |
+| backend (venv active) | `python manage.py test` | 63 tests OK on develop 32798c1, 29 Dec [RUN] |
+| backend | `python manage.py makemigrations --check --dry-run` | No changes on develop 32798c1, 29 Dec [RUN] |
+| frontend | `node --test tests/*.test.mjs` | 16 pass on develop 32798c1, 29 Dec [RUN] |
+| frontend | `npm run build` | Passes on develop 32798c1 with a bundle size warning, 29 Dec [RUN] |
+| frontend | `npm run lint` | 3 warnings, 0 errors on develop 32798c1, 29 Dec [RUN] |
 | browser | http://localhost:8000/api/health/ | `{"status":"ok"}` on Jafar's laptop, 25 Dec [TEAM] |
 
 ## 6. API
@@ -128,7 +128,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 - Validation errors → 400 with field keys `name`, `email`, `password`, `non_field_errors` or `detail`.
 - The frontend refreshes the access token with `POST /auth/refresh/` and accepts a rotated `refresh` if one is returned.
 
-### 6.2 Configuration (T-02, implemented on feature/4.2-categories-api)
+### 6.2 Configuration (T-02, built, PR #5)
 
 `GET /api/configuration/categories/` (logged in) → `[{id, name, description}]`, active categories only. All three authenticated roles receive one array ordered A to Z by name, with Other last when active. Empty results return []. Global pagination stays at 20.
 
@@ -150,7 +150,7 @@ This matches the operations in Hamza's `WorkflowGateway` (`src/types/workflow.ts
 
 Errors follow `docs/CONVENTIONS.md` section 5. Once agreed, copy the final version into `docs/api.md` and remove "PROPOSAL" here.
 
-## 7. Frontend routes (Hamza's branch 94d499a)
+## 7. Frontend routes
 
 | Route | Who | Page | Data source today |
 |---|---|---|---|
