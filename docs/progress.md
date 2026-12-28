@@ -20,9 +20,9 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 |---|---|---|---|---|
 | 4.1 | Register, login, token refresh, current user API | UC-01, UC-02 | Ziafat (covered by Jafar) | Done (PR #4, ad48394) |
 | 4.2 | T-02 Configuration category list API, Increment 2 (FR-06, related FR-42) | UC-04 action 1.1, related UC-16 | Ziafat | Done (PR #5, 32798c1). The live form connection is T-08 |
-| 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | In progress (forms, JWT session and role routes built; live API integration pending) |
+| 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | Done for auth UI (local role login, registration smoke and token refresh verified; report/task integration separate) |
 | 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Next |
-| 4.9 | Report form with map pin and category list | UC-04 | Hamza | In progress (validated UI and dev preview; API pending) |
+| 4.9 | Report form with map pin and category list | UC-04 | Hamza | In progress (live category list integrated and browser verified; report submission API pending) |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Later |
 | 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (UI preview and timeline; API pending) |
 | 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | Later |
@@ -51,3 +51,6 @@ Link and unlink reports, department requests, task return, admin review, monitor
 
 ## 27 December 2026 | Hamza's local MVP clarification
 WBS 4.9 and 4.10: required resolution work note, citizen note and timeline, same-task resume and explicit Pending Admin Review in development preview. Live API integration still pending. Second unresolved admin escalation and assigning a department from Django admin review are next semester.
+
+## 29 December 2026 | T-08 category slice
+Accounts API merged in PR #4 and local authentication verified. Categories API merged in PR #5 at 32798c1. The protected form fetches real active category IDs through Axios, handles loading/error/empty responses and validates membership before checking the description and pin. The preview keeps its string codes and fixed demo pin separately. 21 frontend tests and the production build passed; isolated browser verified live categories, valid draft, load error/retry, stale selection and empty list, plus preview Other. Lint execution was blocked by Windows Application Control; no policy was changed. Real report submission, tracking, tasks and Postman execution remain pending.

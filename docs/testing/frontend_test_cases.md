@@ -20,16 +20,19 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | ID | Scenario | Expected | Status |
 |---|---|---|---|
 | UI-08 | Register with mismatched passwords | Validation error before submission | Passed (isolated local Chrome) |
-| UI-09 | Login with valid demo account | JWT response, /me and correct role route | Blocked: accounts API pending |
+| UI-09 | Login with valid demo account | JWT response, /me and correct role route | Passed (three local demo roles) |
 | UI-10 | Attempt protected route without login | Redirect to login | Passed (isolated local Chrome) |
-| UI-11 | Expired access with valid refresh | One refresh, successful retry | Blocked: accounts API pending |
-| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Blocked: accounts API pending |
+| UI-11 | Expired access with valid refresh | One refresh, successful retry | Partial: direct live refresh verified; exact forced expiry/retry only unit-tested |
+| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Frontend role gating verified; real report and task record permissions pending |
 | UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
 | UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
 | UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Blocked: report API pending |
 | UI-17 | Officer sees own department only, not others | Backend rejects unauthorized records | Blocked: task API pending |
 | UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Blocked: resolution APIs pending |
+| UI-19 | Real active categories | Authenticated GET, numeric IDs, Other last, valid draft but no submission | Passed (isolated browser, real API) |
+| UI-20 | Category request fails then retries | Error, no fake options, retry recovers | Passed (isolated browser, blocked request restored) |
+| UI-21 | Selected category becomes inactive; then empty list | Selection cleared, no active categories disables validation | Passed (isolated browser and disposable database) |
 
 The preview is exclusively a UI illustration, not evidence of security controls, geospatial routing, database transactions or persistence.
 
@@ -49,3 +52,9 @@ The earlier health timeout was resolved by completing the local PostgreSQL confi
 - PendingAdminReview still has an Open incident, no task, no confirmation; citizen report status is prominent, and no task appears for officers.
 - Live API acceptance remains blocked: require server-side work-note validation and citizen report detail to expose the task work note; verify same persisted task ID after reopen. No claim of live routing or database tests from this preview.
 - 27 Dec run: 16/16 frontend tests passed; production build passed; lint 0 errors and the same three warnings. Isolated headless Chrome verified blank/whitespace note disabled, note visible before response, same simulated reference reopened, new note required after resume, both notes retained, closure, and Other pending-review report list with no officer task. Map pin shortcut used; no live network API or DB writes.
+
+## 28 December 2026: local Accounts API verification
+PR #4 merged and accounts migration applied on Hamza's local development database with backup. Direct login and current-user endpoints returned 200 for all three seeded roles; the browser opened role dashboards and local sign-out cleared the session. The refresh endpoint was verified directly. Registration was independently exercised on a disposable database. No report/task record permission claims; no Postman run.
+
+## 29 December 2026: category integration slice
+PR #5 merged at 32798c1 and all 63 backend tests passed independently at its reviewed head. The integration draft passed 21/21 frontend unit tests and TypeScript/production build (existing bundle-size warning). An isolated Chrome session logged in to a real backend with a disposable PostgreSQL database, showed six active category names with numeric IDs and Other last, validated a draft, verified network error/retry, cleared a removed selection and blocked an empty list. The simulated Other flow still showed Pending Admin Review; no real report POST occurred. Test database removed. Lint could not execute because Windows Application Control blocked the installed native binding; no security settings were changed. No participant UAT.
