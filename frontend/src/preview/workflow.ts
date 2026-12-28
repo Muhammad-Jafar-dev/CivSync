@@ -1,4 +1,5 @@
 import type { PreviewReport, ReportDraft, TaskStatus } from '../types/workflow'
+import { validateReportFields } from '../validation/report.ts'
 
 export const categories = [
   ['garbage', 'Garbage'], ['drainage', 'Drainage and Sewerage'], ['water', 'Water Supply'],
@@ -7,11 +8,7 @@ export const categories = [
 
 export function validateDraft(draft: ReportDraft): string {
   if (!categories.some(([code]) => code === draft.category)) return 'Select a category.'
-  const length = draft.description.trim().length
-  if (length < 10 || length > 1000) return 'Description must contain 10 to 1000 characters.'
-  const pin = draft.pin
-  if (!pin || !Number.isFinite(pin.lat) || !Number.isFinite(pin.lng) || Math.abs(pin.lat) > 90 || Math.abs(pin.lng) > 180) return 'Select a valid location on the map.'
-  return ''
+  return validateReportFields(draft)
 }
 
 function entry(label: string, note?: string) {
