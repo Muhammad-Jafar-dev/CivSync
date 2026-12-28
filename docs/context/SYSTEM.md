@@ -64,7 +64,7 @@ Don't upgrade anything before the demo.
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 62 tests (configuration, accounts, reports) | Module owner |
+| `backend/*/tests.py` | 63 tests (configuration, accounts, reports) | Module owner |
 | `backend/ai/` | Empty module shell. Hamza's branch adds an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). On Hamza's branch: tokens in sessionStorage, automatic refresh | Hamza |
 | `frontend/src/App.tsx` | Routes (section 7) | Hamza |
@@ -105,7 +105,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 62 tests OK with --keepdb on `feature/4.2-categories-api`, 28 Dec [RUN] |
+| backend (venv active) | `python manage.py test` | 63 tests OK with --keepdb on `feature/4.2-categories-api`, 29 Dec [RUN] |
 | backend | `python manage.py makemigrations --check --dry-run` | No changes, 27 Dec [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 13 pass on Hamza's branch 94d499a, 26 Dec [RUN] |
 | frontend | `npm run build` | Passes on 94d499a, 26 Dec [RUN] |
@@ -130,7 +130,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 ### 6.2 Configuration (T-02, implemented on feature/4.2-categories-api)
 
-`GET /api/configuration/categories/` (logged in) → `[{id, name, description}]`, active categories only. All three authenticated roles receive one array ordered by name, including Other when active. Empty results return []. Global pagination stays at 20.
+`GET /api/configuration/categories/` (logged in) → `[{id, name, description}]`, active categories only. All three authenticated roles receive one array ordered A to Z by name, with Other last when active. Empty results return []. Global pagination stays at 20.
 
 `CategoryListView.get()` uses `get_active_categories()` and read-only `CategorySerializer` with many=True. See docs/api.md for 401 and 405 responses. Increment 2, WBS 4.2 supports FR-06 and UC-04 action 1.1, with FR-42 and UC-16 related.
 

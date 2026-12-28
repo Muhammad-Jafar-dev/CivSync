@@ -51,7 +51,7 @@ T-01, T-02 and T-03 can run **at the same time** on three laptops.
 - `GET /api/auth/me/` returns `{id, name, email, role, department}` and gives 401 without a token.
 - Tests for each of these. The frontend checks these exact field names (see `docs/context/SYSTEM.md`, section 6.1).
 
-**T-02 Categories API.** `GET /api/configuration/categories/` returns the active categories, `[{id, name, description}]`, including Other when active. All authenticated roles receive one unpaginated array ordered by name.
+**T-02 Categories API.** `GET /api/configuration/categories/` returns active categories as `[{id, name, description}]`. All authenticated roles receive one unpaginated array ordered A to Z by name, with Other last when active.
 
 **T-03 API contract.** Hamza and Jafar approve the endpoint table in `docs/api.md`, using the proposal in `docs/context/SYSTEM.md`, section 6.3 as the starting point. Confirm DEC-024.
 

@@ -4,6 +4,7 @@ Business logic layer: Configuration module (UC-14 to UC-18).
 All workflow rules of this module go here: departments, officer accounts,
 categories, service areas and responsibility rules.
 """
+from django.db.models import Case, When
 from shapely.geometry import shape
 from shapely.validation import explain_validity
 
@@ -11,8 +12,11 @@ from .models import Category, ServiceArea
 
 
 def get_active_categories():
-    """Use the Category model's alphabetical ordering."""
-    return Category.objects.filter(is_active=True)
+    """Return active categories A to Z by name, with Other last."""
+    return Category.objects.filter(is_active=True).order_by(
+        Case(When(name="Other", then=1), default=0),
+        "name",
+    )
 
 
 def validate_boundary(boundary):

@@ -50,7 +50,7 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 1. `civsync/urls.py` passes GET `/api/configuration/categories/` to `configuration/urls.py` and its `category-list` route.
 2. JWT authentication and `IsAuthenticated` in `configuration/views.py` allow all three active user roles. Missing, invalid or expired tokens and inactive accounts receive 401.
 3. `CategoryListView.get()` calls `get_active_categories()` in `configuration/services.py`.
-4. The service filters `Category` in `configuration/models.py` by `is_active=True` and keeps name ordering. Other follows the same rule.
+4. In one query, the service filters `Category` by `is_active=True` and uses `Case` and `When` to put Other last. All other names sort A to Z.
 5. `CategorySerializer` in `configuration/serializers.py` exposes only id, name and description.
 6. The view uses `many=True` and returns 200 with one array of any length. Authenticated writes receive 405.
 7. `CategoryListTests` in `configuration/tests.py` checks access, results and unchanged records. T-08 will connect the form.

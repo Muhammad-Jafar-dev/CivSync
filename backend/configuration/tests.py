@@ -125,6 +125,11 @@ class CategoryListTests(APITestCase):
         Category.objects.create(name="Lights", description="Broken lamps")
         self.assertEqual([row["name"] for row in self.categories()], ["Lights", "Roads", "Water"])
 
+    def test_other_is_last_even_when_it_sorts_before_roads_and_water(self):
+        Category.objects.create(name="Other", description="Unlisted issue")
+        Category.objects.create(name="Roads", description="Potholes")
+        self.assertEqual([row["name"] for row in self.categories()], ["Roads", "Water", "Other"])
+
     def test_no_active_categories(self):
         Category.objects.update(is_active=False)
         self.assertEqual(self.categories(), [])

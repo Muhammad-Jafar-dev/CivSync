@@ -8,7 +8,7 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 
 | Field | Value |
 |---|---|
-| Last updated | 28 Dec 2026 (Asia/Karachi) |
+| Last updated | 29 Dec 2026 (Asia/Karachi) |
 | Updated by | Ziafat |
 | Recorded develop commit | ad48394 (PR #4, Accounts API) |
 | Recorded main commit | 46dcc69 (Initial project setup) |
@@ -31,7 +31,7 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 **T-02 IMPLEMENTED on `feature/4.2-categories-api`, awaiting review and merge.**
 Ziafat built the active category list for the report form (WBS 4.2, Increment 2, FR-06, UC-04 action 1.1).
 FR-42 and UC-16 are related. T-08 still needs to connect the live form.
-On 28 Dec, 22 configuration tests and 62 total backend tests passed with `--keepdb`. Django checks passed and no migration changes were detected [RUN].
+On 29 Dec, 23 configuration tests and 63 total backend tests passed with `--keepdb` after the PR #5 ordering fix. Django checks passed and no migration changes were detected [RUN].
 
 The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). They do not talk to the backend yet, because the report and task APIs do not exist [CODE]. Never present the preview as a working, database-backed system.
 

@@ -55,7 +55,7 @@ Implemented on `feature/4.2-categories-api`. Approved contract for FR-06 and UC-
 `GET /api/configuration/categories/` accepts a JWT Bearer access token from any active
 Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters are required.
 
-- 200 returns one JSON array of all active categories ordered by name, including Other only when active.
+- 200 returns one JSON array of active categories ordered A to Z by name, with Other last when active.
 - Each object contains exactly `id` (integer), `name` and `description` (strings) from the database.
 - The array is unpaginated even above 20 records. An empty result is `[]`.
 - 401 covers missing, invalid or expired tokens and inactive accounts.
