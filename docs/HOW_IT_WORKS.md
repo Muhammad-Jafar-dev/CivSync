@@ -44,3 +44,13 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 3. `urls.py` sends the request to `CurrentUserView`, which allows only logged-in users.
 4. `CurrentUserSerializer` shapes the answer: id, name, email, role and department. No function in `services.py` is needed, because the view only returns the logged-in user.
 5. Department is the id and name for an officer, and null for everyone else.
+
+## T-02 Category list API (WBS 4.2, Increment 2, FR-06, UC-04)
+
+1. `civsync/urls.py` passes GET `/api/configuration/categories/` to `configuration/urls.py` and its `category-list` route.
+2. JWT authentication and `IsAuthenticated` in `configuration/views.py` allow all three active user roles. Missing, invalid or expired tokens and inactive accounts receive 401.
+3. `CategoryListView.get()` calls `get_active_categories()` in `configuration/services.py`.
+4. The service filters `Category` in `configuration/models.py` by `is_active=True` and keeps name ordering. Other follows the same rule.
+5. `CategorySerializer` in `configuration/serializers.py` exposes only id, name and description.
+6. The view uses `many=True` and returns 200 with one array of any length. Authenticated writes receive 405.
+7. `CategoryListTests` in `configuration/tests.py` checks access, results and unchanged records. T-08 will connect the form.

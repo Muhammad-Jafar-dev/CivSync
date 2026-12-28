@@ -7,7 +7,12 @@ categories, service areas and responsibility rules.
 from shapely.geometry import shape
 from shapely.validation import explain_validity
 
-from .models import ServiceArea
+from .models import Category, ServiceArea
+
+
+def get_active_categories():
+    """Use the Category model's alphabetical ordering."""
+    return Category.objects.filter(is_active=True)
 
 
 def validate_boundary(boundary):

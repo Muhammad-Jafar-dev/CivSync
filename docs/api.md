@@ -48,6 +48,19 @@ Planned (stretch):
 
 There is no logout endpoint. The frontend deletes the token.
 
+## Increment 2: configuration (T-02, WBS 4.2)
+
+Implemented on `feature/4.2-categories-api`. Approved contract for FR-06 and UC-04 action 1.1, related to FR-42 and UC-16.
+
+`GET /api/configuration/categories/` accepts a JWT Bearer access token from any active
+Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters are required.
+
+- 200 returns one JSON array of all active categories ordered by name, including Other only when active.
+- Each object contains exactly `id` (integer), `name` and `description` (strings) from the database.
+- The array is unpaginated even above 20 records. An empty result is `[]`.
+- 401 covers missing, invalid or expired tokens and inactive accounts.
+- 405 applies to authenticated POST, PUT, PATCH and DELETE. No request changes category records.
+
 ## Increment 3: reports (to be designed)
 
 ## Increment 4: tasks (to be designed)
