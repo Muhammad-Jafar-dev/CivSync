@@ -10,7 +10,7 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 |---|---|
 | Last updated | 29 Dec 2026 (Asia/Karachi) |
 | Updated by | Jafar |
-| Recorded develop commit | 32798c1 (Merge pull request #5, category list API) |
+| Recorded develop commit | 8512c0f (Merge pull request #6, live category list on the report form) |
 | Recorded main commit | 46dcc69 (Initial project setup) |
 | Active phase | Increment 2 configuration API and Increment 3 report planning |
 | Deadline | FYP-I demo after exams end on 2 January 2027. Exact date not confirmed [DOC: Hamza's demo guide] |
@@ -23,13 +23,14 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - React frontend skeleton: routing, API client, Leaflet map, health check page [CODE]
 - Hamza's frontend work (T-00, PR #3): login and register pages, token session, role-protected routes, citizen and officer screens, a Postman collection, test cases, a UAT checklist, wireframes, a demo guide and an offline AI classifier experiment (`backend/ai/train.py`) [CODE]
 - Accounts API (T-01, PR #4): register, login with an attempt limit, refresh and me [CODE]. Register, login and sign out work with the frontend pages [RUN 27 Dec]
-- Category list API (T-02, PR #5), built by Ziafat: active categories A to Z with Other last (WBS 4.2, FR-06, UC-04 action 1.1) [CODE]. T-08 still needs to connect the live form
-- On develop 32798c1, 63 backend tests and 16 frontend tests pass, the frontend build passes and no migrations are missing [RUN 29 Dec]
+- Category list API (T-02, PR #5), built by Ziafat: active categories A to Z with Other last (WBS 4.2, FR-06, UC-04 action 1.1) [CODE]
+- Live category list on the citizen report form (T-08 part 1, PR #6), built by Hamza. It uses the category API and the database ids [CODE]. Submitting a report is not possible yet
+- On develop 8512c0f, 63 backend tests and 21 frontend tests pass, the frontend build passes and no migrations are missing [RUN 29 Dec]
 
-The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). They do not talk to the backend yet, because the report and task APIs do not exist [CODE]. Never present the preview as a working, database-backed system.
+The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). The real report form loads its categories from the backend. Everything else on these screens waits for the report and task APIs, which do not exist [CODE]. Never present the preview as a working, database-backed system.
 
 **Not built yet (the critical path):**
-- Report, incident and task APIs, including routing and the one-transaction save [PLANNED, contract not yet agreed]
+- Report, incident and task APIs, including routing and the one-transaction save [PLANNED, contract proposed in T-03, not yet agreed]
 - Frontend live connection to those APIs [PLANNED]
 
 ## Laptop setup

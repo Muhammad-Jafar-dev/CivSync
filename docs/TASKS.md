@@ -27,12 +27,12 @@ T-00, T-01 and T-02 are done.
 | T-00 | P0 | Merge Hamza's frontend work into develop | Hamza (author), Jafar (reviewer) | DONE (PR #3, c18a7e5) | none |
 | T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat (covered by Jafar) | DONE (PR #4, ad48394) | none |
 | T-02 | P0 | Category list API for the report form (WBS 4.2, Increment 2, FR-06, UC-04) | Ziafat | DONE (PR #5, 32798c1) | none |
-| T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | READY | none |
+| T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | IN_PROGRESS (contract proposed, not agreed yet) | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | BLOCKED by T-03 | T-03 |
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | BACKLOG | T-04 |
 | T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Jafar (Ziafat if DEC-020 is approved) | BACKLOG | T-03, T-04 |
 | T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | BACKLOG | T-06 |
-| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (categories slice verified; report/task APIs pending) | T-00, T-01, T-02, T-03, then each API |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (part 1, live categories, merged in PR #6, 8512c0f; report and task APIs pending) | T-00, T-01, T-02, T-03, then each API |
 | T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | BACKLOG | T-04, T-06 |
 | T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |

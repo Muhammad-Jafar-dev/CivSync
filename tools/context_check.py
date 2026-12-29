@@ -25,7 +25,7 @@ def git(*args):
         out = subprocess.run(
             ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
         )
-        return out.stdout.strip()
+        return out.stdout.rstrip()  # keep leading spaces, git status uses them
     except (subprocess.CalledProcessError, FileNotFoundError):
         return None
 
@@ -77,14 +77,16 @@ def main():
     print(f"\ndocs/STATE.md records develop at: {rec or 'not found'}")
     if rec and develop and not develop.startswith(rec[:7]) and not rec.startswith(develop[:7]):
         new = git("log", "--oneline", f"{rec}..{develop}")
+        files = (git("diff", "--name-only", rec, develop) or "").splitlines()
         if new is None:
             print("  The recorded commit is not in this clone. Run: git fetch")
+        elif new and all(p.startswith(("docs/", "tools/")) for p in files):
+            print("  STATE.md matches develop (only docs or tools changed since then).")
         else:
             lines = new.splitlines()
             print(f"  STATE.md is OUT OF DATE: develop has {len(lines)} newer commit(s):")
             for line in lines[:15]:
                 print(f"    {line}")
-            files = (git("diff", "--name-only", rec, develop) or "").splitlines()
             needed = hints(files)
             if needed:
                 print("  After pulling develop, run:")

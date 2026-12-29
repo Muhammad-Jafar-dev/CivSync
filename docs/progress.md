@@ -19,10 +19,10 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | WBS | Task | Use case | Owner | Status |
 |---|---|---|---|---|
 | 4.1 | Register, login, token refresh, current user API | UC-01, UC-02 | Ziafat (covered by Jafar) | Done (PR #4, ad48394) |
-| 4.2 | T-02 Configuration category list API, Increment 2 (FR-06, related FR-42) | UC-04 action 1.1, related UC-16 | Ziafat | Done (PR #5, 32798c1). The live form connection is T-08 |
+| 4.2 | T-02 Configuration category list API, Increment 2 (FR-06, related FR-42) | UC-04 action 1.1, related UC-16 | Ziafat | Done (PR #5, 32798c1). The live form uses it since PR #6 |
 | 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | Done for auth UI (local role login, registration smoke and token refresh verified; report/task integration separate) |
 | 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Next |
-| 4.9 | Report form with map pin and category list | UC-04 | Hamza | In progress (live category list integrated and browser verified; report submission API pending) |
+| 4.9 | Report form with map pin and category list | UC-04 | Hamza | In progress (live category list merged in PR #6, 8512c0f; report submission API pending) |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Later |
 | 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (UI preview and timeline; API pending) |
 | 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | Later |
