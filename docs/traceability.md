@@ -19,7 +19,7 @@ Status values: **Done** (built and tested), **Built** (built, not yet tested by 
 
 Ziafat verified WBS 4.2 (Configuration module) against report section 5.1.2.
 The primary links are FR-06 and UC-04 Submit Report, system action 1.1.
-The API supplies active category names and short descriptions. T-08 still needs to display them on the live form.
+The API supplies active category names and short descriptions. The live report form displays them since PR #6 (T-08 part 1).
 FR-42 and UC-16 Manage Categories are related through the records maintained in Django admin.
 This endpoint alone does not complete either requirement or use case.
 
@@ -67,10 +67,10 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 |---|---|---|
 | Increment 1 | Code inside `accounts/services.py`, `serializers.py`, `views.py`, `urls.py`, and the new `accounts/throttles.py` | Built: register, login, token refresh, current user, login attempt limit. Tests in `accounts/tests.py`. Request flows in `docs/HOW_IT_WORKS.md` |
 | Increment 1 | `frontend/src/types/index.ts` | Built: CurrentUser and Role API types |
-| Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; live integration pending; frontend unit checks in `frontend/tests/auth.test.mjs` |
-| Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; live integration pending; frontend unit checks in `frontend/tests/auth.test.mjs` |
+| Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
+| Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 3 | Code inside `reports/` and `incidents/services.py` (routing) | Submit report, routing, one-transaction save, tracking |
-| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview; `frontend/src/api/reports.ts` pending agreed API contract |
+| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, and the live category list on the report form (`frontend/src/api/categories.ts`, `frontend/src/validation/report.ts`, PR #6). `frontend/src/api/reports.ts` is pending the agreed API contract |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
 | Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview; `frontend/src/api/tasks.ts` pending agreed API contract |
 | Increment 5 | Code inside `incidents/` for confirmation and reopening | UC-07 |

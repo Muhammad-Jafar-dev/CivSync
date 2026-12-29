@@ -53,8 +53,7 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 4. In one query, the service filters `Category` by `is_active=True` and uses `Case` and `When` to put Other last. All other names sort A to Z.
 5. `CategorySerializer` in `configuration/serializers.py` exposes only id, name and description.
 6. The view uses `many=True` and returns 200 with one array of any length. Authenticated writes receive 405.
-7. `CategoryListTests` in `configuration/tests.py` checks access, results and unchanged records. T-08 will connect the form.
-
+7. `CategoryListTests` in `configuration/tests.py` checks access, results and unchanged records. The report form uses this API (T-08 part 1 below).
 
 ## T-08 part 1: live categories on the report form (WBS 4.9, FR-06, UC-04)
 
@@ -62,6 +61,6 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 2. The page calls `getCategories()` in `src/api/categories.ts`, which sends GET `/api/configuration/categories/` through `client.ts` with the login token.
 3. `parseCategoryList()` checks the answer: a list with a unique positive id, a name and a description. Anything else shows an error.
 4. The form shows the categories in the server's order and uses the database id as the value.
-5. While loading, after an error or with an empty list, the form is disabled. Retry loads the list again and keeps the typed text. If the chosen category is no longer active, the choice is cleared.
+5. While loading, after an error or with an empty list, the category list and the Validate button are disabled. Retry loads the list again and keeps the typed text. If the chosen category is no longer active, the choice is cleared.
 6. `validateLiveDraft()` in `src/validation/report.ts` checks the category, a description of 10 to 1000 characters and the pin.
 7. Nothing is submitted yet, because the report API is T-04. The `/preview` pages keep their own simulated categories.

@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Last updated on 29 Dec 2026 for develop 32798c1 (T-00, T-01 and T-02 merged). Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 29 Dec 2026 for develop 8512c0f (T-00, T-01, T-02 and T-08 part 1 merged). Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -67,11 +67,12 @@ Don't upgrade anything before the demo.
 | `backend/*/tests.py` | 63 tests (configuration, accounts, reports) | Module owner |
 | `backend/ai/` | Empty module shell, plus an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) that is not connected to the app | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). Keeps tokens in sessionStorage and refreshes them automatically | Hamza |
+| `frontend/src/api/categories.ts`, `frontend/src/validation/report.ts` | Loads and checks the category list. Checks the category, description and pin of a report | Hamza |
 | `frontend/src/App.tsx` | Routes (section 7) | Hamza |
 | `frontend/src/auth/`, `components/ProtectedRoute.tsx` | Session, role checks, role home pages | Hamza |
 | `frontend/src/pages/citizen`, `officer`, `admin` | Portal pages | Hamza |
 | `frontend/src/preview/` | Simulated workflow for the development preview only | Hamza |
-| `frontend/tests/*.test.mjs` | 16 frontend checks, run with `node --test` | Hamza |
+| `frontend/tests/*.test.mjs` | 21 frontend checks, run with `node --test` | Hamza |
 | `docs/` | Conventions, API contract, progress, traceability, and these working docs | See `docs/TEAM.md` |
 
 **Where to start reading for a task:**
@@ -105,11 +106,11 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 63 tests OK on develop 32798c1, 29 Dec [RUN] |
-| backend | `python manage.py makemigrations --check --dry-run` | No changes on develop 32798c1, 29 Dec [RUN] |
-| frontend | `node --test tests/*.test.mjs` | 16 pass on develop 32798c1, 29 Dec [RUN] |
-| frontend | `npm run build` | Passes on develop 32798c1 with a bundle size warning, 29 Dec [RUN] |
-| frontend | `npm run lint` | 3 warnings, 0 errors on develop 32798c1, 29 Dec [RUN] |
+| backend (venv active) | `python manage.py test` | 63 tests OK on develop 8512c0f, 29 Dec [RUN] |
+| backend | `python manage.py makemigrations --check --dry-run` | No changes on develop 8512c0f, 29 Dec [RUN] |
+| frontend | `node --test tests/*.test.mjs` | 21 pass on develop 8512c0f, 29 Dec [RUN] |
+| frontend | `npm run build` | Passes on develop 8512c0f with a bundle size warning, 29 Dec [RUN] |
+| frontend | `npm run lint` | 3 warnings, 0 errors on develop 8512c0f, 29 Dec [RUN] |
 | browser | http://localhost:8000/api/health/ | `{"status":"ok"}` on Jafar's laptop, 25 Dec [TEAM] |
 
 ## 6. API
@@ -156,7 +157,7 @@ Errors follow `docs/CONVENTIONS.md` section 5. Once agreed, copy the final versi
 |---|---|---|---|
 | `/` | anyone | HomePage: health badge and links | `/api/health/` |
 | `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (T-01, tested together with these pages) |
-| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Needs T-04, T-05 (T-08) |
+| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | The report form loads real categories (PR #6). The rest needs T-04, T-05 (T-08) |
 | `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | Needs T-06 (T-08) |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |
 | `/preview/...` | development only | The same screens with simulated data. Left out of production builds | Local memory, nothing saved |

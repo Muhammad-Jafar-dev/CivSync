@@ -4,6 +4,7 @@ Important milestones only, newest first. Each person's detailed log is in `docs/
 
 | Date | Who | Milestone | Evidence |
 |---|---|---|---|
+| 29 Dec 2026 | Hamza | Live category list on the citizen report form merged (T-08 part 1) | PR #6, 8512c0f |
 | 29 Dec 2026 | Ziafat | Category list API merged (T-02) | PR #5, 32798c1 |
 | 28 Dec 2026 | Jafar | Accounts API merged (T-01): register, login, refresh, current user | PR #4, ad48394 |
 | 27 Dec 2026 | Hamza | Frontend screens merged into develop (T-00) | PR #3, c18a7e5 |
