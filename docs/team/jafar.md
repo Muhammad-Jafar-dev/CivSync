@@ -7,16 +7,17 @@ Only Jafar (or an assistant working for Jafar) edits this file.
 | Field | Value |
 |---|---|
 | Updated | 1 Jan 2027 |
-| Active task | None in progress. T-03 is done |
-| Done | T-01 merged (PR #4, ad48394). Reviewed and merged Ziafat's T-02 (PR #5, 32798c1) and Hamza's live category list (PR #6, 8512c0f). Status docs updated |
-| Verified | On develop 8512c0f: 63 backend tests and 21 frontend tests pass, the build passes, no missing or unapplied migrations |
-| Next step | Build T-04 submit report on a new branch `feature/4.3-submit-report` |
+| Active task | None in progress. T-04 is done |
+| Done | T-04 submit report API: `find_department()`, `record_status_change()`, `create_task()`, `submit_report()`, `POST /api/reports/`. T-03 merged (PR #8, ba09b4f). T-01 merged (PR #4, ad48394). Reviewed and merged Ziafat's T-02 (PR #5, 32798c1) and Hamza's live category list (PR #6, 8512c0f). Status docs updated |
+| Verified | With T-04: 84 backend tests pass, no missing migrations (1 Jan). On develop 8512c0f: 21 frontend tests and the build pass (29 Dec) |
+| Next step | Build T-05 my reports list and report detail |
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
-| 1 Jan 2027 | T-03 | Report, incident and task API contract agreed with Hamza and written in `docs/api.md`. DEC-024 confirmed, DEC-027 to DEC-031 added | branch `feature/2.5-api-contract` |
+| 1 Jan 2027 | T-04 | Submit report API built with 21 new tests. Ziafat reviews `find_department()` | branch `feature/4.3-submit-report` |
+| 1 Jan 2027 | T-03 | Report, incident and task API contract agreed with Hamza and written in `docs/api.md`. DEC-024 confirmed, DEC-027 to DEC-031 added | ba09b4f (PR #8) |
 | 29 Dec 2026 | T-08 | Reviewed, approved and merged PR #6 (live category list, Hamza) | 8512c0f |
 | 29 Dec 2026 | T-02 | Reviewed PR #5, asked for Other to be last in the list, then approved and merged it | 32798c1 |
 | 28 Dec 2026 | T-01 | PR #4 approved and merged into develop by Hamza | ad48394 |

@@ -33,7 +33,7 @@ Under DEC-016 (Figure 4.17), `get_active_categories()` queries the existing Cate
 | UC-01 Register Account | accounts | 1 | MVP | Built (forms connected to the accounts API) |
 | UC-02 Log In | accounts | 1 | MVP | Built (forms connected to the accounts API) |
 | UC-03 Reset Password | accounts | 1 | Stretch | Later |
-| UC-04 Submit Report (manual category) | reports | 3 | MVP | Built (simulation), Next (live) |
+| UC-04 Submit Report (manual category) | reports | 3 | MVP | API done (T-04, tested). Page: built (simulation), live connection next (T-08) |
 | UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
 | UC-06 Track Report | reports | 3 | MVP | Built (simulation), Later (live) |
 | UC-07 Confirm Resolution | incidents | 5 | MVP | Built (simulation), Later (live) |
@@ -57,7 +57,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 
 ## 3. What exists now
 
-- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user), the category list API and 63 tests.
+- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user), the category list API, the submit report API (routing, one-transaction save, status history) and 84 tests.
 - **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. Register, login and sign out work with the accounts API; portal workflow pages are not yet connected. Citizen form, list, status timeline, confirmation actions and officer task list/detail have a development-only simulated preview with no database writes.
 - **Docs:** README, conventions, API design (Increment 1), progress list, this file, pull request template.
 
@@ -69,7 +69,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | Increment 1 | `frontend/src/types/index.ts` | Built: CurrentUser and Role API types |
 | Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
-| Increment 3 | Code inside `reports/` and `incidents/services.py` (routing) | Submit report, routing, one-transaction save, tracking |
+| Increment 3 | Code inside `configuration/services.py` (`find_department`), `reports/services.py` (`submit_report`), `reports/serializers.py`, `views.py`, `urls.py`, `incidents/services.py` (`record_status_change`) and `tasks/services.py` (`create_task`) | Built (T-04): submit report, routing, one-transaction save, status history. Tests in `reports/tests.py` and `configuration/tests.py`. Request flow in `docs/HOW_IT_WORKS.md`. Tracking is T-05 |
 | Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, and the live category list on the report form (`frontend/src/api/categories.ts`, `frontend/src/validation/report.ts`, PR #6). `frontend/src/api/reports.ts` is built in T-08 from the agreed contract (`docs/api.md`) |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
 | Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview; `frontend/src/api/tasks.ts` is built in T-08 from the agreed contract (`docs/api.md`) |
@@ -102,7 +102,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | 1 Jan 2027 | A rule with an inactive department counts as no rule (DEC-030) | Add to FR-24 and UC-04 step 6B | Approved |
 | 1 Jan 2027 | Notification records start with T-23 (DEC-031) | None. FR-04 is built after the MVP | Approved |
 
-Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; live report and task APIs are not implemented on this branch.
+Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; the submit report API is built (T-04) but not connected to the pages, and the other report and task APIs are not built.
 
 Frontend demo instructions: `docs/demo_frontend.md`. Frontend validation and planned integration checks: `docs/testing/frontend_test_cases.md`.
 

@@ -7,8 +7,8 @@ from django.utils import timezone
 
 
 def new_reference_number():
-    """Example: CS-261224-A1B2C3 (date plus a random part, unique in the database)."""
-    return f"CS-{timezone.now():%y%m%d}-{secrets.token_hex(3).upper()}"
+    """Example: CS-261224-A1B2C3 (date in Pakistan plus a random part, unique in the database)."""
+    return f"CS-{timezone.localdate():%y%m%d}-{secrets.token_hex(3).upper()}"
 
 
 class Report(models.Model):

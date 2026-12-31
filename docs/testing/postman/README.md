@@ -9,7 +9,7 @@ Import `CivSync-MVP.postman_collection.json` into Postman using Import > File.
 5. Test invalid registration, incorrect password and no-token requests. Record actual HTTP codes and results; do not assume they passed.
 6. Reports, tasks and confirmation use the new API contracts from docs/api.md when documented. Add their positive and negative tests in this collection rather than guessing routes.
 
-The accounts API (PR #4) and the category list API (PR #5) are now merged, so the Accounts requests can be run. The report and task APIs do not exist yet. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. These are prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
+The accounts API (PR #4) and the category list API (PR #5) are now merged, so the Accounts requests can be run. The submit report API is built (T-04), and its requests are added with T-05. The other report and task APIs do not exist yet. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. These are prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
 
 ## 25 December review
 Folder 01 pairs GET health (200, status ok) with an empty POST to that same URL (405 expected from the GET-only view in backend/civsync/views.py). Keep both unauthenticated. The negative case checks the method restriction. It adds no route. Local health was unreachable in this run. JSON and script syntax were checked offline only.
