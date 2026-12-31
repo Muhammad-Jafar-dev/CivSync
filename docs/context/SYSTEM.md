@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Last updated on 29 Dec 2026 for develop 8512c0f (T-00, T-01, T-02 and T-08 part 1 merged). Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 1 Jan 2027 for develop aecef69 (T-00, T-01, T-02 and T-08 part 1 merged, T-03 contract agreed). Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -135,21 +135,17 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 `CategoryListView.get()` uses `get_active_categories()` and read-only `CategorySerializer` with many=True. See docs/api.md for 401 and 405 responses. Increment 2, WBS 4.2 supports FR-06 and UC-04 action 1.1, with FR-42 and UC-16 related.
 
-### 6.3 Reports, incidents and tasks: PROPOSAL for T-03 (not agreed, not built)
+### 6.3 Reports, incidents and tasks (T-03, agreed, not built yet)
 
-This matches the operations in Hamza's `WorkflowGateway` (`src/types/workflow.ts`): categories, submit, myReports, report, respond, departmentTasks, task, act.
+Fields, errors, null values and history order are in `docs/api.md`, section "Increments 3 to 5". Decisions: DEC-024 and DEC-027 to DEC-031.
 
-| Method | URL | Who | Sends | Returns |
-|---|---|---|---|---|
-| POST | `/api/reports/` | Citizen | `category` (id), `description`, `latitude`, `longitude` | 201: `id`, `reference_number`, `status`, `incident {id, status, category}`, `departments` (names, empty if pending review) |
-| GET | `/api/reports/` | Citizen | `?page=` | Own reports, paginated: `id`, `reference_number`, `category`, `status`, `incident_status`, `submitted_at` |
-| GET | `/api/reports/{id}/` | Owner only | none | Report fields, `incident {id, status, category}`, `tasks [{department, status}]`, `history [{from_status, to_status, note, changed_at}]`, `can_respond` (true when the incident is Resolved) |
-| POST | `/api/incidents/{id}/respond/` | Citizen with a report on it | `resolved` (true or false) | 200: `incident_status`, `report_status`. 400 if the incident is not Resolved |
-| GET | `/api/tasks/` | Officer | `?page=` | Own department's tasks: `id`, `status`, `category`, `latitude`, `longitude`, `report_count`, `created_at` |
-| GET | `/api/tasks/{id}/` | Officer of that department | none | Task fields, `incident {id, status, category, latitude, longitude}`, `reports [{reference_number, description, submitted_at}]` (no citizen names), `history` |
-| POST | `/api/tasks/{id}/accept/`, `/start/`, `/resolve/` | Officer of that department | optional `note`, `field_staff_name` | 200: the updated task. 400 if the move isn't allowed from the current status. 403 or 404 for another department |
-
-Errors follow `docs/CONVENTIONS.md` section 5. Once agreed, copy the final version into `docs/api.md` and remove "PROPOSAL" here.
+| Method | URL | Who | Built in |
+|---|---|---|---|
+| POST | `/api/reports/` | Citizen | T-04 |
+| GET | `/api/reports/`, `/api/reports/{id}/` | Citizen, own reports only | T-05 |
+| GET | `/api/tasks/`, `/api/tasks/{id}/` | Officer, own department only | T-06 |
+| POST | `/api/tasks/{id}/accept/`, `/start/`, `/resolve/` | Officer, own department only | T-06 |
+| POST | `/api/incidents/{id}/respond/` | Citizen with a report on that incident | T-07 |
 
 ## 7. Frontend routes
 

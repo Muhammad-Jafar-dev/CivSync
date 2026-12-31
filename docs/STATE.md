@@ -8,11 +8,11 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 
 | Field | Value |
 |---|---|
-| Last updated | 29 Dec 2026 (Asia/Karachi) |
+| Last updated | 1 Jan 2027 (Asia/Karachi) |
 | Updated by | Jafar |
-| Recorded develop commit | 8512c0f (Merge pull request #6, live category list on the report form) |
+| Recorded develop commit | aecef69 (Merge pull request #7, status docs) |
 | Recorded main commit | 46dcc69 (Initial project setup) |
-| Active phase | Increment 2 configuration API and Increment 3 report planning |
+| Active phase | Increment 3, submit report (T-04) |
 | Deadline | FYP-I demo after exams end on 2 January 2027. Exact date not confirmed [DOC: Hamza's demo guide] |
 
 ## Where the project stands
@@ -30,7 +30,7 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). The real report form loads its categories from the backend. Everything else on these screens waits for the report and task APIs, which do not exist [CODE]. Never present the preview as a working, database-backed system.
 
 **Not built yet (the critical path):**
-- Report, incident and task APIs, including routing and the one-transaction save [PLANNED, contract proposed in T-03, not yet agreed]
+- Report, incident and task APIs, including routing and the one-transaction save [PLANNED, contract agreed in T-03, see `docs/api.md`]
 - Frontend live connection to those APIs [PLANNED]
 
 ## Laptop setup
@@ -46,11 +46,11 @@ After pulling develop, anyone who has not applied `accounts/0002` runs `python m
 ## Open decisions
 
 - DEC-020, a new responsibility split (Tasks to Ziafat, AI to Hamza), is **Proposed**. Until it is approved, `docs/CONVENTIONS.md` ownership applies (Tasks with Jafar).
-- DEC-024: every report gets an incident, even when it goes to admin review (the code requires it). Confirm this while agreeing the report API (T-03).
 
 ## Exact next actions
 
-1. **T-03:** Jafar and Hamza agree the report and task API in `docs/api.md`. A ready proposal is in `docs/context/SYSTEM.md`, section 6.3. Then Jafar builds T-04.
+1. **T-04 (Jafar):** build submit report from the agreed contract in `docs/api.md`, on a new branch `feature/4.3-submit-report`.
+2. **T-08 (Hamza):** connect the report form after T-04 is merged.
 
 ## Warnings
 

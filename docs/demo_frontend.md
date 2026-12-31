@@ -40,7 +40,7 @@ The tests check the frontend validation, API-response shapes, role paths and all
 Do not claim database, security enforcement or production end-to-end tests based on these checks. Run npm.cmd run lint for static checks. Keep Windows security enabled.
 
 ## Next integration work
-- Jafar/team: agree report/task endpoint contracts, pagination, IDs, status history, permission errors and resolution actions.
+- The report and task contract is agreed (`docs/api.md`). Jafar builds the APIs in T-04 to T-07.
 - Hamza: replace pending list/form/detail handlers with typed API calls, connect report and task endpoints once agreed, confirm real routing and permission enforcement, and update actual results in the test report.
 
 ## Hamza's verified Windows backend recovery (25 December 2026)

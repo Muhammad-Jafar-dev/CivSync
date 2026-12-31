@@ -6,16 +6,17 @@ Only Jafar (or an assistant working for Jafar) edits this file.
 
 | Field | Value |
 |---|---|
-| Updated | 29 Dec 2026 |
-| Active task | T-03: agree the report, incident and task API with Hamza |
+| Updated | 1 Jan 2027 |
+| Active task | None in progress. T-03 is done |
 | Done | T-01 merged (PR #4, ad48394). Reviewed and merged Ziafat's T-02 (PR #5, 32798c1) and Hamza's live category list (PR #6, 8512c0f). Status docs updated |
 | Verified | On develop 8512c0f: 63 backend tests and 21 frontend tests pass, the build passes, no missing or unapplied migrations |
-| Next step | Finish the contract in `docs/api.md`, then build T-04 |
+| Next step | Build T-04 submit report on a new branch `feature/4.3-submit-report` |
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
+| 1 Jan 2027 | T-03 | Report, incident and task API contract agreed with Hamza and written in `docs/api.md`. DEC-024 confirmed, DEC-027 to DEC-031 added | branch `feature/2.5-api-contract` |
 | 29 Dec 2026 | T-08 | Reviewed, approved and merged PR #6 (live category list, Hamza) | 8512c0f |
 | 29 Dec 2026 | T-02 | Reviewed PR #5, asked for Other to be last in the list, then approved and merged it | 32798c1 |
 | 28 Dec 2026 | T-01 | PR #4 approved and merged into develop by Hamza | ad48394 |
