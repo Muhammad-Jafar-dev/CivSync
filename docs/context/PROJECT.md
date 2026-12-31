@@ -65,7 +65,7 @@ The full use case list with status is in `docs/traceability.md`.
 
 The binding list is in `docs/CONVENTIONS.md`: section 3 for statuses and transitions, section 4 for the rules. The ones people most often get wrong:
 - Routing uses **only** responsibility rules: the category plus the service area containing the pin. The AI never routes.
-- Other, a pin outside every area, or no matching rule gives **PendingAdminReview and no task**. The incident is still created (DEC-024, to confirm).
+- Other, a pin outside every area, no matching rule, or a rule with an inactive department gives **PendingAdminReview and no task**. The incident is still created (DEC-024, DEC-030).
 - The category lives on the **Incident**, not the Report.
 - The incident status is **derived from its tasks**: InProgress when a task is accepted, Resolved when all tasks that aren't cancelled are resolved.
 - A citizen's "still unresolved" reopens the incident **and** its resolved tasks.
@@ -110,7 +110,7 @@ Backup plan: if the live system fails, Hamza's frontend preview (`/preview/repor
 | How does routing work? | The pin is checked against the stored area boundaries with shapely. The rule for that category and area gives the department. No rule means admin review. |
 | Why doesn't the AI route reports? | Responsibility is a legal fact set by the authorities, so it must come from configured rules. The AI only suggests a category. |
 | Where is `Report.submit()` from your class diagram? | It is `submit_report()` in `reports/services.py`, because Figure 4.1 separates the data layer from the business logic layer (DEC-016). |
-| How do you stop an officer seeing other departments' tasks? | Every request checks the JWT role, and the task queries filter by the officer's department. Tests cover 403 and 404. |
+| How do you stop an officer seeing other departments' tasks? | Every request checks the JWT role, and the task queries filter by the officer's department. Another department's task gives 403. The API and its tests come with T-06 and T-09. |
 | What if two citizens report the same pothole? | Nearby search (300 m, same category, open) suggests the existing incident, and the citizen can join it (UC-05, stretch). |
 | Why no PostGIS? | Five polygons and a point-in-polygon check don't need it. Shapely on GeoJSON is simpler for the team. |
 | Is the demo data real? | The areas and authorities are real and backed by sources. The boundaries are approximate and the accounts are fictional. A real client enters its own rules with no code change. |

@@ -28,7 +28,7 @@ Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Isla
 
 | In parallel (safe) | In sequence (wait) |
 |---|---|
-| T-01 and T-02 are done. T-03 contract (Jafar and Hamza) | T-04 after T-03. T-06 after T-04 (it needs tasks to exist) |
+| T-01, T-02 and T-03 are done. T-04 submit report (Jafar) is next | T-05 and T-06 after T-04 (it needs tasks to exist) |
 | Frontend live login and category list are done (T-01, PR #6) | Frontend live reports and tasks after each API is merged |
 
 Likely conflict points: `backend/civsync/urls.py` (each module's prefix is already there, so it shouldn't need editing), `frontend/src/App.tsx`, and the doc files listed above.

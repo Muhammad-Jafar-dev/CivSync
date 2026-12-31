@@ -449,13 +449,13 @@
       ]
     },
     {
-      "name": "03 - Reports (contract pending)",
-      "description": "No requests: team must document method, URLs, body, response and permissions before tests are added.",
+      "name": "03 - Reports (contract agreed, API not built yet)",
+      "description": "No requests yet: add them when T-04 and T-05 are built. The contract is in docs/api.md.",
       "item": []
     },
     {
-      "name": "04 - Departmental tasks and confirmation (contract pending)",
-      "description": "No requests: wait for task and resolution API design.",
+      "name": "04 - Departmental tasks and confirmation (contract agreed, API not built yet)",
+      "description": "No requests yet: add them when T-06 and T-07 are built. The contract is in docs/api.md.",
       "item": []
     }
   ]

@@ -70,9 +70,9 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 3 | Code inside `reports/` and `incidents/services.py` (routing) | Submit report, routing, one-transaction save, tracking |
-| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, and the live category list on the report form (`frontend/src/api/categories.ts`, `frontend/src/validation/report.ts`, PR #6). `frontend/src/api/reports.ts` is pending the agreed API contract |
+| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, and the live category list on the report form (`frontend/src/api/categories.ts`, `frontend/src/validation/report.ts`, PR #6). `frontend/src/api/reports.ts` is built in T-08 from the agreed contract (`docs/api.md`) |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
-| Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview; `frontend/src/api/tasks.ts` pending agreed API contract |
+| Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview; `frontend/src/api/tasks.ts` is built in T-08 from the agreed contract (`docs/api.md`) |
 | Increment 5 | Code inside `incidents/` for confirmation and reopening | UC-07 |
 | Increment 5 | `incidents/management/commands/close_resolved_incidents.py` | Daily closing after seven days |
 | Stretch | Password reset code and email text in `accounts/`, `pages/ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx` | UC-03 |
@@ -96,6 +96,11 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | 25 Dec 2026 | Class diagram operations are built as functions in each module's `services.py`, the usual Django practice | Explain this mapping in Chapter 5 when code is shown | Approved (DEC-016) |
 | 25 Dec 2026 | Frontend development preview with simulated data, left out of production builds (DEC-025) | None | Approved |
 | 27 Dec 2026 | Accounts API rules: lowercase emails, department as id and name in the current user response, Django password validators kept, and at most 10 login attempts per minute for the same IP address and email (DEC-026) | Mention the login limit under NFR-02 if security measures are listed | Approved |
+| 27 Dec 2026 | The work note is required to resolve a task (DEC-027) | Correct FR-32 and UC-09, which make it optional | Approved |
+| 1 Jan 2027 | API contract for reports, incidents and tasks (T-03, WBS 2.5): number format, history entries, null fields (DEC-024, DEC-028) | None. The user of each change is recorded (FR-26), but names are not shown | Approved |
+| 1 Jan 2027 | Only Resolved tasks are reopened, and the incident closes when all linked citizens confirm (DEC-029) | Correct FR-16, UC-07, section 4.5.3 and the term "Reopened", which say all tasks | Approved |
+| 1 Jan 2027 | A rule with an inactive department counts as no rule (DEC-030) | Add to FR-24 and UC-04 step 6B | Approved |
+| 1 Jan 2027 | Notification records start with T-23 (DEC-031) | None. FR-04 is built after the MVP | Approved |
 
 Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; live report and task APIs are not implemented on this branch.
 
