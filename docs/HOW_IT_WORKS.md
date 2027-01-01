@@ -92,18 +92,20 @@ Merged in PR #11 at ffbb2f5.
 6. `get_citizen_history()` in `incidents/services.py` returns the entries of this report, its incident and the incident's tasks, ordered by time and then id. Entries of other reports on the same incident are left out.
 7. The report's own entries are found by report and not by incident, because a merge can move a report to another incident.
 8. `can_respond()` in `incidents/services.py` is true only when the incident is Resolved and the citizen has not confirmed yet. T-07 uses the same function.
-9. `HistoryEntrySerializer` in `incidents/serializers.py` never returns who made a change. The planned T-06 task detail will use the same serializer.
-10. Tests: `MyReportsTests`, `ReportDetailTests` and `TrackReportAccessTests` in `reports/tests.py`. They set the officer's status changes directly, because task actions are not built.
+9. `HistoryEntrySerializer` in `incidents/serializers.py` never returns who made a change. T-06 task detail uses the same serializer.
+10. Tests: `MyReportsTests`, `ReportDetailTests` and `TrackReportAccessTests` in `reports/tests.py`. They set the officer's status changes directly to isolate the citizen response tests.
 
-## T-06 Phase 1. Officer task list (WBS 4.5, UC-08)
+## T-06 Officer task management (WBS 4.5, UC-08 and UC-09)
 
-1. The existing prefix in `civsync/urls.py` sends GET `/api/tasks/?page=1` to the `task-list` route in `tasks/urls.py`.
-2. `TaskListView` in `tasks/views.py` uses `IsDepartmentOfficer` from `accounts/permissions.py`. Missing or invalid tokens give 401 and wrong roles give 403.
-3. `get_department_tasks()` in `tasks/services.py` rejects officers without a department with 403. Only the authenticated officer supplies the department id.
-4. The query reads all statuses of `DepartmentalTask` in `tasks/models.py`, joins the incident and category and counts reports linked to each incident.
-5. Tasks are ordered by creation time and then id, both descending. `TaskListView.get()` uses `PageNumberPagination` for pages of 20. Missing pages give 404.
-6. `TaskListSerializer` in `tasks/serializers.py` returns the eight agreed fields with numeric coordinates and no citizen details.
-7. `TaskListTests` in `tasks/tests.py` checks access, isolation, counts, JSON fields, ordering, pagination, empty results and unsupported writes.
+1. `tasks/urls.py` routes GET list and detail and POST accept, start and resolve to `tasks/views.py`. The existing `IsDepartmentOfficer` checks the role.
+2. `TaskListView` calls `get_department_tasks()` in `tasks/services.py`. It counts incident reports and returns all department statuses, newest first by creation time then id, 20 per page through `TaskListSerializer`.
+3. `TaskObjectView.get_object()` uses `get_task()` and `IsTaskDepartment` in `tasks/permissions.py`. Unknown tasks give 404. Missing or different departments give 403.
+4. `TaskDetailView` uses `TaskDetailSerializer` in `tasks/serializers.py`. It includes report summaries, `get_other_departments()` and `get_officer_history()`. The shared `HistoryEntrySerializer` omits actors. Report history and citizen identities are excluded.
+5. `TaskActionView` validates each request with its action serializer. `_lock_task()` locks the incident before the task and rechecks ownership. Each action runs in one transaction through response serialization.
+6. `accept_task()` moves Assigned to Accepted and an Open incident to InProgress. `start_task()` moves Accepted or Reopened to InProgress and resumes a Reopened incident.
+7. A blank staff name preserves the previous name. Progress notes go only to history. `resolve_task()` requires a work note and moves InProgress to Resolved without closing citizen reports.
+8. Only the last non-cancelled task to finish resolves an InProgress incident and sets `resolved_at`. `_change_task_status()` and `_change_incident_status()` call `record_status_change()` in task-first order.
+9. `tasks/tests.py` verifies the `DepartmentalTask` workflow, privacy, validation, rollback and simultaneous PostgreSQL requests.
 
 ## WBS 4.9 / FR-09: optional device location (UC-04)
 
@@ -143,7 +145,7 @@ Merged in PR #11 at ffbb2f5.
 4. prepareTaskAction() allows Assigned to accept, Accepted or Reopened to start, and InProgress to resolve. Start and resume send the same endpoint and optional field_staff_name and note. Resolve requires a trimmed work_note of 1 to 1000 characters.
 5. submitTaskAction() sends the agreed POST and validates the returned task, ID and resulting status. A single pending action is allowed, unknown outcomes and invalid state lock further actions until refresh, and denied access hides task details.
 6. The development preview stores its own stable synthetic task ID, optional staff and progress notes, and preserved resolution notes. Progress appears in citizen history, while staff name remains officer-side.
-7. TASK_API_READY remains false. T-06 Phase 1 provides the list API. Detail and actions remain pending. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.
+7. TASK_API_READY remains false. The T-06 backend is built. Live officer integration remains part of T-08. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.
 
 ## WBS 4.9: Sign in as the website entry point
 
