@@ -5,7 +5,7 @@ Demo is after exams end on 2 January 2027; exact date is not yet confirmed.
 ## Scope and dependencies
 - Login, registration, token/session management and role-based landing pages use the real Accounts API merged in PR #4.
 - Citizen reporting, tracking, confirmation and officer task screens are built as UI, with development-only simulated workflow.
-- The protected citizen report form uses the real active category list from PR #5. Report submission, tracking, officer task actions and citizen responses still await their APIs. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
+- The protected citizen report form uses the real active category list from PR #5. The report submission API is merged in T-04 and independently verified; the protected form is not connected to it yet. Tracking, officer actions and citizen responses still await their APIs. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
 - Django Admin is the MVP configuration interface; the admin landing page is a shortcut, not a new React administration portal.
 
 ## Run the frontend
@@ -40,7 +40,7 @@ The tests check the frontend validation, API-response shapes, role paths and all
 Do not claim database, security enforcement or production end-to-end tests based on these checks. Run npm.cmd run lint for static checks. Keep Windows security enabled.
 
 ## Next integration work
-- Jafar/team: agree report/task endpoint contracts, pagination, IDs, status history, permission errors and resolution actions.
+- The report and task contract is agreed (`docs/api.md`). T-04 is merged; T-05 through T-07 remain pending.
 - Hamza: replace pending list/form/detail handlers with typed API calls, connect report and task endpoints once agreed, confirm real routing and permission enforcement, and update actual results in the test report.
 
 ## Hamza's verified Windows backend recovery (25 December 2026)
@@ -55,18 +55,18 @@ For Windows Application Control blocking the psycopg binary module, use the supp
 
 These variables apply only to the current shell. No security policy was disabled. The local Python 3.12 environment, migrations, seed_demo and existing Django tests were verified. To set up a new disposable development database, run migrate and seed_demo first, after confirming the database name and that it is newly created; do not reseed existing users unintentionally.
 
-Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5; report, incident and task endpoints remain pending.
+Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5; T-04 submission is now merged; tracking, officer tasks and citizen responses remain pending.
 
 ## Demo password recovery
 DEMO_PASSWORD supplies the password during seeding; changing .env or restarting does not change the saved password hash for existing accounts. Do not reseed an existing database just for password recovery because the seed command also updates configuration and demo user fields. To reset one demo account, first verify the intended local development database and then run python manage.py changepassword citizen1@example.com in the configured backend environment; enter the password privately at the prompts.
 
 ## FR-09 current-location control (local feature branch)
 
-On the report form, click Use My Current Location only if comfortable granting browser permission. It centers the map on an approximate blue device marker (reported accuracy in metres) without moving an existing complaint pin. Set issue pin here explicitly adopts that device position; otherwise click the map manually. Denying permission still allows manual selection. For a synthetic walkthrough use the development preview and Chrome Sensors override (S13: 33.613900, 72.967000); this verifies UI only, not real-world accuracy or official jurisdiction. The protected form still validates the draft without submitting, pending T-04.
+On the report form, click Use My Current Location only if comfortable granting browser permission. It centers the map on an approximate blue device marker (reported accuracy in metres) without moving an existing complaint pin. Set issue pin here explicitly adopts that device position; otherwise click the map manually. Denying permission still allows manual selection. For a synthetic walkthrough use the development preview and Chrome Sensors override (S13: 33.613900, 72.967000); this verifies UI only, not real-world accuracy or official jurisdiction. The protected form still validates the draft without submitting, pending connection to the merged T-04 API.
 
 ## Citizen tracking preparation (FE-02, local feature branch)
 
-Create a simulated complaint from /preview/report, then open My reports. Cards show the reference, category, submission date and status instead of the description. Open a card to see the description, location, department status, work note and history. Other remains Pending Admin Review without a task card. The preview uses memory only; real My reports and detail still show that the API is not connected. The proposed 20-item pagination and request states were checked with synthetic GET responses in an isolated browser. Wait for T-05 agreement and backend verification before enabling REPORT_TRACKING_API_READY.
+Create a simulated complaint from /preview/report, then open My reports. Cards show the reference, category, submission date and status instead of the description. Open a card to see the description, location, department status, work note and history. Other remains Pending Admin Review without a task card. The preview uses memory only; real My reports and detail still show that the API is not connected. The proposed 20-item pagination and request states were checked with synthetic GET responses in an isolated browser. Wait for T-05 implementation and backend verification before enabling REPORT_TRACKING_API_READY.
 
 ## Officer task preparation (FE-03, local feature branch)
 

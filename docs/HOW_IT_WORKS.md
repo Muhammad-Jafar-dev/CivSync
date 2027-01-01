@@ -63,7 +63,20 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 4. The form shows the categories in the server's order and uses the database id as the value.
 5. While loading, after an error or with an empty list, the category list and the Validate button are disabled. Retry loads the list again and keeps the typed text. If the chosen category is no longer active, the choice is cleared.
 6. `validateLiveDraft()` in `src/validation/report.ts` checks the category, a description of 10 to 1000 characters and the pin.
-7. Nothing is submitted yet, because the report API is T-04. The `/preview` pages keep their own simulated categories.
+7. The form does not submit yet. The report API exists (T-04 below), and connecting the form to it is the next T-08 step. The `/preview` pages keep their own simulated categories.
+
+## T-04 Submit report (WBS 4.3, UC-04)
+
+1. `civsync/urls.py` passes POST `/api/reports/` to `reports/urls.py` and its `report-list` route. `IsCitizen` on `ReportListView` gives 401 without a token and 403 to officers and administrators.
+2. `SubmitReportSerializer` checks the four fields: an active category, a description of 10 to 1000 characters after trimming, and the limits of the pin. Wrong input gives 400 under the field name. Extra fields are ignored.
+3. `ReportListView.post()` calls `submit_report()` in `reports/services.py` once. It rounds the pin to 6 decimals and uses the same pin for routing and saving (DEC-028).
+4. Inside one `transaction.atomic()`, it creates the `Incident` (Open) and the `Report` (Submitted). If any step fails, nothing is saved (NFR-03).
+5. `find_department()` in `configuration/services.py` takes the first active service area that contains the pin, where the border counts as inside, and returns the department of the rule for that category and area.
+6. With a department, `create_task()` in `tasks/services.py` creates the Assigned task and the report becomes LinkedToIncident.
+7. The category Other, a pin outside every area, no rule or an inactive department gives no department. The report becomes PendingAdminReview without a task (DEC-011, DEC-030).
+8. `record_status_change()` in `incidents/services.py` saves each history entry, in the order of `docs/api.md`, with the citizen as the person who made the change.
+9. `new_reference_number()` in `reports/models.py` uses the date in Pakistan. `SubmittedReportSerializer` returns the answer with status 201.
+10. Tests: `SubmitReportTests` and `ReferenceNumberTests` in `reports/tests.py`, and `FindDepartmentTests` in `configuration/tests.py`.
 
 ## WBS 4.9 / FR-09: optional device location (UC-04)
 
@@ -74,16 +87,16 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 5. The citizen can select Set issue pin here or pick a different location. A delayed fix or denial does not overwrite the issue pin.
 6. The displayed accuracy is approximate. The API-ready report payload uses only the selected issue pin, not the device fix.
 
-## T-08 preparation: report submission request (UC-04, T-04 proposed v2)
+## T-08 preparation: report submission request (UC-04, T-04 agreed contract)
 
 1. The live report form calls `prepareReportSubmission()` in `src/api/reports.ts` to validate the selected active category, trimmed description and issue pin.
 2. The function prepares numeric category ID, latitude and longitude rounded to six decimal places, and description.
-3. `submitReport()` prepares POST /reports/ via the existing authenticated shared client and parses the proposed 201 response.
+3. `submitReport()` prepares POST /reports/ via the existing authenticated shared client and parses the agreed 201 response.
 4. PendingAdminReview requires an Open incident and an empty departments array; LinkedToIncident requires a department.
 5. A per-form submitter prevents concurrent duplicate calls. Transport failure, 5xx or invalid success is an unknown outcome, not evidence that the submission failed; do not automatically retry.
-6. Only the test adapter exercises POST requests currently. The protected form remains Validate draft until the contract is agreed and T-04 merged and verified. No mock data enters protected pages.
+6. T-04 is merged and its real 201 responses passed the local parser. The protected form remains Validate draft until the submit handler is connected. No mock data enters protected pages.
 
-## T-08 preparation: report list and detail (UC-06, T-05 proposed v2)
+## T-08 preparation: report list and detail (UC-06, T-05 agreed contract)
 
 1. The prepared citizen routes call getMyReports(page) or getReport(id) in src/api/reports.ts through the shared authenticated Axios client when enabled.
 2. parseReportPage() and parseReportDetail() validate numeric IDs, pagination, known statuses, coordinates, nullable notes, ownership-safe response fields and history shapes. Requests use numeric pages, never follow arbitrary pagination addresses, and cancel on navigation.
@@ -91,9 +104,9 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 4. ReportDetailPage.tsx renders description, selected location, department task statuses, latest work notes and the ordered StatusTimeline. PendingAdminReview is primary and suppresses department cards and citizen actions. Pending review displays report-specific history.
 5. Report history retains the server's order, including equal timestamps. The response flag can_respond is read, but live confirmation actions remain deferred until T-07.
 6. REPORT_TRACKING_API_READY stays false. Protected routes show pending API messages. The development preview shares visual components but keeps simulated state only.
-7. Mock adapter tests and isolated browser-only GET response fixtures verify the proposed contract and request states. No real reports endpoint or database tracking was verified.
+7. Mock adapter tests and isolated browser-only GET response fixtures verify the proposed contract and request states. No real tracking endpoint or database tracking was verified.
 
-## T-08 preparation: officer task management (UC-08 and UC-09, T-06 proposed v2)
+## T-08 preparation: officer task management (UC-08 and UC-09, T-06 agreed contract)
 
 1. Proposed GET /tasks/?page=N and GET /tasks/{id}/ use getTasks() and getTask() in src/api/tasks.ts through the shared authenticated client. Parsers check numbers, task/incident status, page and detail shape, report summaries, nullable notes and ordered history.
 2. TaskListPage.tsx displays task ID, category, date, status, location and report count with pagination, loading, empty, error and retry states.
@@ -101,4 +114,4 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 4. prepareTaskAction() allows Assigned to accept, Accepted or Reopened to start, and InProgress to resolve. Start and resume send the same endpoint and optional field_staff_name and note. Resolve requires a trimmed work_note of 1 to 1000 characters.
 5. submitTaskAction() sends the proposed POST and validates the returned task, ID and resulting status. A single pending action is allowed, unknown outcomes and invalid state lock further actions until refresh, and denied access hides task details.
 6. The development preview stores its own stable synthetic task ID, optional staff and progress notes, and preserved resolution notes. Progress appears in citizen history, while staff name remains officer-side.
-7. TASK_API_READY remains false pending actual T-06 agreement and verification. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.
+7. TASK_API_READY remains false pending T-06 implementation and verification. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.

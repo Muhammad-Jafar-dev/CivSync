@@ -18,7 +18,7 @@ T-03 API contract ──> T-04 submit report ──> T-05 my reports
                   └─> T-06 officer tasks ──> T-07 confirm or reopen
 ```
 
-T-00, T-01 and T-02 are done.
+T-00 to T-04 are done.
 
 ## Active tasks
 
@@ -27,12 +27,12 @@ T-00, T-01 and T-02 are done.
 | T-00 | P0 | Merge Hamza's frontend work into develop | Hamza (author), Jafar (reviewer) | DONE (PR #3, c18a7e5) | none |
 | T-01 | P0 | Accounts API: register, login, refresh, me (UC-01, UC-02) | Ziafat (covered by Jafar) | DONE (PR #4, ad48394) | none |
 | T-02 | P0 | Category list API for the report form (WBS 4.2, Increment 2, FR-06, UC-04) | Ziafat | DONE (PR #5, 32798c1) | none |
-| T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | IN_PROGRESS (contract proposed, not agreed yet) | none |
-| T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | BLOCKED by T-03 | T-03 |
-| T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | BACKLOG | T-04 |
+| T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | DONE (PR #8, ba09b4f) | none |
+| T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | DONE (branch `feature/4.3-submit-report`) | T-03 |
+| T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | READY | T-04 |
 | T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Jafar (Ziafat if DEC-020 is approved) | BACKLOG | T-03, T-04 |
 | T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | BACKLOG | T-06 |
-| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (part 1, live categories, merged in PR #6, 8512c0f; report and task APIs pending) | T-00, T-01, T-02, T-03, then each API |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (part 1, live categories, merged in PR #6, 8512c0f; submit report API built in T-04 and ready to connect; other report and task APIs pending) | T-00, T-01, T-02, T-03, then each API |
 | T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | BACKLOG | T-04, T-06 |
 | T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |
@@ -53,23 +53,28 @@ T-00, T-01 and T-02 are done.
 
 **T-02 Categories API.** `GET /api/configuration/categories/` returns active categories as `[{id, name, description}]`. All authenticated roles receive one unpaginated array ordered A to Z by name, with Other last when active.
 
-**T-03 API contract.** Hamza and Jafar approve the endpoint table in `docs/api.md`, using the proposal in `docs/context/SYSTEM.md`, section 6.3 as the starting point. Confirm DEC-024.
+**T-03 API contract.** Jafar and Hamza approved the contract in `docs/api.md`, section "Increments 3 to 5", on 1 January 2027. DEC-024 is confirmed. DEC-027 to DEC-031 record the rules.
 
-**T-04 Submit report.** The logic goes in `reports/services.py` (`submit_report`), with a thin view.
-- Find the active service area that contains the pin (shapely), then the rule for that category and area.
+**T-04 Submit report.** The logic goes in `reports/services.py` (`submit_report`), with a thin view. Follow `docs/api.md` for fields, errors and history order.
+- Find the active service area that contains the pin (shapely), then the rule for that category and area. A pin on the border of an area counts as inside. A rule whose department is inactive counts as no rule.
 - Inside `transaction.atomic()`, create the Incident (Open), the Report (LinkedToIncident) and the DepartmentalTask (Assigned), plus StatusHistory rows.
-- Category Other, a pin outside every area, or no rule creates the Incident and a Report with status PendingAdminReview, and **no task**.
+- Category Other, a pin outside every area, no rule, or a rule with an inactive department creates the Incident and a Report with status PendingAdminReview, and **no task**.
 - Description must be 10 to 1000 characters.
+- The date in the reference number uses Pakistan time.
 - A forced error inside the transaction leaves no rows.
 - Tests: demo sample reports S1 to S16 give their expected result (the `sample_reports` list in `backend/configuration/fixtures/demo_data.json`, each with its expected result).
 
-**T-05 My reports.** A citizen sees only their own reports, paginated. The detail view includes the incident status, the task status per department and the status history. Another citizen's report gives 404 or 403.
+**T-05 My reports.** A citizen sees only their own reports, paginated. The detail view includes the incident status, the task status per department and the status history. Another citizen's report gives 403. Fields and history order follow `docs/api.md`.
 
-**T-06 Officer tasks.** An officer sees only tasks of their own department. The allowed moves are Assigned to Accepted, Accepted to InProgress, and InProgress to Resolved. Each move writes StatusHistory. The incident status follows its tasks, as in `docs/CONVENTIONS.md` section 3: InProgress when a task is accepted, Resolved when all tasks that aren't cancelled are resolved.
+**T-06 Officer tasks.** An officer sees only tasks of their own department. The allowed moves are Assigned to Accepted, Accepted or Reopened to InProgress, and InProgress to Resolved. Resolving needs a work note (DEC-027). Another department's task gives 403. Each move writes StatusHistory. The incident status follows its tasks, as in `docs/CONVENTIONS.md` section 3: InProgress when a task is accepted, Resolved when all tasks that aren't cancelled are resolved.
 
-**T-07 Confirm or reopen.** A linked citizen confirms a Resolved incident, which becomes Closed (MVP: one citizen per incident), and the report becomes Closed. "Still unresolved" makes the incident Reopened and its resolved tasks Reopened. Both write StatusHistory.
+**T-07 Confirm or reopen.** A linked citizen confirms a Resolved incident, which becomes Closed (MVP: one citizen per incident), and the report becomes Closed. "Still unresolved" makes the incident Reopened and its resolved tasks Reopened. Earlier confirmations are cleared. A citizen's answer closes the incident only when all linked citizens have confirmed (DEC-029). The 7-day closing is T-24. `resolved_at` is set when the incident is resolved and cleared when it is reopened. Both write StatusHistory.
 
 **T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes.
+- Task detail: optional inputs for the field staff name and progress note on Start and Resume. The work note input allows at most 1000 characters.
+- My reports: the card shows the reference, category, date and status, without the description.
+- Officer task list: the title uses the task id, for example "Task 7".
+- Report form: an optional "Use my current location" button (FR-09), built after the form submits real reports. The citizen can still move the pin.
 
 **T-10 Demo run.** Follow the demo script in `docs/context/PROJECT.md`, section 8 on one laptop with a freshly seeded database. Every step gives the expected result.
 

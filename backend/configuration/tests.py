@@ -9,7 +9,7 @@ from rest_framework_simplejwt.tokens import AccessToken
 from accounts.models import User
 
 from .models import Category, Department, ResponsibilityRule, ServiceArea
-from .services import find_overlapping_area, validate_boundary
+from .services import find_department, find_overlapping_area, validate_boundary
 
 
 def square(x, y, size=0.01):
@@ -41,6 +41,32 @@ class ResponsibilityRuleTests(TestCase):
         ResponsibilityRule.objects.create(category=cat, service_area=area, department=d1)
         with self.assertRaises(IntegrityError), transaction.atomic():
             ResponsibilityRule.objects.create(category=cat, service_area=area, department=d2)
+
+
+class FindDepartmentTests(TestCase):
+    def setUp(self):
+        self.category = Category.objects.create(name="Garbage", description="x")
+        self.area, self.department = self.make_area("B", 73.0)
+
+    def make_area(self, name, x):
+        """Create a square area that starts at longitude x, with its own department and rule."""
+        area = ServiceArea.objects.create(name=name, boundary=square(x, 33.6))
+        department = Department.objects.create(name=f"Department {name}")
+        ResponsibilityRule.objects.create(category=self.category, service_area=area, department=department)
+        return area, department
+
+    def test_pin_on_the_border_counts_as_inside(self):
+        self.assertEqual(find_department(self.category, 33.605, 73.0), self.department)
+
+    def test_pin_on_a_shared_border_goes_to_the_area_created_first(self):
+        self.make_area("A", 73.01)
+        self.assertEqual(find_department(self.category, 33.605, 73.01), self.department)
+
+    def test_inactive_service_area_is_skipped(self):
+        self.assertEqual(find_department(self.category, 33.605, 73.005), self.department)
+        self.area.is_active = False
+        self.area.save()
+        self.assertIsNone(find_department(self.category, 33.605, 73.005))
 
 
 class CategoryListTests(APITestCase):

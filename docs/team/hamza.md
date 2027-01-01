@@ -7,14 +7,15 @@ Only Hamza (or an assistant working for Hamza) edits this file.
 | Field | Value |
 |---|---|
 | Updated | 1 Jan 2027 (Asia/Karachi) |
-| Active task | T-08 / FE-03 officer task management preparation (UC-08 and UC-09), local feature/4.9-report-integration |
-| Done | FR-09 and T-04/T-05 preparation verified. FE-03 proposed task read/action adapters and officer UI verified locally. 41 frontend tests, build and isolated preview and mock task GET/POST checks passed. Lint zero errors, three existing warnings |
-| Next step | Prepare FE-04 citizen response adapter and guarded UI against T-07 proposal. Confirm T-03 and merge/verify actual T-04 through T-07 before enabling protected workflow gates. No Git actions. |
+| Active task | T-08 live submission integration (UC-04), feature/4.9-report-integration |
+| Done | FR-09 and FE-01 through FE-03 checkpoint 446f50b. PR #9 backend independently verified: 85 backend tests, 41 frontend tests, TypeScript, and real T-04 receipts parsed. No regular database changes. |
+| Next step | Finish local merge of develop 49058cf after resolving shared docs. Connect only the protected report submit handler and verify the receipt in a disposable database. Keep tracking and task APIs disabled until T-05/T-06; FE-04 remains pending T-07. |
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
+| 1 Jan 2027 | T-04, T-08 | Independently verified merged T-04: 85 backend and 41 frontend checks passed, submit adapter accepts real 201s. Preserved local checkpoint and reconciled merged documentation. | 49058cf, 446f50b |
 | 1 Jan 2027 | T-08, FE-03 | Task API preparation, shared officer pages and safe actions verified with 41 tests, build and isolated synthetic browser responses. Task gate disabled. | local feature/4.9-report-integration |
 | 1 Jan 2027 | T-08, FE-02 | Proposed T-05 tracking adapter and shared list/detail UI verified with 33 tests, build and isolated browser-only mock responses. Protected reads disabled. | local feature/4.9-report-integration |
 | 31 Dec 2026 | FR-09, T-08 | Location controls and typed T-04 submit adapter tested against synthetic geolocation and mocked transport; backend untouched. | local feature/4.9-report-integration |

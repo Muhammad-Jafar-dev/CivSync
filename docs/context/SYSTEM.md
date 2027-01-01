@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Last updated on 29 Dec 2026 for develop 8512c0f (T-00, T-01, T-02 and T-08 part 1 merged). Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 1 Jan 2027 for develop ba09b4f plus T-04 (T-00 to T-04 and T-08 part 1 done). Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -58,13 +58,13 @@ Don't upgrade anything before the demo.
 | `backend/civsync/settings.py` | Settings read from `.env`, DRF, JWT, CORS, time zone Asia/Karachi, 20 items per page | Jafar |
 | `backend/civsync/urls.py` | Module prefixes: `api/` for accounts, `api/configuration/`, `api/reports/`, `api/incidents/`, `api/tasks/`, `api/ai/`, and `api/health/` | Jafar |
 | `backend/<module>/models.py` | The tables (section 4) | Module owner |
-| `backend/<module>/services.py` | Business logic. Built: `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`). The others are empty shells | Module owner |
-| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01) and configuration (T-02). Empty in the other modules (`urlpatterns = []`) | Module owner |
+| `backend/<module>/services.py` | Business logic. Built: `reports/services.py` (`submit_report()`, `round_coordinate()`), `incidents/services.py` (`record_status_change()`), `tasks/services.py` (`create_task()`), `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`, `find_department()`). `ai/services.py` is an empty shell | Module owner |
+| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01), configuration (T-02) and reports (T-04, submit only). Empty in the other modules (`urlpatterns = []`) | Module owner |
 | `backend/accounts/throttles.py` | `LoginRateThrottle`: 10 login attempts per minute for each IP address and email | Ziafat |
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 63 tests (configuration, accounts, reports) | Module owner |
+| `backend/*/tests.py` | 84 tests (configuration, accounts, reports) | Module owner |
 | `backend/ai/` | Empty module shell, plus an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) that is not connected to the app | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). Keeps tokens in sessionStorage and refreshes them automatically | Hamza |
 | `frontend/src/api/categories.ts`, `frontend/src/validation/report.ts` | Loads and checks the category list. Checks the category, description and pin of a report | Hamza |
@@ -106,8 +106,8 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 63 tests OK on develop 8512c0f, 29 Dec [RUN] |
-| backend | `python manage.py makemigrations --check --dry-run` | No changes on develop 8512c0f, 29 Dec [RUN] |
+| backend (venv active) | `python manage.py test` | 84 tests OK with T-04, 1 Jan [RUN] |
+| backend | `python manage.py makemigrations --check --dry-run` | No changes with T-04, 1 Jan [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 21 pass on develop 8512c0f, 29 Dec [RUN] |
 | frontend | `npm run build` | Passes on develop 8512c0f with a bundle size warning, 29 Dec [RUN] |
 | frontend | `npm run lint` | 3 warnings, 0 errors on develop 8512c0f, 29 Dec [RUN] |
@@ -135,21 +135,17 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 `CategoryListView.get()` uses `get_active_categories()` and read-only `CategorySerializer` with many=True. See docs/api.md for 401 and 405 responses. Increment 2, WBS 4.2 supports FR-06 and UC-04 action 1.1, with FR-42 and UC-16 related.
 
-### 6.3 Reports, incidents and tasks: PROPOSAL for T-03 (not agreed, not built)
+### 6.3 Reports, incidents and tasks (T-03, agreed. Submit report is built, the rest is not)
 
-This matches the operations in Hamza's `WorkflowGateway` (`src/types/workflow.ts`): categories, submit, myReports, report, respond, departmentTasks, task, act.
+Fields, errors, null values and history order are in `docs/api.md`, section "Increments 3 to 5". Decisions: DEC-024 and DEC-027 to DEC-031.
 
-| Method | URL | Who | Sends | Returns |
-|---|---|---|---|---|
-| POST | `/api/reports/` | Citizen | `category` (id), `description`, `latitude`, `longitude` | 201: `id`, `reference_number`, `status`, `incident {id, status, category}`, `departments` (names, empty if pending review) |
-| GET | `/api/reports/` | Citizen | `?page=` | Own reports, paginated: `id`, `reference_number`, `category`, `status`, `incident_status`, `submitted_at` |
-| GET | `/api/reports/{id}/` | Owner only | none | Report fields, `incident {id, status, category}`, `tasks [{department, status}]`, `history [{from_status, to_status, note, changed_at}]`, `can_respond` (true when the incident is Resolved) |
-| POST | `/api/incidents/{id}/respond/` | Citizen with a report on it | `resolved` (true or false) | 200: `incident_status`, `report_status`. 400 if the incident is not Resolved |
-| GET | `/api/tasks/` | Officer | `?page=` | Own department's tasks: `id`, `status`, `category`, `latitude`, `longitude`, `report_count`, `created_at` |
-| GET | `/api/tasks/{id}/` | Officer of that department | none | Task fields, `incident {id, status, category, latitude, longitude}`, `reports [{reference_number, description, submitted_at}]` (no citizen names), `history` |
-| POST | `/api/tasks/{id}/accept/`, `/start/`, `/resolve/` | Officer of that department | optional `note`, `field_staff_name` | 200: the updated task. 400 if the move isn't allowed from the current status. 403 or 404 for another department |
-
-Errors follow `docs/CONVENTIONS.md` section 5. Once agreed, copy the final version into `docs/api.md` and remove "PROPOSAL" here.
+| Method | URL | Who | Built in |
+|---|---|---|---|
+| POST | `/api/reports/` | Citizen | T-04 (built) |
+| GET | `/api/reports/`, `/api/reports/{id}/` | Citizen, own reports only | T-05 |
+| GET | `/api/tasks/`, `/api/tasks/{id}/` | Officer, own department only | T-06 |
+| POST | `/api/tasks/{id}/accept/`, `/start/`, `/resolve/` | Officer, own department only | T-06 |
+| POST | `/api/incidents/{id}/respond/` | Citizen with a report on that incident | T-07 |
 
 ## 7. Frontend routes
 
@@ -157,7 +153,7 @@ Errors follow `docs/CONVENTIONS.md` section 5. Once agreed, copy the final versi
 |---|---|---|---|
 | `/` | anyone | HomePage: health badge and links | `/api/health/` |
 | `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (T-01, tested together with these pages) |
-| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | The report form loads real categories (PR #6). The rest needs T-04, T-05 (T-08) |
+| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | The report form loads real categories (PR #6). Submitting can be connected to T-04. The rest needs T-05 (T-08) |
 | `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | Needs T-06 (T-08) |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |
 | `/preview/...` | development only | The same screens with simulated data. Left out of production builds | Local memory, nothing saved |

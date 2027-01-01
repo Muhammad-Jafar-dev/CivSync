@@ -61,6 +61,170 @@ Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters a
 - 401 covers missing, invalid or expired tokens and inactive accounts.
 - 405 applies to authenticated POST, PUT, PATCH and DELETE. No request changes category records.
 
-## Increment 3: reports (to be designed)
+## Increments 3 to 5: reports, incidents and tasks (T-03, WBS 2.5)
 
-## Increment 4: tasks (to be designed)
+Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report is **built (T-04)**. The rest of this section is not built yet: T-05 to T-07 build it and T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
+
+### General rules
+- Every request needs the login token.
+- Category is sent as an **id** and returned as its **name**. The ids in the examples are only examples.
+- `latitude` and `longitude` are returned as **numbers**, never text. Latitude is from -90 to 90 and longitude from -180 to 180. The server rounds them to 6 decimals.
+- Times are ISO text with a time zone, for example `2027-01-04T10:15:00+05:00`. They can include fractions of a second.
+- Outer spaces are removed from every text. Fields that are not in this contract are ignored.
+- Lists have 20 items per page, newest first: `{"count": 42, "next": "address or null", "previous": null, "results": []}`.
+- The server checks every rule and permission itself. Page checks only help the user.
+- Status values are listed in `docs/CONVENTIONS.md`, section 3.
+
+**Errors**
+
+| Error | When | Body |
+|---|---|---|
+| 400 | A field is missing or wrong | `{"description": ["message"]}` with the name of each wrong field |
+| 400 | The move is not allowed from the current status, or the JSON cannot be read | `{"detail": "message"}` |
+| 401 | Not logged in | `{"detail": "message"}` |
+| 403 | Wrong role, or a record that is not yours | `{"detail": "message"}` |
+| 404 | The record or the list page does not exist | `{"detail": "message"}` |
+| 405 | The address does not support this method | `{"detail": "message"}` |
+
+For any other error, or no connection, the page shows a general message and keeps the typed data (UC-04, 6A and 6C).
+
+**Fields that can be null.** Every other field always has a value. Lists can be empty (`[]`) but are never null.
+
+| Field | Null when |
+|---|---|
+| `next`, `previous` | There is no such page |
+| `field_staff_name` | No name has been saved yet |
+| `work_note` | The task has never been resolved |
+| `history[].department` | The entry is about a report or an incident |
+| `history[].from_status` | It is the first entry of that report, incident or task |
+| `history[].note` | No note was written |
+
+**History**
+- One entry is `{entity, department, from_status, to_status, note, changed_at}`. `entity` is `Report`, `Incident` or `Task`.
+- Oldest first. Entries with the same time keep the order in which they were saved (`changed_at`, then `id`).
+- The citizen sees the entries of their own report, the incident and its tasks. The officer sees the entries of the incident and its tasks.
+- The system records who made each change, but the API never returns the name.
+
+Each action saves its history entries in this order:
+
+| Action | Entries |
+|---|---|
+| Submit, department found | Report null to Submitted, Incident null to Open, Task null to Assigned, Report Submitted to LinkedToIncident |
+| Submit, admin review | Report null to Submitted, Incident null to Open, Report Submitted to PendingAdminReview |
+| Accept, start, resolve | The task first, then the incident if its status changes. A note is saved on the task entry |
+| Solved, incident closes | The incident, then its reports |
+| Still unresolved | The incident, then its reopened tasks |
+
+### Submit a report (T-04, UC-04)
+Built (T-04). `POST /api/reports/`, Citizen only.
+
+```json
+{ "category": 5, "description": "The streetlights on our street have been off for ten days.", "latitude": 33.6139, "longitude": 72.967 }
+```
+
+201 (demo report S13, sector I-14):
+
+```json
+{
+  "id": 12, "reference_number": "CS-270104-A1B2C3", "category": "Streetlights",
+  "status": "LinkedToIncident", "submitted_at": "2027-01-04T10:15:00+05:00",
+  "incident": { "id": 9, "status": "Open" },
+  "departments": ["Capital Development Authority"]
+}
+```
+
+- All four fields are required. The description has 10 to 1000 characters after trimming. The category must exist and be active.
+- The report goes to **Pending Admin Review** when the category is Other, the pin is outside every active service area, no rule matches, or the rule's department is inactive. Then `status` is `PendingAdminReview`, `incident.status` is `Open` and `departments` is `[]`. There is an incident but no task.
+- The incident, the report, the task (if any) and the history are saved in one transaction. If one fails, nothing is saved.
+
+### My reports (T-05, UC-06)
+`GET /api/reports/?page=1`, Citizen only. Only the citizen's own reports. Each item:
+
+```json
+{ "id": 12, "reference_number": "CS-270104-A1B2C3", "category": "Streetlights", "status": "LinkedToIncident", "incident_status": "Open", "submitted_at": "2027-01-04T10:15:00+05:00" }
+```
+
+### Report detail (T-05, UC-06)
+`GET /api/reports/{id}/`, only the citizen who submitted it. The history in this example is shortened.
+
+```json
+{
+  "id": 12, "reference_number": "CS-270104-A1B2C3", "category": "Streetlights",
+  "description": "The streetlights on our street have been off for ten days.",
+  "latitude": 33.6139, "longitude": 72.967,
+  "status": "LinkedToIncident", "submitted_at": "2027-01-04T10:15:00+05:00",
+  "incident": { "id": 9, "status": "Resolved" },
+  "tasks": [ { "department": "Capital Development Authority", "status": "Resolved", "work_note": "Lamp replaced" } ],
+  "is_confirmed": false, "can_respond": true,
+  "history": [
+    { "entity": "Task", "department": "Capital Development Authority", "from_status": "InProgress", "to_status": "Resolved", "note": "Lamp replaced", "changed_at": "2027-01-04T15:00:00+05:00" },
+    { "entity": "Incident", "department": null, "from_status": "InProgress", "to_status": "Resolved", "note": null, "changed_at": "2027-01-04T15:00:00+05:00" }
+  ]
+}
+```
+
+- `can_respond` is true only when the incident is Resolved and this citizen has not confirmed yet. The page shows Solved and Still unresolved only then.
+- In Pending Admin Review, `incident.status` is `Open`, `tasks` is `[]` and `can_respond` is `false`.
+- Officer names, field staff names and other citizens' data are never returned.
+
+### Solved or still unresolved (T-07, UC-07)
+`POST /api/incidents/{incident id}/respond/`, a citizen with a report on that incident. `resolved` is required.
+
+```json
+{ "resolved": true }
+```
+
+| Sent | Result | Answer (200) |
+|---|---|---|
+| `true`, all linked citizens have confirmed | The incident and its reports become Closed | `{"incident_status": "Closed", "report_status": "Closed"}` |
+| `true`, others have not confirmed yet | Only this confirmation is saved | `{"incident_status": "Resolved", "report_status": "LinkedToIncident"}` |
+| `false` | The incident and its Resolved tasks become Reopened. Cancelled tasks do not change. No new task is created. Earlier confirmations are cleared | `{"incident_status": "Reopened", "report_status": "LinkedToIncident"}` |
+
+- In the MVP an incident has one citizen, so `true` closes it at once.
+- 400 if the incident is not Resolved, or this citizen already confirmed.
+- In the MVP a citizen can reopen more than once. Sending the second reopen to the Administrator is next semester.
+
+### Department tasks (T-06, UC-08)
+`GET /api/tasks/?page=1`, Department Officer only. Only the officer's own department. Each item:
+
+```json
+{ "id": 7, "status": "Assigned", "category": "Streetlights", "latitude": 33.6139, "longitude": 72.967, "incident_status": "Open", "report_count": 1, "created_at": "2027-01-04T10:15:00+05:00" }
+```
+
+### Task detail (T-06, UC-08)
+`GET /api/tasks/{id}/`, an officer of that department. The history in this example is shortened.
+
+```json
+{
+  "id": 7, "status": "InProgress", "department": "Capital Development Authority", "category": "Streetlights",
+  "latitude": 33.6139, "longitude": 72.967,
+  "field_staff_name": "Team A", "work_note": null, "created_at": "2027-01-04T10:15:00+05:00",
+  "incident": { "id": 9, "status": "InProgress" },
+  "reports": [ { "reference_number": "CS-270104-A1B2C3", "description": "The streetlights on our street have been off for ten days.", "submitted_at": "2027-01-04T10:15:00+05:00" } ],
+  "other_departments": [],
+  "history": [
+    { "entity": "Task", "department": "Capital Development Authority", "from_status": "Accepted", "to_status": "InProgress", "note": "Team sent to check the lamps", "changed_at": "2027-01-04T12:00:00+05:00" }
+  ]
+}
+```
+
+- Each item of `other_departments` is `{"department": "name", "status": "Assigned"}`.
+- No citizen name or email is returned.
+
+### Task actions (T-06, UC-09)
+An officer of that department. Each returns 200 with the full task detail above.
+
+| Address | Allowed from | Sends | Effect on the incident |
+|---|---|---|---|
+| `POST /api/tasks/{id}/accept/` | Assigned | nothing | Open becomes InProgress. Otherwise no change |
+| `POST /api/tasks/{id}/start/` | Accepted or Reopened | `field_staff_name` (optional, up to 100), `note` (optional, up to 1000) | Reopened becomes InProgress. Otherwise no change |
+| `POST /api/tasks/{id}/resolve/` | InProgress | `work_note` (**required**, not blank, up to 1000) | Becomes Resolved when all tasks that are not Cancelled are Resolved. Otherwise it stays InProgress |
+
+- Start and Resume use the same `/start/` address.
+- The `note` sent with start is saved only in the history, and the citizen sees it. A blank note is saved as null.
+- The `work_note` is saved on the task and also as the `note` of its Resolved history entry.
+- After a reopen, `work_note` shows the last note until a new one replaces it. The old note stays in the history.
+- If `field_staff_name` is not sent or is blank, the saved name stays.
+- The task, the incident and the history are saved in one transaction. Each task action and citizen answer locks the incident first, so two people cannot make the same move twice.
+
+Not in this contract: photographs, nearby search and join, notifications, return task, department requests, admin review actions, second reopen to the Administrator, AI suggestion.

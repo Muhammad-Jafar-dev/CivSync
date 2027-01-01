@@ -20,13 +20,14 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 |---|---|---|---|---|
 | 4.1 | Register, login, token refresh, current user API | UC-01, UC-02 | Ziafat (covered by Jafar) | Done (PR #4, ad48394) |
 | 4.2 | T-02 Configuration category list API, Increment 2 (FR-06, related FR-42) | UC-04 action 1.1, related UC-16 | Ziafat | Done (PR #5, 32798c1). The live form uses it since PR #6 |
+| 2.5 | T-03 API contract for reports, incidents and tasks | UC-04, UC-06 to UC-09 | Jafar with Hamza | Done (PR #8, ba09b4f, see `docs/api.md`) |
 | 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | Done for auth UI (local role login, registration smoke and token refresh verified; report/task integration separate) |
-| 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Next |
-| 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | In progress (live categories PR #6; FR-09 and proposed T-04 adapter verified on local feature branch; live report POST pending) |
-| 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Later |
-| 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (UI preview and timeline; API pending) |
+| 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Done (T-04, PR #9, 49058cf) |
+| 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | In progress (live categories PR #6; FR-09 and submit adapter verified locally; T-04 merged, protected form connection pending) |
+| 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Next |
+| 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (FE-02 tracking adapters and shared UI verified with mocks; T-05 API pending) |
 | 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | Later |
-| 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (UI and simulated actions; task API pending) |
+| 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (FE-03 task adapters and shared UI verified with mocks; T-06 API pending) |
 | 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Later |
 | 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only; API pending) |
 | 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Later |
@@ -38,7 +39,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 2.6 | [Citizen, officer and administrator sketches](wireframes.md) | Done |
 | 4.7 | [Offline category classifier experiment](../backend/ai/EXPERIMENT.md) | In progress (synthetic starter samples and trained baseline; real data and API pending; excluded from core MVP) |
 | 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | In progress (simulated workflow verified, live APIs pending) |
-| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, remaining contracts absent) |
+| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, report and task contracts agreed in T-03, their requests are still to be added) |
 | 5.4 | [Frontend checks](testing/frontend_test_cases.md) | In progress (13 automated checks and keyboard preview verified, integration pending) |
 | 5.9 | [Usability protocol](testing/user_acceptance_checklist.md) | In progress (no participants yet) |
 | 6.5 | [Frontend demo and recovery guide](demo_frontend.md) | Done for preview |
@@ -66,3 +67,7 @@ Local feature/4.9-report-integration: proposed T-05 list/detail types, response 
 ## 1 January 2027 | T-08 / FE-03 officer task preparation
 
 Local feature/4.9-report-integration: proposed T-06 task list/detail and action adapters, shared preview and protected task UI, optional staff and progress notes, and required work note prepared. Numeric task ID, pagination, linked reports, task/incident states and history use proposed fields. Actions use server responses, reject invalid transitions, prevent duplicate sends and require refresh after unknown outcomes. 41 frontend tests, production build and isolated browser preview and synthetic GET/POST cases passed. Lint zero errors and three existing warnings. Protected task routes stay disabled pending T-06. No actual task persistence or department authorization was verified.
+
+## 1 January 2027 | T-04 independent verification and sync
+
+PR #8 agreed the contract; PR #9 merged submit and routing into develop at 49058cf. Independent verification ran 84 backend tests plus one smoke test (85 passed) in a disposable PostgreSQL test database. S13 Streetlights returned 201 with CDA and one Assigned task; Other at the same pin returned PendingAdminReview with no task. The database was destroyed after testing. The local submit adapter parsed both actual responses, and 41 frontend tests and TypeScript checking passed. A rejected 401 saved no report and a refreshed-token submission saved one. An ambiguous timeout was not automatically retried; server-side deduplication is not implemented. The protected report form is not connected yet. T-05, T-06 and T-07 remain pending.
