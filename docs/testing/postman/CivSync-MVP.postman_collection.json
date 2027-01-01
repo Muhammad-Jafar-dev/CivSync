@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CivSync FYP-I API checks",
-    "description": "Postman collection for the CivSync MVP APIs. The health, accounts, category list and report requests (submit, my reports, report detail) and the officer task requests are ready to run. The confirmation API (T-07) is not built yet. Execute against your disposable local demo database only, because the report and task requests save data. Tests are expectations, not recorded passes. Never share environment credentials or tokens.",
+    "description": "Postman collection for the CivSync MVP APIs. The health, accounts, category list, report (submit, my reports, report detail), officer task and confirmation requests are ready to run. Execute against your disposable local demo database only, because the report, task and confirmation requests save data. Tests are expectations, not recorded passes. Never share environment credentials or tokens.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -855,8 +855,8 @@
       ]
     },
     {
-      "name": "04 - Departmental tasks (T-06) and confirmation (T-07, not built yet)",
-      "description": "Run the requests in this order, directly after folder 03, because they use the newest Streetlights task of the Capital Development Authority. The actions change the saved task, so run folder 03 again before each new run. The confirmation requests are added with T-07. The contract is in docs/api.md.",
+      "name": "04 - Departmental tasks (T-06) and confirmation (T-07)",
+      "description": "Run the requests in this order, directly after folder 03, because they use the newest Streetlights task of the Capital Development Authority and the report of that task. The actions change the saved records and the incident ends as Closed, so run folder 03 again before each new run. The contract is in docs/api.md.",
       "item": [
         {
           "name": "Login as an officer",
@@ -1472,6 +1472,649 @@
                 "exec": [
                   "pm.test('HTTP status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Report detail before the answer",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/{{report_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "{{report_id}}",
+                ""
+              ]
+            },
+            "description": "The citizen of folder 02 opens the report of the resolved task. Saves incident_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Incident is Resolved', function () { pm.expect(pm.response.json().incident.status).to.eql('Resolved'); });",
+                  "pm.test('Citizen can respond', function () { pm.expect(pm.response.json().can_respond).to.eql(true); });",
+                  "if (pm.response.code === 200) { const incident = pm.response.json().incident; if (incident) pm.environment.set('incident_id', incident.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject an answer without resolved",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": "The field resolved is required. Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error is under resolved', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['resolved']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject another citizen's answer",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{other_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": "The second citizen has no report on this incident. Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject an officer's answer",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": "Only a citizen can answer. Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject an answer without a token",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Still unresolved",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": "The incident and its Resolved task become Reopened (DEC-029)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Incident is Reopened and report is LinkedToIncident', function () { pm.expect(pm.response.json()).to.eql({ incident_status: 'Reopened', report_status: 'LinkedToIncident' }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a second answer before new work",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": "The incident is Reopened, so it cannot be answered. Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resume the task",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Team sent again to check the cable\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/start/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "start",
+                ""
+              ]
+            },
+            "description": "Resume uses the same address as start."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Task is InProgress', function () { pm.expect(pm.response.json().status).to.eql('InProgress'); });",
+                  "pm.test('Incident is InProgress', function () { pm.expect(pm.response.json().incident.status).to.eql('InProgress'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolve the task again",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_note\": \"Cable replaced\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/resolve/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "resolve",
+                ""
+              ]
+            },
+            "description": "The same task is resolved with a new work note."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Task is Resolved', function () { pm.expect(pm.response.json().status).to.eql('Resolved'); });",
+                  "pm.test('Incident is Resolved', function () { pm.expect(pm.response.json().incident.status).to.eql('Resolved'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solved",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": "The incident has one citizen, so this answer closes it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Incident is Closed and report is Closed', function () { pm.expect(pm.response.json()).to.eql({ incident_status: 'Closed', report_status: 'Closed' }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject an answer after closing",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolved\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/incidents/{{incident_id}}/respond/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "incidents",
+                "{{incident_id}}",
+                "respond",
+                ""
+              ]
+            },
+            "description": "The incident is Closed. Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Report detail after closing",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/{{report_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "{{report_id}}",
+                ""
+              ]
+            },
+            "description": "Four entries from the submission, five from the first repair, two from the reopening, four from the second repair and two from the closing."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Report is Closed', function () { pm.expect(pm.response.json().status).to.eql('Closed'); });",
+                  "pm.test('Incident is Closed', function () { pm.expect(pm.response.json().incident.status).to.eql('Closed'); });",
+                  "pm.test('Report is confirmed', function () { pm.expect(pm.response.json().is_confirmed).to.eql(true); });",
+                  "pm.test('Citizen cannot respond', function () { pm.expect(pm.response.json().can_respond).to.eql(false); });",
+                  "pm.test('17 history entries', function () { pm.expect(pm.response.json().history).to.have.lengthOf(17); });"
                 ]
               }
             }
