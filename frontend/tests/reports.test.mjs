@@ -135,7 +135,7 @@ test('report page rejects invalid pagination, unknown status and duplicate recor
   ]) assert.throws(() => parseReportPage(value))
 })
 test('report detail exposes only approved fields, preserves history tie order and work notes', () => {
-  const parsed = parseReportDetail({ ...detail, citizen: 'not returned by the proposed contract',
+  const parsed = parseReportDetail({ ...detail, citizen: 'not returned by the agreed contract',
     tasks: [{ ...detail.tasks[0], officer: 'not returned' }], history: history.map(x => ({ ...x, changed_by: 'not returned' })) })
   assert.deepEqual(parsed, detail)
   const timeline = reportTimeline(parsed)
@@ -195,7 +195,7 @@ test('authenticated report reads use fixed endpoints, numeric pagination, cancel
     await assert.rejects(getMyReports(), error => reportReadError(error).includes('permission'))
     api.defaults.adapter = async () => { throw new AxiosError('Network Error', 'ERR_NETWORK') }
     await assert.rejects(getReport(12), error => reportReadError(error).includes('Check your connection'))
-    assert.equal(REPORT_TRACKING_API_READY, false, 'keep protected reads off until T-05 is confirmed')
+    assert.equal(REPORT_TRACKING_API_READY, true, 'T-05 is merged; protected report reads are enabled')
   } finally { api.defaults.adapter = adapter }
 })
 
@@ -208,6 +208,6 @@ test('submission messages distinguish definitive rejections from an unknown pers
   assert.match(reportSubmissionError(bad(429)), /wait/)
   const unknown = reportSubmissionError(new UnknownReportOutcomeError())
   assert.match(unknown, /may already be saved/)
-  assert.match(unknown, /administrator/)
-  assert.doesNotMatch(unknown, /My Reports/)
+  assert.equal(unknown, 'We could not confirm that your report was saved. It may already be saved. Wait one minute and check My reports before submitting again. If it is not there, open the report form again and submit it.')
+  assert.doesNotMatch(unknown, /administrator/)
 })

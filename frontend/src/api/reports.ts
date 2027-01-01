@@ -72,7 +72,7 @@ export function parseReportSubmission(data: unknown): ReportSubmissionResponse {
 // A lost response or malformed success may mean the report was saved. Never retry it automatically.
 export class UnknownReportOutcomeError extends Error {
   constructor() {
-    super('The submission result is unknown. Your report may already be saved. Keep this draft and ask the administrator to check before submitting again.')
+    super('We could not confirm that your report was saved. It may already be saved. Wait one minute and check My reports before submitting again. If it is not there, open the report form again and submit it.')
     this.name = 'UnknownReportOutcomeError'
   }
 }
@@ -132,9 +132,8 @@ export function createReportSubmitter(send = submitReport) {
 }
 
 
-// T-05, contract v2 (proposed). Do not enable protected read routes until
-// the backend contract has been agreed, merged and independently verified.
-export const REPORT_TRACKING_API_READY = false
+// T-03 agreed contract. T-05 is merged (PR #11, ffbb2f5) and independently verified.
+export const REPORT_TRACKING_API_READY = true
 export const REPORT_PAGE_SIZE = 20
 export type ReportIncidentStatus = IncidentStatus | 'Merged'
 export type ReportListItem = {
