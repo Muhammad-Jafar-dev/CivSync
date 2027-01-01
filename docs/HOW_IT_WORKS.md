@@ -97,6 +97,8 @@ Merged in PR #11 at ffbb2f5.
 
 ## T-06 Officer task management (WBS 4.5, UC-08 and UC-09)
 
+Merged in PR #12 at ce92a91.
+
 1. `tasks/urls.py` routes GET list and detail and POST accept, start and resolve to `tasks/views.py`. Every view uses `IsDepartmentOfficer` for the role and `IsTaskDepartment` in `tasks/permissions.py` for the department. An officer without a department gets 403 on the list, the detail and the actions.
 2. `TaskListView` calls `get_department_tasks()` in `tasks/services.py`, which returns only the tasks of the officer's department. It counts incident reports and returns all department statuses, newest first by creation time then id, 20 per page through `TaskListSerializer`.
 3. For the detail and the actions, `TaskObjectView.get_object()` loads the task with `get_task()`, and `IsTaskDepartment` also compares the task's department with the officer's. An unknown task gives 404. A task of another department gives 403.
@@ -106,6 +108,19 @@ Merged in PR #11 at ffbb2f5.
 7. A blank staff name preserves the previous name. Progress notes go only to history. `resolve_task()` requires a work note and moves InProgress to Resolved without closing citizen reports.
 8. Only the last non-cancelled task to finish resolves an InProgress incident and sets `resolved_at`. `_change_task_status()` and `_change_incident_status()` call `record_status_change()` in task-first order.
 9. `tasks/tests.py` verifies the `DepartmentalTask` workflow, privacy, validation, rollback and simultaneous PostgreSQL requests.
+
+## T-07 Confirm or reopen (WBS 4.6, UC-07)
+
+1. `civsync/urls.py` passes POST `/api/incidents/{id}/respond/` to `incidents/urls.py` and its `incident-respond` route.
+2. `RespondView.post()` in `incidents/views.py` loads the incident with `get_incident()`. An unknown incident gives 404. `IsCitizen` gives 401 without a token and 403 to officers and administrators.
+3. `IsLinkedCitizen` in `incidents/permissions.py` allows only a citizen with a report on the incident. Everyone else gets 403 before the data is checked (NFR-02).
+4. `RespondSerializer` requires `resolved`. A normal `BooleanField` reads a missing field in form data as false, which would reopen the incident. `RequiredBooleanField` gives 400 instead, for JSON and for form data.
+5. `respond_to_resolution()` in `incidents/services.py` does the rest in one transaction. It locks the incident first, then its reports, then its Resolved tasks when it reopens. The officer actions of T-06 also lock the incident first, so an answer and a task action wait for each other (NFR-03).
+6. After the locks it checks the link again. `can_respond()` allows an answer only when the incident is Resolved and this citizen has not confirmed yet. Otherwise the answer is 400.
+7. Solved saves the confirmation. When all reports of the incident are confirmed, the incident and then its reports become Closed. Until then no status changes (DEC-029).
+8. Still unresolved makes the incident Reopened, clears `resolved_at` and all confirmations, and then makes its Resolved tasks Reopened. Cancelled tasks do not change, no new task is created, and the work note and the field staff name stay.
+9. `_change_status()` saves each new status with its history entry, with the citizen as the person who made the change. `RespondResultSerializer` returns only the status of the incident and of the citizen's report.
+10. Tests: `incidents/tests.py` checks both answers, refused answers, access, rollback, the report detail and simultaneous PostgreSQL requests.
 
 ## WBS 4.9 / FR-09: optional device location (UC-04)
 
@@ -133,9 +148,9 @@ Merged in PR #11 at ffbb2f5.
 2. parseReportPage() and parseReportDetail() validate numeric IDs, pagination, known statuses, coordinates, nullable notes, ownership-safe response fields and history shapes. Requests use numeric pages, never follow arbitrary pagination addresses, and cancel on navigation.
 3. MyReportsPage.tsx renders reference, category, submission date and primary status without descriptions. It handles loading, empty, errors, retry and page navigation.
 4. ReportDetailPage.tsx renders description, selected location, department task statuses, latest work notes and the ordered StatusTimeline. PendingAdminReview is primary and suppresses department cards and citizen actions. Pending review displays report-specific history.
-5. Report history retains the server's order, including equal timestamps. The response flag can_respond is read, but live confirmation actions remain deferred until T-07.
+5. Report history retains the server's order, including equal timestamps. The response flag can_respond is read, but the live answer buttons come with the next part of T-08. The answer API is built (T-07).
 6. REPORT_TRACKING_API_READY is true on feature/4.9-report-integration. Protected routes show real data, safe errors or an empty list, never simulated records. The development preview still shares visual components but keeps simulated state only.
-7. Mock adapter tests and isolated browser-only GET response fixtures verified the contract and request states during preparation. A later real browser run with a separate seeded PostgreSQL database verified both submitted report receipts through My reports and detail after reload. Streetlights had a CDA Assigned task and four history entries. Other had Pending Admin Review, no task and two report-only history entries. A second citizen had an empty list and received HTTP 403 opening the first citizen’s detail, with no private fields displayed. Officer task actions stay disabled until the live pages of T-08 are connected, and response actions until T-07.
+7. Mock adapter tests and isolated browser-only GET response fixtures verified the contract and request states during preparation. A later real browser run with a separate seeded PostgreSQL database verified both submitted report receipts through My reports and detail after reload. Streetlights had a CDA Assigned task and four history entries. Other had Pending Admin Review, no task and two report-only history entries. A second citizen had an empty list and received HTTP 403 opening the first citizen’s detail, with no private fields displayed. Officer task actions and the answer buttons stay disabled until the live pages of T-08 are connected.
 
 ## T-08 preparation: officer task management (UC-08 and UC-09, T-06 agreed contract)
 
