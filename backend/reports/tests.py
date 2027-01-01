@@ -1,15 +1,17 @@
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from io import StringIO
 from unittest.mock import patch
 
 from django.core.management import call_command
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils.dateparse import parse_datetime
+from django.utils.timezone import localtime
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
@@ -19,6 +21,7 @@ from configuration.models import Category, Department, ResponsibilityRule
 from incidents.models import Incident, StatusHistory
 from incidents.services import record_status_change
 from tasks.models import DepartmentalTask
+from tasks.services import create_task
 
 from .models import Photo, Report, new_reference_number
 from .services import submit_report
@@ -56,8 +59,8 @@ class ReferenceNumberTests(TestCase):
             self.assertTrue(new_reference_number().startswith("CS-270105-"))
 
 
-class SubmitReportTests(APITestCase):
-    """T-04, UC-04: POST /api/reports/ with the team demo data."""
+class ReportApiTestCase(APITestCase):
+    """Shared setup of the report API tests: the team demo data and a logged-in citizen."""
 
     @classmethod
     def setUpTestData(cls):
@@ -93,6 +96,10 @@ class SubmitReportTests(APITestCase):
         return tuple(
             model.objects.count() for model in (Incident, Report, DepartmentalTask, StatusHistory)
         )
+
+
+class SubmitReportTests(ReportApiTestCase):
+    """T-04, UC-04: POST /api/reports/ with the team demo data."""
 
     def history(self):
         """Every history entry in the order of the contract."""
@@ -296,3 +303,379 @@ class SubmitReportTests(APITestCase):
 
         self.assertEqual(counts_before_error, [(1, 1, 1, 3)])
         self.assertEqual(self.row_counts(), (0, 0, 0, 0))
+
+
+class TrackReportTestCase(ReportApiTestCase):
+    """Shared helpers of the T-05 tests. Officer actions (T-06) are not built, so statuses are set directly."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.other_citizen = User.objects.get(email="citizen2@example.com")
+        cls.officer = User.objects.get(email="officer.cda@example.com")
+
+    def make_report(self, citizen=None, **changes):
+        """A report saved by the T-04 service: demo report S13, routed to CDA."""
+        data = self.report_data(**changes)
+        data["category"] = Category.objects.get(id=data["category"])
+        return submit_report(citizen or self.citizen, **data)
+
+    def join(self, citizen, incident):
+        """A second report on the same incident. Joining (UC-05) is not built."""
+        report = Report.objects.create(
+            citizen=citizen, incident=incident, latitude="33.6139", longitude="72.967",
+            description="Our whole lane is dark at night.", status=Report.Status.LINKED_TO_INCIDENT,
+        )
+        record_status_change(incident, citizen, None, Report.Status.SUBMITTED, report=report)
+        record_status_change(
+            incident, citizen, Report.Status.SUBMITTED, Report.Status.LINKED_TO_INCIDENT, report=report,
+        )
+        return report
+
+    def change_status(self, record, new_status, note=None):
+        """Change a task or an incident as an officer, with its history entry."""
+        is_task = isinstance(record, DepartmentalTask)
+        old_status = record.status
+        record.status = new_status
+        record.save()
+        record_status_change(
+            record.incident if is_task else record, self.officer, old_status, new_status,
+            task=record if is_task else None, note=note,
+        )
+
+    def detail_url(self, report_id):
+        return reverse("report-detail", args=[report_id])
+
+    def get_detail(self, report):
+        response = self.client.get(self.detail_url(report.id))
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def moves(self, body):
+        """The history of an answer without times and notes."""
+        return [(e["entity"], e["department"], e["from_status"], e["to_status"]) for e in body["history"]]
+
+    def count_queries(self, url):
+        with CaptureQueriesContext(connection) as queries:
+            self.assertEqual(self.client.get(url).status_code, 200)
+        return len(queries)
+
+
+class MyReportsTests(TrackReportTestCase):
+    """T-05, UC-06: GET /api/reports/."""
+
+    def get_page(self, page=1):
+        response = self.client.get(self.url, {"page": page})
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_item_has_the_agreed_fields_and_values(self):
+        report = self.make_report()
+        Incident.objects.update(status=Incident.Status.IN_PROGRESS)
+        body = self.client.get(self.url).json()
+        submitted_at = body["results"][0].pop("submitted_at")
+        self.assertEqual(parse_datetime(submitted_at), report.submitted_at)
+        self.assertTrue(submitted_at.endswith("+05:00"))
+        self.assertEqual(body, {"count": 1, "next": None, "previous": None, "results": [{
+            "id": report.id,
+            "reference_number": report.reference_number,
+            "category": "Streetlights",
+            "status": "LinkedToIncident",
+            "incident_status": "InProgress",
+        }]})
+
+    def test_no_reports_gives_an_empty_list(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"count": 0, "next": None, "previous": None, "results": []})
+
+    def test_only_own_reports_are_listed(self):
+        own = self.make_report()
+        self.make_report(self.other_citizen)
+        self.join(self.other_citizen, own.incident)
+        body = self.get_page()
+        self.assertEqual(body["count"], 1)
+        self.assertEqual([item["id"] for item in body["results"]], [own.id])
+
+    def test_21_reports_fill_two_pages_newest_first(self):
+        reports = [self.make_report() for _ in range(21)]
+        newest = reports[0].submitted_at
+        for number, report in enumerate(reports):
+            # The first saved report gets the newest time, so time and id give opposite orders.
+            Report.objects.filter(id=report.id).update(submitted_at=newest - timedelta(hours=number))
+
+        first, second = self.get_page(1), self.get_page(2)
+        self.assertEqual((first["count"], second["count"]), (21, 21))
+        self.assertEqual((len(first["results"]), len(second["results"])), (20, 1))
+        ids = [item["id"] for item in first["results"] + second["results"]]
+        self.assertEqual(ids, [report.id for report in reports])
+        self.assertEqual((first["next"], first["previous"]), ("http://testserver/api/reports/?page=2", None))
+        self.assertEqual((second["next"], second["previous"]), (None, "http://testserver/api/reports/"))
+
+    def test_reports_with_the_same_time_are_ordered_by_id(self):
+        reports = [self.make_report() for _ in range(3)]
+        for report in (reports[1], reports[2], reports[0]):
+            Report.objects.filter(id=report.id).update(submitted_at=reports[0].submitted_at)
+        self.assertEqual(
+            [item["id"] for item in self.get_page()["results"]],
+            [reports[2].id, reports[1].id, reports[0].id],
+        )
+
+    def test_page_that_does_not_exist_gives_404(self):
+        self.make_report()
+        for page in ("99", "x"):
+            with self.subTest(page=page):
+                response = self.client.get(self.url, {"page": page})
+                self.assertEqual(response.status_code, 404)
+                self.assertEqual(list(response.json()), ["detail"])
+
+    def test_queries_do_not_grow_with_more_reports(self):
+        self.make_report()
+        queries_for_one = self.count_queries(self.url)
+        for _ in range(19):
+            self.make_report()
+        self.assertEqual(len(self.get_page()["results"]), 20)
+        self.assertEqual(self.count_queries(self.url), queries_for_one)
+
+
+class ReportDetailTests(TrackReportTestCase):
+    """T-05, UC-06: GET /api/reports/{id}/."""
+
+    CDA = "Capital Development Authority"
+
+    def test_new_routed_report_matches_the_contract(self):
+        report = self.make_report()
+        times = [
+            localtime(entry.changed_at).isoformat() for entry in StatusHistory.objects.order_by("id")
+        ]
+        self.assertEqual(self.detail_url(report.id), f"/api/reports/{report.id}/")
+        body = self.get_detail(report)
+        self.assertTrue(body["submitted_at"].endswith("+05:00"))
+        self.assertEqual(body, {
+            "id": report.id,
+            "reference_number": report.reference_number,
+            "category": "Streetlights",
+            "description": "The streetlights on our street have been off for ten days.",
+            "latitude": 33.6139,
+            "longitude": 72.967,
+            "status": "LinkedToIncident",
+            "submitted_at": localtime(report.submitted_at).isoformat(),
+            "incident": {"id": report.incident_id, "status": "Open"},
+            "tasks": [{"department": self.CDA, "status": "Assigned", "work_note": None}],
+            "is_confirmed": False,
+            "can_respond": False,
+            "history": [
+                {"entity": "Report", "department": None, "from_status": None,
+                 "to_status": "Submitted", "note": None, "changed_at": times[0]},
+                {"entity": "Incident", "department": None, "from_status": None,
+                 "to_status": "Open", "note": None, "changed_at": times[1]},
+                {"entity": "Task", "department": self.CDA, "from_status": None,
+                 "to_status": "Assigned", "note": None, "changed_at": times[2]},
+                {"entity": "Report", "department": None, "from_status": "Submitted",
+                 "to_status": "LinkedToIncident", "note": None, "changed_at": times[3]},
+            ],
+        })
+
+    def test_report_in_admin_review(self):
+        body = self.get_detail(self.make_report(category=Category.objects.get(name="Other").id))
+        self.assertEqual(body["status"], "PendingAdminReview")
+        self.assertEqual(body["incident"]["status"], "Open")
+        self.assertEqual(body["tasks"], [])
+        self.assertIs(body["can_respond"], False)
+        self.assertEqual(self.moves(body), [
+            ("Report", None, None, "Submitted"),
+            ("Incident", None, None, "Open"),
+            ("Report", None, "Submitted", "PendingAdminReview"),
+        ])
+
+    def test_location_is_a_number_in_the_json(self):
+        response = self.client.get(self.detail_url(self.make_report().id))
+        self.assertIn('"latitude":33.6139,"longitude":72.967,', response.content.decode())
+
+    def test_resolved_report_shows_the_notes_and_can_be_answered(self):
+        report = self.make_report()
+        incident, task = report.incident, DepartmentalTask.objects.get()
+        self.change_status(task, DepartmentalTask.Status.ACCEPTED)
+        self.change_status(incident, Incident.Status.IN_PROGRESS)
+        self.change_status(task, DepartmentalTask.Status.IN_PROGRESS, note="Team sent to check the lamps")
+        task.work_note = "Lamp replaced"
+        self.change_status(task, DepartmentalTask.Status.RESOLVED, note="Lamp replaced")
+        self.change_status(incident, Incident.Status.RESOLVED)
+
+        body = self.get_detail(report)
+        self.assertEqual(body["status"], "LinkedToIncident")
+        self.assertEqual(body["incident"], {"id": incident.id, "status": "Resolved"})
+        self.assertEqual(body["tasks"], [
+            {"department": self.CDA, "status": "Resolved", "work_note": "Lamp replaced"},
+        ])
+        self.assertIs(body["is_confirmed"], False)
+        self.assertIs(body["can_respond"], True)
+        self.assertEqual(self.moves(body)[4:], [
+            ("Task", self.CDA, "Assigned", "Accepted"),
+            ("Incident", None, "Open", "InProgress"),
+            ("Task", self.CDA, "Accepted", "InProgress"),
+            ("Task", self.CDA, "InProgress", "Resolved"),
+            ("Incident", None, "InProgress", "Resolved"),
+        ])
+        self.assertEqual(
+            [entry["note"] for entry in body["history"]][4:],
+            [None, None, "Team sent to check the lamps", "Lamp replaced", None],
+        )
+
+    def test_can_respond_only_when_resolved_and_not_confirmed(self):
+        report = self.make_report()
+        self.assertEqual(len(Incident.Status.values), 6)
+        for status in Incident.Status.values:
+            with self.subTest(status=status):
+                Incident.objects.filter(id=report.incident_id).update(status=status)
+                self.assertIs(self.get_detail(report)["can_respond"], status == "Resolved")
+
+        Incident.objects.filter(id=report.incident_id).update(status=Incident.Status.RESOLVED)
+        Report.objects.filter(id=report.id).update(is_confirmed=True)
+        body = self.get_detail(report)
+        self.assertIs(body["is_confirmed"], True)
+        self.assertIs(body["can_respond"], False)
+
+    def test_history_is_ordered_by_time_then_id(self):
+        report = self.make_report()
+        entries = list(StatusHistory.objects.order_by("id"))
+        same_time = entries[0].changed_at
+        for entry in (entries[2], entries[3], entries[1], entries[0]):
+            StatusHistory.objects.filter(id=entry.id).update(changed_at=same_time)
+        in_saved_order = ["Submitted", "Open", "Assigned", "LinkedToIncident"]
+        self.assertEqual([e["to_status"] for e in self.get_detail(report)["history"]], in_saved_order)
+
+        # An earlier time comes first, even with the highest id.
+        StatusHistory.objects.filter(id=entries[3].id).update(changed_at=same_time - timedelta(hours=1))
+        self.assertEqual(
+            [e["to_status"] for e in self.get_detail(report)["history"]],
+            ["LinkedToIncident", "Submitted", "Open", "Assigned"],
+        )
+
+    def test_two_citizens_on_one_incident_see_only_their_own_report_entries(self):
+        first = self.make_report()
+        second = self.join(self.other_citizen, first.incident)
+        for report in (first, second):
+            # The note shows which report an entry belongs to.
+            StatusHistory.objects.filter(report=report).update(note=f"Entry of report {report.id}")
+
+        shared = [("Incident", None, None, "Open"), ("Task", self.CDA, None, "Assigned")]
+        submitted = ("Report", None, None, "Submitted")
+        linked = ("Report", None, "Submitted", "LinkedToIncident")
+        cases = (
+            (self.citizen, first, [submitted, *shared, linked]),
+            (self.other_citizen, second, [*shared, submitted, linked]),
+        )
+        for citizen, report, expected in cases:
+            with self.subTest(citizen=citizen.email):
+                self.log_in(citizen)
+                body = self.get_detail(report)
+                self.assertEqual(self.moves(body), expected)
+                notes = [e["note"] for e in body["history"] if e["entity"] == "Report"]
+                self.assertEqual(notes, [f"Entry of report {report.id}"] * 2)
+
+    def test_own_entries_on_an_older_incident_are_still_shown(self):
+        report = self.make_report()
+        new_incident = Incident.objects.create(
+            category=self.streetlights, latitude="33.6139", longitude="72.967",
+        )
+        record_status_change(new_incident, self.officer, None, new_incident.status)
+        Report.objects.filter(id=report.id).update(incident=new_incident)
+
+        body = self.get_detail(report)
+        self.assertEqual(body["incident"]["id"], new_incident.id)
+        self.assertEqual(self.moves(body), [
+            ("Report", None, None, "Submitted"),
+            ("Report", None, "Submitted", "LinkedToIncident"),
+            ("Incident", None, None, "Open"),
+        ])
+
+    def test_two_tasks_show_their_own_departments(self):
+        report = self.make_report()
+        fgeha = Department.objects.get(name="Federal Government Employees Housing Authority")
+        second_task = create_task(report.incident, fgeha, self.officer)
+        self.change_status(second_task, DepartmentalTask.Status.ACCEPTED)
+
+        body = self.get_detail(report)
+        self.assertEqual(body["tasks"], [
+            {"department": self.CDA, "status": "Assigned", "work_note": None},
+            {"department": fgeha.name, "status": "Accepted", "work_note": None},
+        ])
+        self.assertEqual([move for move in self.moves(body) if move[0] == "Task"], [
+            ("Task", self.CDA, None, "Assigned"),
+            ("Task", fgeha.name, None, "Assigned"),
+            ("Task", fgeha.name, "Assigned", "Accepted"),
+        ])
+
+    def test_private_data_is_never_returned(self):
+        report = self.make_report()
+        other = self.join(self.other_citizen, report.incident)
+        task = DepartmentalTask.objects.get()
+        task.field_staff_name = "Field Worker Bashir"
+        self.change_status(task, DepartmentalTask.Status.ACCEPTED)
+
+        response = self.client.get(self.detail_url(report.id))
+        self.assertEqual(response.status_code, 200)
+        text = response.content.decode()
+        self.assertIn('"to_status":"Accepted"', text)
+        private_values = (
+            self.officer.name, self.officer.email, task.field_staff_name, self.other_citizen.name,
+            self.other_citizen.email, other.description, other.reference_number,
+        )
+        for value in private_values:
+            with self.subTest(value=value):
+                self.assertNotIn(value, text)
+
+    def test_queries_do_not_grow_with_more_tasks_and_history(self):
+        report = self.make_report()
+        url = self.detail_url(report.id)
+        queries_before = self.count_queries(url)
+        for department in Department.objects.exclude(name=self.CDA):
+            task = create_task(report.incident, department, self.officer)
+            self.change_status(task, DepartmentalTask.Status.ACCEPTED)
+        body = self.get_detail(report)
+        self.assertEqual((len(body["tasks"]), len(body["history"])), (6, 14))
+        self.assertEqual(self.count_queries(url), queries_before)
+
+
+class TrackReportAccessTests(TrackReportTestCase):
+    """T-05, NFR-02: who may read the list and the detail."""
+
+    def setUp(self):
+        super().setUp()
+        self.report = self.make_report()
+        self.addresses = (self.url, self.detail_url(self.report.id))
+
+    def assert_only_detail(self, response, status_code):
+        self.assertEqual(response.status_code, status_code)
+        self.assertEqual(list(response.json()), ["detail"])
+
+    def test_report_of_another_citizen_is_refused(self):
+        self.log_in(self.other_citizen)
+        self.assert_only_detail(self.client.get(self.detail_url(self.report.id)), 403)
+
+    def test_report_that_does_not_exist_gives_404(self):
+        self.assert_only_detail(self.client.get(self.detail_url(999999)), 404)
+
+    def test_no_token_is_refused(self):
+        self.client.credentials()
+        for address in self.addresses:
+            with self.subTest(address=address):
+                self.assert_only_detail(self.client.get(address), 401)
+
+    def test_officer_and_administrator_are_refused(self):
+        for email in ("officer.cda@example.com", "admin@example.com"):
+            self.log_in(User.objects.get(email=email))
+            for address in self.addresses:
+                with self.subTest(email=email, address=address):
+                    self.assert_only_detail(self.client.get(address), 403)
+
+    def test_report_cannot_be_changed_or_deleted(self):
+        rows_before = (self.row_counts(), Report.objects.values().get())
+        for method in (self.client.delete, self.client.put, self.client.patch):
+            with self.subTest(method=method.__name__):
+                response = method(
+                    self.detail_url(self.report.id), {"description": "Changed description"}, format="json",
+                )
+                self.assert_only_detail(response, 405)
+                self.assertEqual((self.row_counts(), Report.objects.values().get()), rows_before)
