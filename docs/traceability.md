@@ -37,8 +37,8 @@ Under DEC-016 (Figure 4.17), `get_active_categories()` queries the existing Cate
 | UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
 | UC-06 Track Report | reports | 3 | MVP | API done (T-05, PR #11, ffbb2f5). Protected list and detail connected and browser-verified on feature/4.9-report-integration (T-08). Step 3, in-app notifications, comes with T-23 |
 | UC-07 Confirm Resolution | incidents | 5 | MVP | Built (simulation), Later (live) |
-| UC-08 View Assigned Work | tasks | 4 | MVP | Phase 1 list API built in backend/tasks. Detail pending. UI simulated |
-| UC-09 Process Departmental Task | tasks | 4 | MVP | Built (simulation), Later (live) |
+| UC-08 View Assigned Work | tasks | 4 | MVP | Department list and detail built and verified. Officer UI integration pending |
+| UC-09 Process Departmental Task | tasks | 4 | MVP | Accept, start/resume and resolve built. FR-31 and FR-32 follow DEC-027. PostgreSQL rollback and concurrency verified |
 | UC-10 Link Related Reports | incidents | 5 | Next semester | Next semester |
 | UC-11 Unlink Report | incidents | 5 | Next semester | Next semester |
 | UC-12 Request Additional Department | tasks | 4 | Next semester | Next semester |
@@ -121,7 +121,7 @@ FR-09 / UC-04: `frontend/src/validation/geolocation.ts`, `components/MapView.tsx
 
 UC-06 / T-08 tracking preparation (1 January 2027): proposed list and detail adapters, pagination, request states, shared display and history are implemented locally and tested against synthetic API responses. Pending admin review displays the report status and no task card. At the time of preparation, protected routes were disabled. T-05 is now merged and the protected list/detail pages are connected and browser-verified. UC-07 live response still requires T-07.
 
-UC-08 and UC-09 / T-08 officer preparation (1 January 2027): proposed department task read and action adapters, task ID, optional start/resume inputs, required resolution note, request states, and safe mutation handling verified locally against synthetic responses. The preview preserves task ID and prior work notes after reopen. Actual officer task persistence and department permissions remain T-06/T-09 integration work.
+UC-08 and UC-09 / T-08 officer preparation (1 January 2027): proposed department task read and action adapters, task ID, optional start/resume inputs, required resolution note, request states, and safe mutation handling verified locally against synthetic responses. The preview preserves task ID and prior work notes after reopen. T-06 subsequently verified persistence and department permissions through live HTTP. The officer UI still uses mocks during preparation.
 
 UC-04 / T-08 live submission (1 January 2027): the protected ReportFormPage.tsx uses createReportSubmitter() and prepareReportSubmission() in api/reports.ts to send the selected category, description and numeric issue coordinates to T-04 through client.ts. The actual 201 receipt was shown in a browser and the saved records were checked independently for CDA routing and Other pending review. That submission-only run did not test the live list, officer actions or citizen response. See UI-16 and UI-40 to UI-43 in the frontend test cases.
 
