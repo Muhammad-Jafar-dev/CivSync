@@ -7,16 +7,17 @@ Only Jafar (or an assistant working for Jafar) edits this file.
 | Field | Value |
 |---|---|
 | Updated | 1 Jan 2027 |
-| Active task | None in progress. T-04 is done |
-| Done | T-04 submit report API: `find_department()`, `record_status_change()`, `create_task()`, `submit_report()`, `POST /api/reports/`. T-03 merged (PR #8, ba09b4f). T-01 merged (PR #4, ad48394). Reviewed and merged Ziafat's T-02 (PR #5, 32798c1) and Hamza's live category list (PR #6, 8512c0f). Status docs updated |
-| Verified | With T-04: 84 backend tests pass, no missing migrations (1 Jan). On develop 8512c0f: 21 frontend tests and the build pass (29 Dec) |
-| Next step | Build T-05 my reports list and report detail |
+| Active task | None in progress. T-05 is done |
+| Done | T-05 my reports and report detail: `get_my_reports()`, `get_report()`, `get_citizen_history()`, `can_respond()`, `IsReportOwner`, `GET /api/reports/`, `GET /api/reports/{id}/`, Postman report requests. T-04 merged (PR #9, 49058cf). T-03 merged (PR #8, ba09b4f). T-01 merged (PR #4, ad48394). Reviewed and merged Ziafat's T-02 (PR #5, 32798c1) and Hamza's live category list (PR #6, 8512c0f). Status docs updated |
+| Verified | With T-05: 107 backend tests pass, no missing migrations (1 Jan). All 19 Postman requests pass on a local server with the demo data (1 Jan). On develop 8512c0f: 21 frontend tests and the build pass (29 Dec) |
+| Next step | Build T-06 officer task list, detail and actions |
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
-| 1 Jan 2027 | T-04 | Submit report API built with 21 new tests. Ziafat reviews `find_department()` | branch `feature/4.3-submit-report` |
+| 1 Jan 2027 | T-05 | My reports and report detail API built with 23 new tests. Postman report requests added | branch `feature/4.3-track-reports` |
+| 1 Jan 2027 | T-04 | Submit report API built with 21 new tests, then merged | 49058cf (PR #9) |
 | 1 Jan 2027 | T-03 | Report, incident and task API contract agreed with Hamza and written in `docs/api.md`. DEC-024 confirmed, DEC-027 to DEC-031 added | ba09b4f (PR #8) |
 | 29 Dec 2026 | T-08 | Reviewed, approved and merged PR #6 (live category list, Hamza) | 8512c0f |
 | 29 Dec 2026 | T-02 | Reviewed PR #5, asked for Other to be last in the list, then approved and merged it | 32798c1 |

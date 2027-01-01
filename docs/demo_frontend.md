@@ -5,7 +5,7 @@ Demo is after exams end on 2 January 2027; exact date is not yet confirmed.
 ## Scope and dependencies
 - Login, registration, token/session management and role-based landing pages use the real Accounts API merged in PR #4.
 - Citizen reporting, tracking, confirmation and officer task screens are built as UI, with development-only simulated workflow.
-- The protected citizen report form uses the real active category list from PR #5. Report submission, tracking, officer task actions and citizen responses still await their APIs. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
+- The protected citizen report form uses the real active category list from PR #5. The APIs for report submission, my reports and report detail are built (T-04, T-05), but the pages are not connected to them yet (T-08). Officer task actions and citizen responses still await their APIs. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
 - Django Admin is the MVP configuration interface; the admin landing page is a shortcut, not a new React administration portal.
 
 ## Run the frontend
@@ -40,7 +40,7 @@ The tests check the frontend validation, API-response shapes, role paths and all
 Do not claim database, security enforcement or production end-to-end tests based on these checks. Run npm.cmd run lint for static checks. Keep Windows security enabled.
 
 ## Next integration work
-- The report and task contract is agreed (`docs/api.md`). Jafar builds the APIs in T-04 to T-07.
+- The report and task contract is agreed (`docs/api.md`). The submit report, my reports and report detail APIs are built (T-04, T-05). Jafar builds the task and answer APIs in T-06 and T-07.
 - Hamza: replace pending list/form/detail handlers with typed API calls, connect report and task endpoints once agreed, confirm real routing and permission enforcement, and update actual results in the test report.
 
 ## Hamza's verified Windows backend recovery (25 December 2026)
@@ -55,7 +55,7 @@ For Windows Application Control blocking the psycopg binary module, use the supp
 
 These variables apply only to the current shell. No security policy was disabled. The local Python 3.12 environment, migrations, seed_demo and existing Django tests were verified. To set up a new disposable development database, run migrate and seed_demo first, after confirming the database name and that it is newly created; do not reseed existing users unintentionally.
 
-Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5; report, incident and task endpoints remain pending.
+Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5. The submit report, my reports and report detail APIs are built (T-04, T-05). Incident and task endpoints remain pending.
 
 ## Demo password recovery
 DEMO_PASSWORD supplies the password during seeding; changing .env or restarting does not change the saved password hash for existing accounts. Do not reseed an existing database just for password recovery because the seed command also updates configuration and demo user fields. To reset one demo account, first verify the intended local development database and then run python manage.py changepassword citizen1@example.com in the configured backend environment; enter the password privately at the prompts.

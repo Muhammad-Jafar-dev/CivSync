@@ -27,7 +27,7 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
 | UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
-| UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Blocked: report API pending |
+| UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Blocked: report API built (T-04, T-05), page not connected yet (T-08) |
 | UI-17 | Officer sees own department only, not others | Backend rejects unauthorized records | Blocked: task API pending |
 | UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Blocked: resolution APIs pending |
 | UI-19 | Real active categories | Authenticated GET, numeric IDs, Other last, valid draft but no submission | Passed (isolated browser, real API) |

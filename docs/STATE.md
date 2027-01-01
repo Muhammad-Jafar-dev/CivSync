@@ -10,9 +10,9 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 |---|---|
 | Last updated | 1 Jan 2027 (Asia/Karachi) |
 | Updated by | Jafar |
-| Recorded develop commit | ba09b4f (Merge pull request #8, T-03 API contract) |
+| Recorded develop commit | 49058cf (Merge pull request #9, T-04 submit report API) |
 | Recorded main commit | 46dcc69 (Initial project setup) |
-| Active phase | Increment 3, my reports (T-05) |
+| Active phase | Increment 4, officer tasks (T-06) |
 | Deadline | FYP-I demo after exams end on 2 January 2027. Exact date not confirmed [DOC: Hamza's demo guide] |
 
 ## Where the project stands
@@ -26,13 +26,14 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - Category list API (T-02, PR #5), built by Ziafat: active categories A to Z with Other last (WBS 4.2, FR-06, UC-04 action 1.1) [CODE]
 - Live category list on the citizen report form (T-08 part 1, PR #6), built by Hamza. It uses the category API and the database ids [CODE]. The form does not submit reports yet (T-08)
 - Report, incident and task API contract (T-03, PR #8) in `docs/api.md` [DOC]
-- Submit report API (T-04, branch `feature/4.3-submit-report`): `POST /api/reports/` with routing, the one-transaction save and status history (WBS 4.3, UC-04) [CODE]
-- With T-04, 84 backend tests pass and no migrations are missing [RUN 1 Jan]. On develop 8512c0f, 21 frontend tests and the frontend build pass [RUN 29 Dec]. The frontend has not changed since
+- Submit report API (T-04, PR #9, 49058cf): `POST /api/reports/` with routing, the one-transaction save and status history (WBS 4.3, UC-04) [CODE]
+- My reports and report detail API (T-05, branch `feature/4.3-track-reports`): `GET /api/reports/` and `GET /api/reports/{id}/` with the tasks, the status history and the owner check (WBS 4.3, UC-06) [CODE]
+- With T-05, 107 backend tests pass and no migrations are missing [RUN 1 Jan]. On develop 8512c0f, 21 frontend tests and the frontend build pass [RUN 29 Dec]. The frontend has not changed since
 
-The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). The real report form loads its categories from the backend. Everything else on these screens is not connected yet. The submit report API exists (T-04). The other report and task APIs do not exist [CODE]. Never present the preview as a working, database-backed system.
+The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). The real report form loads its categories from the backend. Everything else on these screens is not connected yet. The submit report, my reports and report detail APIs exist (T-04, T-05). The task and confirm or reopen APIs do not exist [CODE]. Never present the preview as a working, database-backed system.
 
 **Not built yet (the critical path):**
-- My reports, officer tasks, and confirm or reopen APIs (T-05 to T-07) [PLANNED, contract agreed in T-03, see `docs/api.md`]
+- Officer tasks, and confirm or reopen APIs (T-06 and T-07) [PLANNED, contract agreed in T-03, see `docs/api.md`]
 - Frontend live connection to the report and task APIs (T-08) [PLANNED]
 
 ## Laptop setup
@@ -43,7 +44,7 @@ The citizen and officer screens run in a **development preview with simulated da
 | Hamza | Local health check and CORS verified [DOC: Hamza's progress note] |
 | Ziafat | Accounts 0002 applied and backend tested on 28 Dec [RUN] |
 
-After pulling develop, anyone who has not applied `accounts/0002` runs `python manage.py migrate`. T-02 and T-04 need no new setup.
+After pulling develop, anyone who has not applied `accounts/0002` runs `python manage.py migrate`. T-02, T-04 and T-05 need no new setup.
 
 ## Open decisions
 
@@ -51,8 +52,8 @@ After pulling develop, anyone who has not applied `accounts/0002` runs `python m
 
 ## Exact next actions
 
-1. **T-05 (Jafar):** build my reports list and report detail from the agreed contract in `docs/api.md`.
-2. **T-08 (Hamza):** connect the report form to `POST /api/reports/`.
+1. **T-06 (Jafar):** build the officer task list, task detail and task actions from the agreed contract in `docs/api.md`.
+2. **T-08 (Hamza):** connect the report form, my reports and report detail to `/api/reports/`.
 
 ## Warnings
 
