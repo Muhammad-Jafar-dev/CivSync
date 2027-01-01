@@ -306,7 +306,7 @@ class SubmitReportTests(ReportApiTestCase):
 
 
 class TrackReportTestCase(ReportApiTestCase):
-    """Shared helpers of the T-05 tests. Officer actions (T-06) are not built, so statuses are set directly."""
+    """Shared helpers of the T-05 tests. Statuses are set directly, without the officer actions (T-06)."""
 
     @classmethod
     def setUpTestData(cls):
