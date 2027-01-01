@@ -3,8 +3,8 @@ import { api } from './client.ts'
 import { displayStatus, REPORT_PAGE_SIZE, parseHistoryEntry, type ReportHistoryEntry, type ReportIncidentStatus } from './reports.ts'
 import type { TaskStatus, TimelineEntry } from '../types/workflow'
 
-// T-03 agreed contract for T-06. Keep protected task routes off until T-06 is merged and verified.
-export const TASK_API_READY = false
+// T-03 agreed contract. T-06 is merged into develop (PR #12, ce92a91).
+export const TASK_API_READY = true
 export type TaskListItem = {
   id: number; status: TaskStatus; category: string; latitude: number; longitude: number;
   incident_status: ReportIncidentStatus; report_count: number; created_at: string

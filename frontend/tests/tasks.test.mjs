@@ -116,11 +116,11 @@ test('ambiguous transport, unexpected ID/status and permission rejection do not 
     await assert.rejects(getTasks(), error => taskReadError(error).includes('permission'))
   } finally { api.defaults.adapter = adapter }
 })
-test('one in-flight action per task detail, no live activation before T-06 verification', async () => {
+test('one in-flight action per task detail, live adapter enabled after T-06 merge', async () => {
   let release, calls = 0
   const send = createTaskActionSubmitter(() => { calls++; return new Promise(resolve => { release = resolve }) })
   const first = send(7, 'Assigned', 'accept')
   await assert.rejects(send(7, 'Assigned', 'accept'), TaskActionInProgressError)
   assert.equal(calls, 1); release(accepted); assert.deepEqual(await first, accepted)
-  assert.equal(TASK_API_READY, false)
+  assert.equal(TASK_API_READY, true)
 })
