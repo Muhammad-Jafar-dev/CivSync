@@ -58,3 +58,42 @@ PR #4 merged and accounts migration applied on Hamza's local development databas
 
 ## 29 December 2026: category integration slice
 PR #5 merged at 32798c1 and all 63 backend tests passed independently at its reviewed head. The integration draft passed 21/21 frontend unit tests and TypeScript/production build (existing bundle-size warning). An isolated Chrome session logged in to a real backend with a disposable PostgreSQL database, showed six active category names with numeric IDs and Other last, validated a draft, verified network error/retry, cleared a removed selection and blocked an empty list. The simulated Other flow still showed Pending Admin Review; no real report POST occurred. Test database removed. Lint could not execute because Windows Application Control blocked the installed native binding; no security settings were changed. No participant UAT.
+
+## 31 December 2026: FR-09 and proposed T-04 contract checks
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-22 | Synthetic device fix and existing issue pin | Map shows approximate device fix; selected pin unchanged until explicit adoption | Passed, isolated Chrome |
+| UI-23 | Permission denied | Clear message, manual map picking still works | Passed, isolated Chrome |
+| UI-24 | Delayed synthetic location after manual selection | Existing selected issue pin remains unchanged | Passed, isolated Chrome |
+| UI-25 | Device location unsupported, invalid, unavailable or timeout | Safe error and optional location not chosen | Passed, unit tests |
+| UI-26 | Proposed report POST payload and 201 responses | Numeric active category ID and pin; linked and PendingAdminReview results validated | Passed, mock transport |
+| UI-27 | Duplicate action, malformed response, network or server validation failure | Single in-flight request; no blind transport retry; server validation error preserved | Passed, unit/mock tests |
+
+28/28 frontend tests, TypeScript and production build passed. Lint exited 0 with three pre-existing warnings. Chrome ran against a local development preview with synthetic coordinates and map tile network requests blocked. No real device location or report record was obtained. UI-16 through UI-18 remain blocked on real backend APIs; no Postman run or participant UAT.
+
+## 1 January 2027: proposed T-05 citizen tracking checks
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-28 | Mock report list with unused description and pending report | Reference, category, date and primary status, no description | Passed, unit and isolated mock browser |
+| UI-29 | Mock pagination, duplicate identifiers, invalid statuses | Fixed numeric GET page, invalid responses rejected, next and previous controls | Passed, unit and isolated mock browser |
+| UI-30 | Mock report detail with nullable notes and equal timestamps | Department status, work note, history in original order, no unrelated citizen fields | Passed, unit and isolated mock browser |
+| UI-31 | Pending admin review | Pending Admin Review primary status, report history only, no task card or response action | Passed, unit, preview and isolated mock browser |
+| UI-32 | Report detail wrong identifier, forbidden/not found, network error, retry, empty list | Safe error without private data, valid retry and empty state | Passed, unit and isolated mock browser |
+| UI-33 | Protected routes before T-05 | Explicit API pending message, no simulated records | Passed, isolated Chrome |
+
+33/33 frontend tests, TypeScript and production build passed. Lint exited 0 with three existing warnings. The isolated browser test temporarily transformed the served module in memory and supplied synthetic GET responses. The repository gate remained false. It also rechecked the preview resolve/reopen/resume/confirm workflow. No live tracking endpoint, database ownership or participant UAT was verified.
+
+## 1 January 2027: proposed T-06 officer task checks
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-34 | Task list pages and details | Task ID title, report count, category, numeric coordinates, date, statuses, linked reports and other departments | Passed, unit and isolated mock browser |
+| UI-35 | Accept, start/resume and resolve | Exact requested endpoints, correct optional staff and note payloads, required work note, valid status transitions only | Passed, unit and isolated mock browser |
+| UI-36 | Reopen and resume | Same synthetic task ID, prior work note and staff preserved, progress note shown to citizen | Passed, unit and preview browser |
+| UI-37 | Duplicate or unknown action | Only one mutation in flight, no automatic retry, action locked until refresh | Passed, unit and isolated mock browser |
+| UI-38 | Permission errors, retry and empty task list | No unrelated task data, safe errors and retry | Passed, unit and isolated mock browser |
+| UI-39 | Protected routes before T-06 | Explicit API pending message | Passed, isolated Chrome |
+
+41/41 frontend tests and production build passed, lint zero errors and three pre-existing warnings. The isolated browser transformed the served TASK_API_READY flag only in memory and intercepted synthetic task GET and POST responses. No real task endpoint, database persistence, departmental authorization or participant UAT was verified.

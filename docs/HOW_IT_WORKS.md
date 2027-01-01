@@ -64,3 +64,41 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 5. While loading, after an error or with an empty list, the category list and the Validate button are disabled. Retry loads the list again and keeps the typed text. If the chosen category is no longer active, the choice is cleared.
 6. `validateLiveDraft()` in `src/validation/report.ts` checks the category, a description of 10 to 1000 characters and the pin.
 7. Nothing is submitted yet, because the report API is T-04. The `/preview` pages keep their own simulated categories.
+
+## WBS 4.9 / FR-09: optional device location (UC-04)
+
+1. In the report form, the citizen clicks Use My Current Location to request browser permission using the Geolocation API.
+2. The helper in `src/validation/geolocation.ts` requests a fresh location with a 12-second timeout and validates numeric coordinates and reported accuracy.
+3. `ReportFormPage.tsx` stores the device fix separately from the selected issue pin.
+4. `MapView.tsx` centers/zooms on the device location and displays a blue marker; manual issue-pin clicks remain available.
+5. The citizen can select Set issue pin here or pick a different location. A delayed fix or denial does not overwrite the issue pin.
+6. The displayed accuracy is approximate. The API-ready report payload uses only the selected issue pin, not the device fix.
+
+## T-08 preparation: report submission request (UC-04, T-04 proposed v2)
+
+1. The live report form calls `prepareReportSubmission()` in `src/api/reports.ts` to validate the selected active category, trimmed description and issue pin.
+2. The function prepares numeric category ID, latitude and longitude rounded to six decimal places, and description.
+3. `submitReport()` prepares POST /reports/ via the existing authenticated shared client and parses the proposed 201 response.
+4. PendingAdminReview requires an Open incident and an empty departments array; LinkedToIncident requires a department.
+5. A per-form submitter prevents concurrent duplicate calls. Transport failure, 5xx or invalid success is an unknown outcome, not evidence that the submission failed; do not automatically retry.
+6. Only the test adapter exercises POST requests currently. The protected form remains Validate draft until the contract is agreed and T-04 merged and verified. No mock data enters protected pages.
+
+## T-08 preparation: report list and detail (UC-06, T-05 proposed v2)
+
+1. The prepared citizen routes call getMyReports(page) or getReport(id) in src/api/reports.ts through the shared authenticated Axios client when enabled.
+2. parseReportPage() and parseReportDetail() validate numeric IDs, pagination, known statuses, coordinates, nullable notes, ownership-safe response fields and history shapes. Requests use numeric pages, never follow arbitrary pagination addresses, and cancel on navigation.
+3. MyReportsPage.tsx renders reference, category, submission date and primary status without descriptions. It handles loading, empty, errors, retry and page navigation.
+4. ReportDetailPage.tsx renders description, selected location, department task statuses, latest work notes and the ordered StatusTimeline. PendingAdminReview is primary and suppresses department cards and citizen actions. Pending review displays report-specific history.
+5. Report history retains the server's order, including equal timestamps. The response flag can_respond is read, but live confirmation actions remain deferred until T-07.
+6. REPORT_TRACKING_API_READY stays false. Protected routes show pending API messages. The development preview shares visual components but keeps simulated state only.
+7. Mock adapter tests and isolated browser-only GET response fixtures verify the proposed contract and request states. No real reports endpoint or database tracking was verified.
+
+## T-08 preparation: officer task management (UC-08 and UC-09, T-06 proposed v2)
+
+1. Proposed GET /tasks/?page=N and GET /tasks/{id}/ use getTasks() and getTask() in src/api/tasks.ts through the shared authenticated client. Parsers check numbers, task/incident status, page and detail shape, report summaries, nullable notes and ordered history.
+2. TaskListPage.tsx displays task ID, category, date, status, location and report count with pagination, loading, empty, error and retry states.
+3. TaskDetailPage.tsx displays linked report references and descriptions without citizen identities, task and incident status, location, field staff, work note, other departments and history.
+4. prepareTaskAction() allows Assigned to accept, Accepted or Reopened to start, and InProgress to resolve. Start and resume send the same endpoint and optional field_staff_name and note. Resolve requires a trimmed work_note of 1 to 1000 characters.
+5. submitTaskAction() sends the proposed POST and validates the returned task, ID and resulting status. A single pending action is allowed, unknown outcomes and invalid state lock further actions until refresh, and denied access hides task details.
+6. The development preview stores its own stable synthetic task ID, optional staff and progress notes, and preserved resolution notes. Progress appears in citizen history, while staff name remains officer-side.
+7. TASK_API_READY remains false pending actual T-06 agreement and verification. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MapView from '../../components/MapView'
@@ -7,7 +7,9 @@ import WorkflowLayout from '../../components/WorkflowLayout'
 import { useWorkflowPreview } from '../../preview/WorkflowPreviewContext'
 import { categories, validateDraft } from '../../preview/workflow'
 import { getCategories, type Category } from '../../api/categories'
-import { selectedCategoryId, validateLiveDraft } from '../../validation/report'
+import { selectedCategoryId } from '../../validation/report'
+import { prepareReportSubmission } from '../../api/reports'
+import { requestDeviceLocation, type DeviceLocation } from '../../validation/geolocation'
 
 type CategoryLoad =
   | { status: 'loading' | 'error' }
@@ -23,6 +25,11 @@ function ReportForm() {
   const [category, setCategory] = useState('')
   const [description, setDescription] = useState('')
   const [pin, setPin] = useState<LatLng | null>(null)
+  const [deviceLocation, setDeviceLocation] = useState<DeviceLocation | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState('')
+  const locationRequest = useRef(0)
+  useEffect(() => () => { locationRequest.current += 1 }, [])
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [live, setLive] = useState<CategoryLoad>({ status: 'loading' })
@@ -49,6 +56,25 @@ function ReportForm() {
   const liveOptions = live.status === 'ready' ? live.options : []
   const categoryUnavailable = !isPreview && (live.status !== 'ready' || liveOptions.length === 0)
 
+  async function findCurrentLocation() {
+    if (locating) return
+    const current = ++locationRequest.current
+    setLocating(true)
+    setLocationError('')
+    setDeviceLocation(null)
+    const result = await requestDeviceLocation(navigator.geolocation)
+    if (current !== locationRequest.current) return
+    setLocating(false)
+    if (result.ok) setDeviceLocation(result.location)
+    else setLocationError(result.message)
+  }
+
+  function choosePin(point: LatLng) {
+    setPin(point)
+    setError('')
+    setMessage('')
+  }
+
   function reloadCategories() {
     setError('')
     setMessage('')
@@ -71,10 +97,10 @@ function ReportForm() {
         setError('Load available categories before validating your draft.')
         return
       }
-      const validation = validateLiveDraft(draft, liveOptions)
-      setError(validation.error)
-      if (validation.error || validation.categoryId === null) return
-      // The verified numeric categoryId is ready for the future report payload.
+      const submission = prepareReportSubmission(draft, liveOptions)
+      setError(submission.error)
+      if (!submission.payload) return
+      // Contract-ready payload is validated, but there is no live report POST yet.
       setMessage('Draft is valid. The report API is not connected; nothing has been submitted.')
     }
   }
@@ -112,12 +138,24 @@ function ReportForm() {
       </section>
       <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="font-bold">Issue location</h2>
-        <p className="mb-4 text-sm text-slate-600">Click on the map to set the pin. Use zoom to find the location.</p>
+        <p className="mb-4 text-sm text-slate-600">Click on the map to set the issue pin. Or find your approximate current location first.</p>
+        <div className="mb-3 space-y-2">
+          <button type="button" onClick={findCurrentLocation} disabled={locating} aria-busy={locating}
+            className="rounded border border-teal-800 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">
+            {locating ? 'Finding your location...' : 'Use My Current Location'}
+          </button>
+          {locationError && <p role="alert" className="text-sm text-red-800">{locationError}</p>}
+          {deviceLocation && <div className="space-y-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
+            <p role="status">Current location found (approximate, accuracy ±{Math.ceil(deviceLocation.accuracy)} m). Your issue pin has not changed.</p>
+            <button type="button" className="rounded border border-blue-700 px-3 py-2 font-semibold"
+              onClick={() => choosePin(deviceLocation.point)}>Set issue pin here</button>
+          </div>}
+        </div>
         {isPreview && <button type="button" className="mb-3 rounded border border-teal-800 px-3 py-2 text-sm font-semibold text-teal-800"
           onClick={() => { setPin({ lat: 33.627, lng: 72.98 }); setError(''); setMessage('') }}>
           Use Golra Mor demo pin
         </button>}
-        <MapView pin={pin} onPick={point => { setPin(point); setError(''); setMessage('') }} height="360px" />
+        <MapView pin={pin} onPick={choosePin} deviceLocation={deviceLocation} height="360px" />
         <p className="mt-3 text-sm" role="status">{pin ? 'Selected: ' + pin.lat.toFixed(6) + ', ' + pin.lng.toFixed(6) : 'No location selected.'}</p>
       </section>
     </form>

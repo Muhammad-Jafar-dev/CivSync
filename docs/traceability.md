@@ -70,7 +70,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 3 | Code inside `reports/` and `incidents/services.py` (routing) | Submit report, routing, one-transaction save, tracking |
-| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, and the live category list on the report form (`frontend/src/api/categories.ts`, `frontend/src/validation/report.ts`, PR #6). `frontend/src/api/reports.ts` is pending the agreed API contract |
+| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, and the live category list on the report form (`frontend/src/api/categories.ts`, `frontend/src/validation/report.ts`, PR #6). `frontend/src/api/reports.ts` contains the proposed T-04 submit adapter in the local feature branch; real integration remains pending contract agreement and backend merge |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
 | Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview; `frontend/src/api/tasks.ts` pending agreed API contract |
 | Increment 5 | Code inside `incidents/` for confirmation and reopening | UC-07 |
@@ -108,3 +108,11 @@ WBS 4.7 offline research: `backend/ai/train.py`, `data/category_samples.csv` and
 
 ### Hamza Shahid, 27 December 2026
 UC-07 and UC-09: preview requires officer work note before resolving; citizen sees the note before deciding, reopening preserves the same task and prior notes, resume sets InProgress. UC-04 and UC-06: pending administrative review still has an Open incident in the model, no task and no department card, Pending Admin Review is the primary citizen status. See updated preview workflow and tests. Live API implementation and integration are pending; second reopen admin escalation is deferred.
+
+### Hamza Shahid, 31 December 2026
+
+FR-09 / UC-04: `frontend/src/validation/geolocation.ts`, `components/MapView.tsx` and `pages/citizen/ReportFormPage.tsx` separate the approximate device location from the citizen's selected issue pin. `tests/geolocation.test.mjs` and an isolated browser verify synthetic location, permission denial and delayed results. T-08 / UC-04 request preparation: `src/api/reports.ts` and `tests/reports.test.mjs` exercise the proposed T-04 contract through the shared client using mocked transport only. Real report persistence and routing (T-04, NFR-03) remain pending.
+
+UC-06 / T-08 tracking preparation (1 January 2027): proposed list and detail adapters, pagination, request states, shared display and history are implemented locally and tested against synthetic API responses. Pending admin review displays the report status and no task card. The protected routes remain disabled until T-05 contract and backend verification. UC-07 live response still requires T-07.
+
+UC-08 and UC-09 / T-08 officer preparation (1 January 2027): proposed department task read and action adapters, task ID, optional start/resume inputs, required resolution note, request states, and safe mutation handling verified locally against synthetic responses. The preview preserves task ID and prior work notes after reopen. Actual officer task persistence and department permissions remain T-06/T-09 integration work.

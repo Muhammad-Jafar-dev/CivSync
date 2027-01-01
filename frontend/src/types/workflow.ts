@@ -4,12 +4,15 @@ export type IncidentStatus = 'Open' | 'InProgress' | 'Resolved' | 'Reopened' | '
 export type TaskStatus = 'Assigned' | 'Accepted' | 'InProgress' | 'Resolved' | 'Reopened' | 'Cancelled'
 export type ReportStatus = 'Submitted' | 'PendingAdminReview' | 'LinkedToIncident' | 'Closed'
 export type TimelineEntry = { label: string; time: string; note?: string }
+export type PreviewStartInput = { fieldStaffName?: string; progressNote?: string }
 export type PreviewReport = {
   reference: string
   draft: ReportDraft
   reportStatus: ReportStatus
   incidentStatus: IncidentStatus
+  taskId: number | null
   taskStatus: TaskStatus | null
+  fieldStaffName: string | null
   workNote: string | null
   history: TimelineEntry[]
 }

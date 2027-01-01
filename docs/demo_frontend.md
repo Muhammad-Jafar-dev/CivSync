@@ -59,3 +59,15 @@ Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://
 
 ## Demo password recovery
 DEMO_PASSWORD supplies the password during seeding; changing .env or restarting does not change the saved password hash for existing accounts. Do not reseed an existing database just for password recovery because the seed command also updates configuration and demo user fields. To reset one demo account, first verify the intended local development database and then run python manage.py changepassword citizen1@example.com in the configured backend environment; enter the password privately at the prompts.
+
+## FR-09 current-location control (local feature branch)
+
+On the report form, click Use My Current Location only if comfortable granting browser permission. It centers the map on an approximate blue device marker (reported accuracy in metres) without moving an existing complaint pin. Set issue pin here explicitly adopts that device position; otherwise click the map manually. Denying permission still allows manual selection. For a synthetic walkthrough use the development preview and Chrome Sensors override (S13: 33.613900, 72.967000); this verifies UI only, not real-world accuracy or official jurisdiction. The protected form still validates the draft without submitting, pending T-04.
+
+## Citizen tracking preparation (FE-02, local feature branch)
+
+Create a simulated complaint from /preview/report, then open My reports. Cards show the reference, category, submission date and status instead of the description. Open a card to see the description, location, department status, work note and history. Other remains Pending Admin Review without a task card. The preview uses memory only; real My reports and detail still show that the API is not connected. The proposed 20-item pagination and request states were checked with synthetic GET responses in an isolated browser. Wait for T-05 agreement and backend verification before enabling REPORT_TRACKING_API_READY.
+
+## Officer task preparation (FE-03, local feature branch)
+
+In development preview, create a non-Other complaint and open the officer task from the citizen detail. The task has its own synthetic numeric ID. Accept, enter optional field staff name and progress note, then Start work. Resolve requires a work note. The citizen sees progress in the history and latest resolution note. If unresolved, resume the same task and preserve prior staff and work note. Blank optional staff on resume does not remove the previous name. Real officer task gates remain off. The prepared UI, including pagination, requests and safe refresh after unknown mutation outcomes, was verified using synthetic task responses.

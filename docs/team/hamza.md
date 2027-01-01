@@ -6,15 +6,18 @@ Only Hamza (or an assistant working for Hamza) edits this file.
 
 | Field | Value |
 |---|---|
-| Updated | 29 Dec 2026 (written by Jafar; Hamza should confirm) |
-| Active task | T-08 frontend live connection. Part 1, the live category list, is merged (PR #6, 8512c0f) |
-| Done | T-00 merged (PR #3, c18a7e5). Login and register pages work with the accounts API (T-01) |
-| Next step | Review the T-03 API contract. Then connect the report and task pages when their APIs are merged |
+| Updated | 1 Jan 2027 (Asia/Karachi) |
+| Active task | T-08 / FE-03 officer task management preparation (UC-08 and UC-09), local feature/4.9-report-integration |
+| Done | FR-09 and T-04/T-05 preparation verified. FE-03 proposed task read/action adapters and officer UI verified locally. 41 frontend tests, build and isolated preview and mock task GET/POST checks passed. Lint zero errors, three existing warnings |
+| Next step | Prepare FE-04 citizen response adapter and guarded UI against T-07 proposal. Confirm T-03 and merge/verify actual T-04 through T-07 before enabling protected workflow gates. No Git actions. |
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
+| 1 Jan 2027 | T-08, FE-03 | Task API preparation, shared officer pages and safe actions verified with 41 tests, build and isolated synthetic browser responses. Task gate disabled. | local feature/4.9-report-integration |
+| 1 Jan 2027 | T-08, FE-02 | Proposed T-05 tracking adapter and shared list/detail UI verified with 33 tests, build and isolated browser-only mock responses. Protected reads disabled. | local feature/4.9-report-integration |
+| 31 Dec 2026 | FR-09, T-08 | Location controls and typed T-04 submit adapter tested against synthetic geolocation and mocked transport; backend untouched. | local feature/4.9-report-integration |
 | 29 Dec 2026 | T-08 | PR #6 approved and merged by Jafar: live category list on the citizen report form. 21 frontend tests pass | 8512c0f |
 | 28 Dec 2026 | T-01 | Reviewed, approved and merged PR #4 | ad48394 |
 | 27 Dec 2026 | T-00 | PR #3 merged into develop by Jafar | c18a7e5 |
