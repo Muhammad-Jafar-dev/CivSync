@@ -6,6 +6,7 @@ import {
   prepareReportSubmission, parseReportSubmission, submitReport,
   UnknownReportOutcomeError, createReportSubmitter, ReportSubmissionInProgressError, reportSubmissionError,
   parseReportPage, parseReportDetail, getMyReports, getReport, reportDisplayStatus, reportTimeline, reportReadError, REPORT_TRACKING_API_READY,
+  parseResolutionResult, respondToResolution, createResolutionSubmitter, resolutionError, ResolutionUnknownError, ResolutionInProgressError,
 } from '../src/api/reports.ts'
 
 const options = [
@@ -210,4 +211,65 @@ test('submission messages distinguish definitive rejections from an unknown pers
   assert.match(unknown, /may already be saved/)
   assert.equal(unknown, 'We could not confirm that your report was saved. It may already be saved. Wait one minute and check My reports before submitting again. If it is not there, open the report form again and submit it.')
   assert.doesNotMatch(unknown, /administrator/)
+})
+
+test('T-07 validates all three response paths and rejects inconsistent or non-boolean results', () => {
+  const closed = { incident_status: 'Closed', report_status: 'Closed' }
+  const partial = { incident_status: 'Resolved', report_status: 'LinkedToIncident' }
+  const reopened = { incident_status: 'Reopened', report_status: 'LinkedToIncident' }
+  assert.deepEqual(parseResolutionResult({ ...closed, extra: 'ignored' }, true), closed)
+  assert.deepEqual(parseResolutionResult(partial, true), partial)
+  assert.deepEqual(parseResolutionResult(reopened, false), reopened)
+  for (const [data, answer] of [[closed, false], [reopened, true], [partial, false],
+    [{ ...closed, report_status: 'LinkedToIncident' }, true], [{}, true], [null, false], [closed, 'true']])
+    assert.throws(() => parseResolutionResult(data, answer))
+})
+
+test('T-07 POST uses incident ID and exact boolean, no retry on ambiguous response', async () => {
+  const storage = new Map()
+  Object.defineProperty(globalThis, 'sessionStorage', { value: { getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }, configurable: true })
+  globalThis.window = new EventTarget()
+  globalThis.window.localStorage = { removeItem() {} }
+  setSession('demo-access', 'demo-refresh')
+  const adapter = api.defaults.adapter
+  let calls = 0
+  try {
+    api.defaults.adapter = async config => {
+      calls++
+      assert.equal(config.url, '/incidents/9/respond/')
+      assert.equal(config.method, 'post')
+      assert.equal(config.timeout, 15000)
+      assert.equal(config.headers.Authorization, 'Bearer demo-access')
+      assert.deepEqual(JSON.parse(config.data), { resolved: calls === 1 })
+      return { data: calls === 1 ? { incident_status: 'Closed', report_status: 'Closed' } :
+        { incident_status: 'Reopened', report_status: 'LinkedToIncident' }, status: 200, config }
+    }
+    assert.equal((await respondToResolution(9, true)).incident_status, 'Closed')
+    assert.equal((await respondToResolution(9, false)).incident_status, 'Reopened')
+    await assert.rejects(respondToResolution(0, true))
+    await assert.rejects(respondToResolution(9, 'false'))
+    assert.equal(calls, 2)
+    api.defaults.adapter = async () => { calls++; throw new AxiosError('Network Error', 'ERR_NETWORK') }
+    await assert.rejects(respondToResolution(9, true), ResolutionUnknownError)
+    assert.equal(calls, 3)
+    api.defaults.adapter = async config => ({ data: { incident_status: 'Closed', report_status: 'Closed' }, config, status: 200 })
+    await assert.rejects(respondToResolution(9, false), ResolutionUnknownError)
+    for (const status of [400, 403, 404, 429]) {
+      api.defaults.adapter = async config => { throw new AxiosError('Rejected', 'ERR_BAD_REQUEST', config, undefined, { status, data: {}, config, statusText: 'Rejected', headers: {} }) }
+      await assert.rejects(respondToResolution(9, false), error => resolutionError(error).inaccessible === [403, 404].includes(status))
+    }
+    assert.match(resolutionError(new ResolutionUnknownError()).message, /Refresh the report/)
+  } finally { api.defaults.adapter = adapter }
+})
+
+test('T-07 one answer in flight prevents a second click', async () => {
+  let release, calls = 0
+  const send = createResolutionSubmitter(() => { calls++; return new Promise(resolve => { release = resolve }) })
+  const first = send(9, false)
+  await assert.rejects(send(9, true), ResolutionInProgressError)
+  assert.equal(calls, 1)
+  const result = { incident_status: 'Reopened', report_status: 'LinkedToIncident' }
+  release(result)
+  assert.deepEqual(await first, result)
 })

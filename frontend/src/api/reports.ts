@@ -296,3 +296,57 @@ export function reportReadError(error: unknown): string {
   return 'Unable to load reports. Please try again.'
 }
 export type ReportReadState<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T }
+
+// T-07 merged in PR #13 (9a6749f). The backend remains the authority for eligibility.
+export type ResolutionResult =
+  | { incident_status: 'Closed'; report_status: 'Closed' }
+  | { incident_status: 'Resolved' | 'Reopened'; report_status: 'LinkedToIncident' }
+
+export function parseResolutionResult(data: unknown, resolved: boolean): ResolutionResult {
+  if (typeof resolved === 'boolean' && isRecord(data)) {
+    if (resolved && data.incident_status === 'Closed' && data.report_status === 'Closed')
+      return { incident_status: 'Closed', report_status: 'Closed' }
+    if (data.report_status === 'LinkedToIncident'
+      && ((resolved && data.incident_status === 'Resolved') || (!resolved && data.incident_status === 'Reopened')))
+      return { incident_status: resolved ? 'Resolved' : 'Reopened', report_status: 'LinkedToIncident' }
+  }
+  throw new Error('Invalid resolution response')
+}
+
+export class ResolutionUnknownError extends Error {
+  constructor() {
+    super('We could not confirm your answer. Refresh the report to check its current status before answering again.')
+    this.name = 'ResolutionUnknownError'
+  }
+}
+export class ResolutionInProgressError extends Error {
+  constructor() { super('An answer is already in progress.'); this.name = 'ResolutionInProgressError' }
+}
+export async function respondToResolution(incidentId: number, resolved: boolean): Promise<ResolutionResult> {
+  if (!isId(incidentId) || typeof resolved !== 'boolean') throw new Error('Invalid incident or answer')
+  try {
+    const response = await api.post<unknown>('/incidents/' + incidentId + '/respond/', { resolved }, { timeout: 15000 })
+    if (response.status !== 200) throw new ResolutionUnknownError()
+    return parseResolutionResult(response.data, resolved)
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response && [400, 401, 403, 404, 405, 429].includes(error.response.status)) throw error
+    throw new ResolutionUnknownError()
+  }
+}
+export function createResolutionSubmitter(send = respondToResolution) {
+  let busy = false
+  return async (incidentId: number, resolved: boolean): Promise<ResolutionResult> => {
+    if (busy) throw new ResolutionInProgressError()
+    busy = true
+    try { return await send(incidentId, resolved) }
+    finally { busy = false }
+  }
+}
+export function resolutionError(error: unknown): { message: string; inaccessible: boolean } {
+  if (axios.isAxiosError(error)) {
+    if ([401, 403, 404].includes(error.response?.status ?? 0)) return { message: reportReadError(error), inaccessible: true }
+    if (error.response?.status === 400) return { message: 'The answer was rejected. Refresh the report to check its current status.', inaccessible: false }
+    if (error.response?.status === 429) return { message: 'Too many requests. Wait and refresh the report before answering again.', inaccessible: false }
+  }
+  return { message: error instanceof ResolutionUnknownError ? error.message : 'Unable to confirm the answer. Refresh the report before answering again.', inaccessible: false }
+}
