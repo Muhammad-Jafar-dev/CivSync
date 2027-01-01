@@ -46,7 +46,7 @@ Rules for this file:
 | ID | Date | Decision | Reason | Rejected alternatives | Status |
 |---|---|---|---|---|---|
 | DEC-019 | 24 Dec 2026 | Incremental model with 6 increments: 1 setup, auth and roles, 2 configuration, 3 reports, 4 tasks, 5 confirmation, linking, review and closing, 6 AI | Report Table 5.3 | 4 increments (SUPERSEDED) | ACCEPTED |
-| DEC-020 | 25 Dec 2026 | New responsibility split (RAM v2): Tasks moves from Jafar to Ziafat, AI moves from Jafar to Hamza | Balanced workload | Current `CONVENTIONS.md` split | PROPOSED (team decision needed) |
+| DEC-020 | 25 Dec 2026 | New responsibility split (RAM v2): Tasks moves from Jafar to Ziafat, AI moves from Jafar to Hamza | Balanced workload | Tasks and AI stay with Jafar | ACCEPTED (approved by Jafar, 1 Jan 2027) |
 | DEC-021 | 25 Dec 2026 | Git: `main` is stable, `develop` is joined work, branches named `feature/<WBS>-<name>`. Every change goes through a PR. Reviews: Jafar reviews Hamza, Hamza reviews Ziafat, Ziafat reviews Jafar. Commit message: `<WBS> <verb> <what>`. Merge with a merge commit, never squash | No conflicts, traceable history | Pushing to develop directly | ACCEPTED |
 | DEC-022 | 25 Dec 2026 | Commits and tracked repository files never name an AI tool or carry an AI co-author line. AI instruction files stay local on each laptop | Team preference | Committing AI instruction files | ACCEPTED |
 | DEC-023 | 25 Dec 2026 | Laptop versions: Python 3.14, Node.js 24 LTS, PostgreSQL 17 (16 to 18 work). Each person's `.env` holds their own DB password and port. All use the same `DEMO_PASSWORD`, shared privately | Same behaviour on every laptop | Python 3.13 (no new Windows installers), 3.15 (not supported by Django 5.2), Node 26 (too new) | ACCEPTED |

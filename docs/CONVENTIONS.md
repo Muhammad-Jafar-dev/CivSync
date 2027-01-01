@@ -24,8 +24,9 @@ Rules:
 
 | Area | Owner | Other members |
 |---|---|---|
-| `backend/reports`, `backend/incidents`, `backend/tasks` | Jafar | Change only through a pull request reviewed by Jafar |
-| `backend/accounts`, `backend/configuration` | Ziafat | Change only through a pull request reviewed by Ziafat |
+| `backend/reports`, `backend/incidents` | Jafar | Change only through a pull request reviewed by Jafar |
+| `backend/accounts`, `backend/configuration`, `backend/tasks` | Ziafat | Change only through a pull request reviewed by Ziafat |
+| `backend/ai` | Hamza | Change only through a pull request reviewed by Hamza |
 | `frontend/` | Hamza | Change only through a pull request reviewed by Hamza |
 | `backend/civsync/settings.py`, `backend/civsync/urls.py`, `backend/requirements.txt` | Jafar | Ask before changing |
 | `frontend/package.json` | Hamza | Ask before adding a package |
