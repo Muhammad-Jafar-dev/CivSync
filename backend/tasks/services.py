@@ -58,7 +58,7 @@ def get_other_departments(task):
 
 
 def _lock_task(officer, task):
-    """UC-09 and future T-07 must lock the incident before any task rows."""
+    """UC-09: lock the incident before any task rows, the same order as the citizen's answer (T-07)."""
     try:
         incident = Incident.objects.select_for_update().get(pk=task.incident_id)
         locked = DepartmentalTask.objects.select_for_update().get(pk=task.pk, incident=incident)

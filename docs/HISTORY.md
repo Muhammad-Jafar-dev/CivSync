@@ -4,6 +4,8 @@ Important milestones only, newest first. Each person's detailed log is in `docs/
 
 | Date | Who | Milestone | Evidence |
 |---|---|---|---|
+| 2 Jan 2027 | Jafar | Confirm or reopen API built (T-07). All MVP APIs are built | branch `feature/4.6-confirm-reopen` |
+| 2 Jan 2027 | Ziafat, Jafar | Officer task APIs merged (T-06): list, detail, accept, start, resolve | PR #12, ce92a91 |
 | 1 Jan 2027 | Jafar | My reports and report detail API built (T-05) | branch `feature/4.3-track-reports` |
 | 1 Jan 2027 | Jafar | Submit report API merged (T-04): routing and one-transaction save | PR #9, 49058cf |
 | 1 Jan 2027 | Jafar, Hamza | Report, incident and task API contract agreed (T-03) | `docs/api.md`, PR #8, ba09b4f |

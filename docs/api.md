@@ -63,7 +63,7 @@ Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters a
 
 ## Increments 3 to 5: reports, incidents and tasks (T-03, WBS 2.5)
 
-Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report (T-04), my reports and report detail (T-05) are **built**. The officer list, detail and actions (T-06, PR #12) are **built**. Citizen answers remain planned. T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
+Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report (T-04), my reports and report detail (T-05) are **built**. The officer list, detail and actions (T-06, PR #12) are **built**. The citizen's answer (T-07) is **built**. T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
 
 ### General rules
 - Every request needs the login token.
@@ -168,7 +168,7 @@ Built (T-05). `GET /api/reports/{id}/`, only the citizen who submitted it. The h
 - Officer names, field staff names and other citizens' data are never returned.
 
 ### Solved or still unresolved (T-07, UC-07)
-`POST /api/incidents/{incident id}/respond/`, a citizen with a report on that incident. `resolved` is required.
+Built (T-07). `POST /api/incidents/{incident id}/respond/`, a citizen with a report on that incident. `resolved` is required.
 
 ```json
 { "resolved": true }

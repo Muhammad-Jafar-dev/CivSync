@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Last updated on 1 Jan 2027 with T-00 to T-06 done and T-08 submission and tracking verified. The live officer pages (T-08) and the answer API (T-07) are still pending. Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 2 Jan 2027 with T-00 to T-07 done and T-08 submission and tracking verified. The live officer pages and the answer buttons (T-08) are still pending. Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -58,14 +58,15 @@ Don't upgrade anything before the demo.
 | `backend/civsync/settings.py` | Settings read from `.env`, DRF, JWT, CORS, time zone Asia/Karachi, 20 items per page | Jafar |
 | `backend/civsync/urls.py` | Module prefixes: `api/` for accounts, `api/configuration/`, `api/reports/`, `api/incidents/`, `api/tasks/`, `api/ai/`, and `api/health/` | Jafar |
 | `backend/<module>/models.py` | The tables (section 4) | Module owner |
-| `backend/<module>/services.py` | Business logic. Built: `reports/services.py` (`submit_report()`, `round_coordinate()`, `get_my_reports()`, `get_report()`), `incidents/services.py` (`record_status_change()`, `get_citizen_history()`, `can_respond()`), `tasks/services.py` (`create_task()`, `get_department_tasks()`, `get_task()`, `get_officer_history()`, `get_other_departments()`, `accept_task()`, `start_task()`, `resolve_task()`), `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`, `find_department()`). `ai/services.py` is an empty shell | Module owner |
-| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01), configuration (T-02), reports (T-04 submit, T-05 list and detail) and tasks (T-06 list, detail and actions). `incidents/serializers.py` has `HistoryEntrySerializer`. The other modules have no routes yet (`urlpatterns = []`) | Module owner |
+| `backend/<module>/services.py` | Business logic. Built: `reports/services.py` (`submit_report()`, `round_coordinate()`, `get_my_reports()`, `get_report()`), `incidents/services.py` (`get_incident()`, `record_status_change()`, `get_citizen_history()`, `can_respond()`, `respond_to_resolution()`), `tasks/services.py` (`create_task()`, `get_department_tasks()`, `get_task()`, `get_officer_history()`, `get_other_departments()`, `accept_task()`, `start_task()`, `resolve_task()`), `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`, `find_department()`). `ai/services.py` is an empty shell | Module owner |
+| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01), configuration (T-02), reports (T-04 submit, T-05 list and detail), tasks (T-06 list, detail and actions) and incidents (T-07 answer). `incidents/serializers.py` also has the shared `HistoryEntrySerializer`. The ai module has no routes yet (`urlpatterns = []`) | Module owner |
 | `backend/accounts/throttles.py` | `LoginRateThrottle`: 10 login attempts per minute for each IP address and email | Ziafat |
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/reports/permissions.py` | `IsReportOwner`: a citizen opens only their own report (T-05) | Jafar |
+| `backend/incidents/permissions.py` | `IsLinkedCitizen`: only a citizen with a report on the incident may answer (T-07) | Jafar |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 151 tests (configuration, accounts, reports, tasks) | Module owner |
+| `backend/*/tests.py` | 179 tests (configuration, accounts, reports, tasks, incidents) | Module owner |
 | `backend/ai/` | Empty module shell, plus an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) that is not connected to the app | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). Keeps tokens in sessionStorage and refreshes them automatically | Hamza |
 | `frontend/src/api/categories.ts`, `frontend/src/validation/report.ts` | Loads and checks the category list. Checks the category, description and pin of a report | Hamza |
@@ -107,8 +108,8 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 151 tests OK with T-06, 1 Jan [RUN] |
-| backend | `python manage.py makemigrations --check --dry-run` | No changes with T-06, 1 Jan [RUN] |
+| backend (venv active) | `python manage.py test` | 179 tests OK with T-07, 2 Jan [RUN] |
+| backend | `python manage.py makemigrations --check --dry-run` | No changes with T-07, 2 Jan [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 42 pass on feature/4.9-report-integration, 1 Jan [RUN]; 21 passed on develop 8512c0f, 29 Dec [RUN] |
 | frontend | `npm run build` | Passes on feature/4.9-report-integration with a bundle size warning, 1 Jan [RUN]; earlier develop 8512c0f build passed 29 Dec [RUN] |
 | frontend | `npm run lint` | 3 existing warnings, 0 errors on feature/4.9-report-integration, 1 Jan [RUN]; earlier develop 8512c0f result unchanged |
@@ -136,7 +137,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 `CategoryListView.get()` uses `get_active_categories()` and read-only `CategorySerializer` with many=True. See docs/api.md for 401 and 405 responses. Increment 2, WBS 4.2 supports FR-06 and UC-04 action 1.1, with FR-42 and UC-16 related.
 
-### 6.3 Reports, incidents and tasks (T-03 agreed, T-04 to T-06 built, T-07 planned)
+### 6.3 Reports, incidents and tasks (T-03 agreed, T-04 to T-07 built)
 
 Fields, errors, null values and history order are in `docs/api.md`, section "Increments 3 to 5". Decisions: DEC-024 and DEC-027 to DEC-031.
 
@@ -146,9 +147,9 @@ Fields, errors, null values and history order are in `docs/api.md`, section "Inc
 | GET | `/api/reports/`, `/api/reports/{id}/` | Citizen, own reports only | T-05 (built) |
 | GET | `/api/tasks/`, `/api/tasks/{id}/` | Officer, own department only | T-06 (built) |
 | POST | `/api/tasks/{id}/accept/`, `/start/`, `/resolve/` | Officer, own department only | T-06 (built) |
-| POST | `/api/incidents/{id}/respond/` | Citizen with a report on that incident | T-07 |
+| POST | `/api/incidents/{id}/respond/` | Citizen with a report on that incident | T-07 (built) |
 
-**T-06 and T-07 lock order (NFR-03).** In a single PostgreSQL transaction, identify the incident, lock it with `select_for_update()`, then lock the relevant task rows. Future T-07 answers must use the same incident-first order. T-06 rechecks the task association, department and status after locking. The task history precedes any incident history. Only an InProgress incident with no outstanding non-cancelled tasks becomes Resolved and receives `resolved_at`. A failure rolls back all writes.
+**T-06 and T-07 lock order (NFR-03).** In a single PostgreSQL transaction, identify the incident, lock it with `select_for_update()`, then lock the relevant task rows. T-07 uses the same incident-first order: the incident, its reports in id order, then its Resolved tasks when it reopens. It checks the citizen's link and `can_respond()` again after locking, and its incident history comes before the report or task history. T-06 rechecks the task association, department and status after locking. In T-06 the task history precedes any incident history. Only an InProgress incident with no outstanding non-cancelled tasks becomes Resolved and receives `resolved_at`. A failure rolls back all writes.
 
 ## 7. Frontend routes
 
@@ -157,7 +158,7 @@ Fields, errors, null values and history order are in `docs/api.md`, section "Inc
 | `/` | anyone | Redirect to Sign in (signed-in users proceed to their role portal) | Existing Accounts API |
 | `/dev/checks` | development only | Health badge, map check and preview link | `/api/health/` |
 | `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (T-01, tested together with these pages) |
-| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Live categories (PR #6), real submission (T-04) and real My Reports/detail (T-05) connected and browser-verified on the feature branch. The answer buttons need T-07 |
+| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Live categories (PR #6), real submission (T-04) and real My Reports/detail (T-05) connected and browser-verified on the feature branch. The answer API is built (T-07), the live buttons come with T-08 |
 | `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | T-06 backend built. Live T-08 integration pending |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |
 | `/preview/...` | development only | The same screens with simulated data. Left out of production builds | Local memory, nothing saved |
