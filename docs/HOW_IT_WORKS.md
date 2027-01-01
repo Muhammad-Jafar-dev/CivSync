@@ -112,26 +112,26 @@ Merged in PR #11 at ffbb2f5.
 4. PendingAdminReview requires an Open incident and an empty departments array; LinkedToIncident requires a department.
 5. A per-form submitter prevents concurrent duplicate calls. Transport failure, 5xx or invalid success is an unknown outcome, not evidence that the submission failed; do not automatically retry.
 6. The protected form invokes the submitter on Submit report. A synchronous guard and disabled controls prevent repeated submissions. A successful receipt shows the server reference and department or pending-review explanation. No mock data enters protected pages.
-7. A definitive validation or permission rejection retains the draft for correction. An ambiguous outcome locks the draft and asks the citizen to verify with an administrator before trying again. T-05 is merged, but protected report tracking remains disabled until the live frontend read integration is verified.
+7. A definitive validation or permission rejection retains the draft for correction. An ambiguous outcome locks the draft, tells the citizen to wait one minute and check My reports, and advises opening the report form again and submitting if the report is not there. There is no automatic retry or server-side idempotency guarantee. The receipt links to My reports.
 8. Isolated browser tests against the real API and PostgreSQL verified Streetlights to CDA with one Assigned task, and Other to PendingAdminReview without a task. See the frontend test cases.
 
-## T-08 preparation: report list and detail (UC-06, T-05 agreed contract)
+## T-08 live report list and detail (UC-06, T-05 agreed contract)
 
-1. The prepared citizen routes call getMyReports(page) or getReport(id) in src/api/reports.ts through the shared authenticated Axios client when enabled.
+1. The protected citizen routes call getMyReports(page) or getReport(id) in src/api/reports.ts through the shared authenticated Axios client. T-05 is merged in PR #11 at ffbb2f5.
 2. parseReportPage() and parseReportDetail() validate numeric IDs, pagination, known statuses, coordinates, nullable notes, ownership-safe response fields and history shapes. Requests use numeric pages, never follow arbitrary pagination addresses, and cancel on navigation.
 3. MyReportsPage.tsx renders reference, category, submission date and primary status without descriptions. It handles loading, empty, errors, retry and page navigation.
 4. ReportDetailPage.tsx renders description, selected location, department task statuses, latest work notes and the ordered StatusTimeline. PendingAdminReview is primary and suppresses department cards and citizen actions. Pending review displays report-specific history.
 5. Report history retains the server's order, including equal timestamps. The response flag can_respond is read, but live confirmation actions remain deferred until T-07.
-6. REPORT_TRACKING_API_READY stays false. Protected routes show pending API messages. The development preview shares visual components but keeps simulated state only.
-7. Mock adapter tests and isolated browser-only GET response fixtures verified the proposed contract and request states during preparation. The merged T-05 endpoints and real response parsing were later independently verified against a disposable PostgreSQL database on 1 January. No live protected tracking page has been enabled or browser-verified yet.
+6. REPORT_TRACKING_API_READY is true on feature/4.9-report-integration. Protected routes show real data, safe errors or an empty list, never simulated records. The development preview still shares visual components but keeps simulated state only.
+7. Mock adapter tests and isolated browser-only GET response fixtures verified the contract and request states during preparation. A later real browser run with a separate seeded PostgreSQL database verified both submitted report receipts through My reports and detail after reload. Streetlights had a CDA Assigned task and four history entries. Other had Pending Admin Review, no task and two report-only history entries. A second citizen had an empty list and received HTTP 403 opening the first citizen’s detail, with no private fields displayed. Task and response actions remain disabled until T-06 and T-07.
 
 ## T-08 preparation: officer task management (UC-08 and UC-09, T-06 agreed contract)
 
-1. Proposed GET /tasks/?page=N and GET /tasks/{id}/ use getTasks() and getTask() in src/api/tasks.ts through the shared authenticated client. Parsers check numbers, task/incident status, page and detail shape, report summaries, nullable notes and ordered history.
+1. Agreed T-03 GET /tasks/?page=N and GET /tasks/{id}/ use getTasks() and getTask() in src/api/tasks.ts through the shared authenticated client. Parsers check numbers, task/incident status, page and detail shape, report summaries, nullable notes and ordered history.
 2. TaskListPage.tsx displays task ID, category, date, status, location and report count with pagination, loading, empty, error and retry states.
 3. TaskDetailPage.tsx displays linked report references and descriptions without citizen identities, task and incident status, location, field staff, work note, other departments and history.
 4. prepareTaskAction() allows Assigned to accept, Accepted or Reopened to start, and InProgress to resolve. Start and resume send the same endpoint and optional field_staff_name and note. Resolve requires a trimmed work_note of 1 to 1000 characters.
-5. submitTaskAction() sends the proposed POST and validates the returned task, ID and resulting status. A single pending action is allowed, unknown outcomes and invalid state lock further actions until refresh, and denied access hides task details.
+5. submitTaskAction() sends the agreed POST and validates the returned task, ID and resulting status. A single pending action is allowed, unknown outcomes and invalid state lock further actions until refresh, and denied access hides task details.
 6. The development preview stores its own stable synthetic task ID, optional staff and progress notes, and preserved resolution notes. Progress appears in citizen history, while staff name remains officer-side.
 7. TASK_API_READY remains false pending T-06 implementation and verification. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.
 

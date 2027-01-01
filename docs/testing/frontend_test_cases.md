@@ -23,7 +23,7 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | UI-09 | Login with valid demo account | JWT response, /me and correct role route | Passed (three local demo roles) |
 | UI-10 | Attempt protected route without login | Redirect to login | Passed (isolated local Chrome) |
 | UI-11 | Expired access with valid refresh | One refresh, successful retry | Partial: direct live refresh verified; exact forced expiry/retry only unit-tested |
-| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Frontend role gating verified; T-05 citizen report ownership independently verified at API level, live task record permissions pending |
+| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Frontend role gating verified. T-05 citizen report ownership independently verified at API and browser levels; live task record permissions pending |
 | UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
 | UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
@@ -70,7 +70,7 @@ PR #5 merged at 32798c1 and all 63 backend tests passed independently at its rev
 | UI-26 | Proposed report POST payload and 201 responses | Numeric active category ID and pin; linked and PendingAdminReview results validated | Passed, mock transport |
 | UI-27 | Duplicate action, malformed response, network or server validation failure | Single in-flight request; no blind transport retry; server validation error preserved | Passed, unit/mock tests |
 
-28/28 frontend tests, TypeScript and production build passed. Lint exited 0 with three pre-existing warnings. Chrome ran against a local development preview with synthetic coordinates and map tile network requests blocked. No real device location or report record was obtained. UI-16 through UI-18 remain blocked on real backend APIs; no Postman run or participant UAT.
+28/28 frontend tests, TypeScript and production build passed. Lint exited 0 with three pre-existing warnings. Chrome ran against a local development preview with synthetic coordinates and map tile network requests blocked. No real device location or report record was obtained. At the time of the 31 December run, UI-16 through UI-18 had not been tested against real backend APIs. No Postman run or participant UAT.
 
 ## 1 January 2027: proposed T-05 citizen tracking checks
 
@@ -83,7 +83,7 @@ PR #5 merged at 32798c1 and all 63 backend tests passed independently at its rev
 | UI-32 | Report detail wrong identifier, forbidden/not found, network error, retry, empty list | Safe error without private data, valid retry and empty state | Passed, unit and isolated mock browser |
 | UI-33 | Protected routes before T-05 | Explicit API pending message, no simulated records | Passed, isolated Chrome |
 
-33/33 frontend tests, TypeScript and production build passed. Lint exited 0 with three existing warnings. The isolated browser test temporarily transformed the served module in memory and supplied synthetic GET responses. The repository gate remained false. It also rechecked the preview resolve/reopen/resume/confirm workflow. No live tracking endpoint, database ownership or participant UAT was verified.
+33/33 frontend tests, TypeScript and production build passed. Lint exited 0 with three existing warnings. The isolated browser test temporarily transformed the served module in memory and supplied synthetic GET responses. During that preparation run the repository gate was false. It also rechecked the preview resolve/reopen/resume/confirm workflow. No live tracking endpoint, database ownership or participant UAT was verified.
 
 ## 1 January 2027: proposed T-06 officer task checks
 
@@ -107,7 +107,7 @@ PR #5 merged at 32798c1 and all 63 backend tests passed independently at its rev
 | UI-42 | Invalid access token and valid refresh on Other | Definitive 401, one refresh and one saved report after retry | Passed, isolated Chrome and PostgreSQL |
 | UI-43 | Synthetic 400 validation and ambiguous connection failure | Draft retained, 400 allows correction, unknown outcome locks submission without automatic retry | Passed, isolated browser interception |
 
-All 42 frontend tests and the production build passed. Lint exited 0 with three existing warnings. The actual successful browser requests were independently checked in Django Admin and the database. Both receipts were real, not preview records. The normal development database was not changed. UI-17 and UI-18, live tracking, Postman execution and participant UAT remain pending.
+All 42 frontend tests and the production build passed. Lint exited 0 with three existing warnings. The actual successful browser requests were independently checked in Django Admin and the database. Both receipts were real, not preview records. The normal development database was not changed. At the time of that submission run, UI-17, UI-18 and live tracking had not been exercised. No Postman execution or participant UAT.
 
 ## 1 January 2027: website entry point
 
@@ -121,4 +121,16 @@ All 42 frontend tests and the production build passed. Lint exited 0 with three 
 
 ## 1 January 2027: T-05 API verification before protected tracking integration
 
-Jafar reported 107 backend tests and 19 Postman requests passed. PR #11 merged at ffbb2f5 after review. Hamza independently ran the 107 backend tests and one additional JWT login, real report POST, list/detail readback and citizen isolation check on PR head 7fd3d66 in a disposable PostgreSQL test database (108/108 passed). Streetlights and Other were both saved and read by their returned ids and references, with correct task and history data. A different citizen received 403 and the unauthenticated GET returned 401. The real T-05 response payloads were accepted by the existing TypeScript adapters. UI-16 remains passed based on the earlier actual browser submit test. UI-17 and UI-18 remain blocked, and the protected My Reports and report detail browser integration still needs to be enabled and tested. No independent Postman rerun or participant UAT.
+Jafar reported 107 backend tests and 19 Postman requests passed. PR #11 merged at ffbb2f5 after review. Hamza independently ran the 107 backend tests and one additional JWT login, real report POST, list/detail readback and citizen isolation check on PR head 7fd3d66 in a disposable PostgreSQL test database (108/108 passed). Streetlights and Other were both saved and read by their returned ids and references, with correct task and history data. A different citizen received 403 and the unauthenticated GET returned 401. The real T-05 response payloads were accepted by the existing TypeScript adapters. UI-16 remains passed based on the earlier actual browser submit test. UI-17 and UI-18 remain blocked. The independent API review did not exercise the protected browser pages; see the later T-08 live tracking checks. No independent Postman rerun or participant UAT.
+
+## 1 January 2027: T-08 live My Reports and report detail
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-47 | Citizen submits Streetlights and Other, opens My reports from each receipt | Actual saved references in the list, category, date and status; no description on cards | Passed, real React browser and separate PostgreSQL database |
+| UI-48 | Routed Streetlights report detail and full reload | Same persisted reference and description, numeric selected location, CDA Assigned task, four ordered history entries | Passed, actual GET API and browser |
+| UI-49 | Other pending review detail and full reload | Same persisted reference, Pending Admin Review as primary status, explanatory message, no task card, two report-only history entries | Passed, actual GET API and browser |
+| UI-50 | Citizen 2 opens citizen 1's real detail ID | HTTP 403, safe permission message, no reference, description, task or history displayed | Passed, actual GET API and browser |
+| UI-51 | Citizen 2's own list before any submission | Empty list, zero reports and report-an-issue link | Passed, actual GET API and browser |
+
+Both report receipts were returned by real 201 responses in a separate seeded PostgreSQL database. A synthetic browser location at S13 (33.613900, 72.967000) was explicitly adopted as the issue pin. Each detail persisted after reload. No real device location or actual citizen data was used. No officer actions or live citizen response buttons were present. REPORT_TRACKING_API_READY is true on the feature branch, TASK_API_READY stays false, and citizen response requires T-07. All 42 frontend tests and production build passed. Lint had zero errors and three existing warnings. All 107 backend tests passed in a disposable PostgreSQL test database that Django destroyed after the run, and the system check reported no issues. No independent Postman rerun or participant UAT.
