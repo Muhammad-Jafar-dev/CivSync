@@ -8,7 +8,7 @@ Import `CivSync-MVP.postman_collection.json` into Postman using Import > File.
 4. Run the Accounts requests one by one. Login captures the tokens into the selected local environment. Current user uses access_token; refresh uses refresh_token. Repeat the tests for Citizen and DepartmentOfficer accounts (SystemAdministrator if available).
 5. Test invalid registration, incorrect password and no-token requests. Record actual HTTP codes and results; do not assume they passed.
 6. Run folder 03 Reports as described below.
-7. Tasks and confirmation follow the agreed contract in docs/api.md. Add their positive and negative tests to folder 04 when T-06 and T-07 are built.
+7. Run folder 04 Departmental tasks directly after folder 03, as described below. The confirmation requests are added to folder 04 when T-07 is built.
 
 ## Folder 03: reports (T-04 and T-05)
 The report requests are ready. Use a local database loaded with seed_demo, because the requests need the demo areas and rules. Submit a report saves a real report each time.
@@ -33,14 +33,36 @@ Run order:
 1. Login (test account) in folder 02. Run Refresh access token if the access token is older than 30 minutes.
 2. All requests of folder 03 from top to bottom. My reports expects the newest report to be report_id, and Report detail expects four history entries, so run them directly after Submit a report.
 
+## Folder 04: departmental tasks (T-06)
+The task requests are ready. They use the newest Streetlights task of the Capital Development Authority, which Submit a report in folder 03 creates. The actions change the saved task.
+
+Set these variables in your private environment:
+
+| Variable | Value |
+|---|---|
+| officer_email, officer_password | The demo officer of the Capital Development Authority, for example officer.cda@example.com |
+| other_officer_email, other_officer_password | A demo officer of another department, for example officer.sanitation@example.com |
+
+Mark both passwords and both officer tokens as sensitive too. The requests save these variables themselves, so leave them empty:
+
+| Variable | Saved by |
+|---|---|
+| officer_access_token | Login as an officer. It does not change access_token |
+| other_officer_access_token | Login as an officer of another department |
+| task_id | Department tasks |
+
+Run order:
+1. Login (test account) in folder 02, then all requests of folder 03. Reject a citizen uses the access_token of that login.
+2. All requests of folder 04 from top to bottom. The task ends as Resolved, so run folder 03 again before the next run of folder 04.
+
 ## Status
 
-The accounts API (PR #4) and the category list API (PR #5) are now merged, so the Accounts requests can be run. The submit report, my reports and report detail APIs are built (T-04, T-05), and their requests are in folder 03. The task and confirmation APIs do not exist yet. On 1 Jan 2027, all 19 requests of folders 01 to 03 passed on a local server with a new database and the demo data. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. At that time, these were prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
+The accounts API (PR #4) and the category list API (PR #5) are now merged, so the Accounts requests can be run. The submit report, my reports and report detail APIs are built (T-04, T-05), and their requests are in folder 03. The officer task APIs are built (T-06), and their requests are in folder 04. On 1 Jan 2027, all 32 requests of folders 01 to 04 passed on a local server with a new database and the demo data. The confirmation API (T-07) is not built yet. On 1 Jan 2027, all 19 requests of folders 01 to 03 passed on a local server with a new database and the demo data. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. At that time, these were prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
 
 ## 25 December review
 Folder 01 pairs GET health (200, status ok) with an empty POST to that same URL (405 expected from the GET-only view in backend/civsync/views.py). Keep both unauthenticated. The negative case checks the method restriction. It adds no route. Local health was unreachable in this run. JSON and script syntax were checked offline only.
 
-The accounts API is merged, so folder 02 can be run. Verify registration returns Citizen, then check invalid fields, incorrect password, missing bearer and invalid refresh alongside successful login, profile and refresh. Confirm exact error codes with the owner. Folder 03 checks with a second account that another citizen's report cannot be read. Once the task API is built (T-06), use separate test accounts to verify a different department's task cannot be read or changed. Check that denied operations leave history unchanged.
+The accounts API is merged, so folder 02 can be run. Verify registration returns Citizen, then check invalid fields, incorrect password, missing bearer and invalid refresh alongside successful login, profile and refresh. Confirm exact error codes with the owner. Folder 03 checks with a second account that another citizen's report cannot be read. Folder 04 checks with separate test accounts that an officer of another department and a citizen cannot read a task. The backend tests check that denied operations leave the task and the history unchanged.
 
 ## Later 25 December direct HTTP results
 The local server now responds. GET /api/health/ returned 200 with status ok, POST /api/health/ returned 405, and the planned /api/auth/me/ returned 404. These results were checked directly, not via a Postman run. Execute the existing collection against the local backend as the next step; account tests were blocked at that time and can be run since PR #4.

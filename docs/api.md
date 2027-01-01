@@ -63,7 +63,7 @@ Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters a
 
 ## Increments 3 to 5: reports, incidents and tasks (T-03, WBS 2.5)
 
-Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report (T-04), my reports and report detail (T-05) are **built**. The task and answer APIs are not built yet: T-06 and T-07 build them. T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
+Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report (T-04), my reports and report detail (T-05) are **built**. The officer list, detail and actions (T-06, PR #12) are **built**. Citizen answers remain planned. T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
 
 ### General rules
 - Every request needs the login token.
@@ -185,7 +185,7 @@ Built (T-05). `GET /api/reports/{id}/`, only the citizen who submitted it. The h
 - In the MVP a citizen can reopen more than once. Sending the second reopen to the Administrator is next semester.
 
 ### Department tasks (T-06, UC-08)
-`GET /api/tasks/?page=1`, Department Officer only. Only the officer's own department. Each item:
+`GET /api/tasks/?page=1`, Department Officer only. Officers without a department receive 403. All statuses in the officer's department are included. Query parameters cannot change the department. Both created_at and id sort descending, in that order. Each item:
 
 ```json
 { "id": 7, "status": "Assigned", "category": "Streetlights", "latitude": 33.6139, "longitude": 72.967, "incident_status": "Open", "report_count": 1, "created_at": "2027-01-04T10:15:00+05:00" }
@@ -213,6 +213,10 @@ Built (T-05). `GET /api/reports/{id}/`, only the citizen who submitted it. The h
 
 ### Task actions (T-06, UC-09)
 An officer of that department. Each returns 200 with the full task detail above.
+
+Optional fields can be left out or blank, but null gives 400.
+
+The three text inputs use standard DRF `CharField` validation. Numbers become text. Booleans, arrays and objects give a field error. The required `work_note` also rejects null.
 
 | Address | Allowed from | Sends | Effect on the incident |
 |---|---|---|---|

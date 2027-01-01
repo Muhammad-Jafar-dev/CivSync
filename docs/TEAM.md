@@ -2,11 +2,11 @@
 
 ## Members
 
-| Member | Student ID | Main role | Builds (current `CONVENTIONS.md`) | Proposed change (DEC-020) |
-|---|---|---|---|---|
-| Muhammad Jafar Nawaz | 56474 | Project lead, architect, integration owner | `backend/reports`, `backend/incidents`, `backend/tasks`; owns `settings.py`, `civsync/urls.py`, `requirements.txt` | Hands `backend/tasks` to Ziafat and AI to Hamza |
-| Ziafat Hussain | 55062 | Backend developer, testing lead | `backend/accounts`, `backend/configuration`, Django admin, seed data, tests | Also owns `backend/tasks` and permission tests |
-| Hamza Shahid | 54523 | Frontend developer, UI designer | Everything in `frontend/`; owns `package.json` and `package-lock.json` | Also owns `backend/ai` |
+| Member | Student ID | Main role | Builds (`CONVENTIONS.md`, DEC-020) |
+|---|---|---|---|
+| Muhammad Jafar Nawaz | 56474 | Project lead, architect, integration owner | `backend/reports`, `backend/incidents`; owns `settings.py`, `civsync/urls.py`, `requirements.txt` |
+| Ziafat Hussain | 55062 | Backend developer, testing lead | `backend/accounts`, `backend/configuration`, `backend/tasks`, Django admin, seed data, tests, permission tests |
+| Hamza Shahid | 54523 | Frontend developer, UI designer | Everything in `frontend/`, `backend/ai`; owns `package.json` and `package-lock.json` |
 
 Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Islamabad.
 
@@ -28,8 +28,8 @@ Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Isla
 
 | In parallel (safe) | In sequence (wait) |
 |---|---|
-| T-00 to T-05 are done. T-06 officer tasks (Jafar) is next | T-07 after T-06 |
-| Frontend live login and category list are done (T-01, PR #6); T-04 submission and T-05 tracking frontend verified on feature/4.9-report-integration (PR #10) | Frontend live tasks wait for T-06; citizen response buttons wait for T-07 |
+| T-00 to T-06 are done. T-07 confirm or reopen (Jafar) is next. T-09 permission tests (Ziafat) can run beside it | T-10 after T-07 and T-08 |
+| Frontend live login and category list are done (T-01, PR #6); T-04 submission and T-05 tracking frontend verified on feature/4.9-report-integration (PR #10). Frontend live tasks (T-08, Hamza) can start now | Citizen response buttons wait for T-07 |
 
 Likely conflict points: `backend/civsync/urls.py` (each module's prefix is already there, so it shouldn't need editing), `frontend/src/App.tsx`, and the doc files listed above.
 

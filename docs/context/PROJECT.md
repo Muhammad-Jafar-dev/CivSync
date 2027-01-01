@@ -110,7 +110,7 @@ Backup plan: if the live system fails, Hamza's frontend preview (`/preview/repor
 | How does routing work? | The pin is checked against the stored area boundaries with shapely. The rule for that category and area gives the department. No rule means admin review. |
 | Why doesn't the AI route reports? | Responsibility is a legal fact set by the authorities, so it must come from configured rules. The AI only suggests a category. |
 | Where is `Report.submit()` from your class diagram? | It is `submit_report()` in `reports/services.py`, because Figure 4.1 separates the data layer from the business logic layer (DEC-016). |
-| How do you stop an officer seeing other departments' tasks? | Every request checks the JWT role, and the task queries filter by the officer's department. Another department's task gives 403. The API and its tests come with T-06 and T-09. |
+| How do you stop an officer seeing other departments' tasks? | Every request checks the JWT role, and the task queries filter by the officer's department. Another department's task gives 403. The API and its tests are built (T-06). T-09 adds the remaining permission tests. |
 | What if two citizens report the same pothole? | Nearby search (300 m, same category, open) suggests the existing incident, and the citizen can join it (UC-05, stretch). |
 | Why no PostGIS? | Five polygons and a point-in-polygon check don't need it. Shapely on GeoJSON is simpler for the team. |
 | Is the demo data real? | The areas and authorities are real and backed by sources. The boundaries are approximate and the accounts are fictional. A real client enters its own rules with no code change. |
@@ -121,6 +121,6 @@ Backup plan: if the live system fails, Hamza's frontend preview (`/preview/repor
 |---|---|---|---|
 | Exact demo date and FYP-I marking criteria | Sets the real deadline | No | Ask the supervisor or coordinator |
 | Full text of the 47 FRs (report chapter 3) | For checking features against requirements | No | It's in the team's report file. Add a copy to `docs/` if useful |
-| The final Table 5.2 (RAM) in the report vs DEC-020 | The report and the repo should agree | No | Team decides DEC-020, then update the report or the repo |
+| Decided: Table 5.2 (RAM) in the report vs DEC-020 | DEC-020 is accepted (1 Jan 2027). The repository now agrees with the RAM table in the report | No | Nothing to do |
 | Hamza's uncommitted local work, if any | Could be lost or duplicated | No | Hamza checks `git status` |
 | Supervisor informed of the demo-area change and the MVP scope | Avoids surprises at evaluation | No | Mention at the next supervisor meeting |
