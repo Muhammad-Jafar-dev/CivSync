@@ -7,9 +7,8 @@ export default function AuthLayout({ title, description, children }: Props) {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="text-2xl font-bold tracking-tight text-teal-800">CivSync</Link>
-          <Link to="/" className="text-sm font-medium text-slate-600 hover:text-teal-800">Back to home</Link>
+        <div className="mx-auto max-w-6xl px-6 py-4">
+          <Link to="/login" className="text-2xl font-bold tracking-tight text-teal-800">CivSync</Link>
         </div>
       </header>
       <div className="mx-auto grid max-w-5xl items-center gap-8 px-6 py-10 md:grid-cols-2 md:py-16">
