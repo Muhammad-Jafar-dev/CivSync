@@ -31,10 +31,10 @@ T-00 to T-07 are done. All MVP APIs are built. T-08 is next.
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | DONE (PR #9, 49058cf) | T-03 |
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | DONE (PR #11, ffbb2f5) | T-04 |
 | T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Ziafat | DONE (PR #12, ce92a91). Built by Ziafat (PR #12). Review corrections by Jafar. | T-03, T-04 |
-| T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | DONE (branch `feature/4.6-confirm-reopen`) | T-06 |
-| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (live categories merged in PR #6, 8512c0f. T-04 submission and T-05 list/detail connected and browser-verified on feature/4.9-report-integration, PR #10. All MVP APIs are built, so the live officer pages (T-06) and the answer buttons (T-07) can be connected now) | T-00, T-01, T-02, T-03, then each API |
+| T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | DONE (PR #13, 9a6749f) | T-06 |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | DONE (live categories PR #6; submission and tracking PR #10; T-06 officer and T-07 citizen answer pages connected and browser-verified on feature/4.10-officer-integration) | T-00, T-01, T-02, T-03, then each API |
 | T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | READY | T-04, T-06 |
-| T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
+| T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | VERIFIED (technical browser dry run, 2 Jan; team rehearsal remains) | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |
 | T-12 | P2 | Update the ownership table in `docs/CONVENTIONS.md` once DEC-020 is decided | Jafar | DONE (PR #12) | DEC-020 |
 | T-13 | P2 | Add the commit message standard to `docs/CONVENTIONS.md` (DEC-016 was recorded as Approved in PR #5) | Jafar | READY | T-00 |
@@ -70,13 +70,13 @@ T-00 to T-07 are done. All MVP APIs are built. T-08 is next.
 
 **T-07 Confirm or reopen.** A linked citizen confirms a Resolved incident, which becomes Closed (MVP: one citizen per incident), and the report becomes Closed. "Still unresolved" makes the incident Reopened and its resolved tasks Reopened. Earlier confirmations are cleared. A citizen's answer closes the incident only when all linked citizens have confirmed (DEC-029). The 7-day closing is T-24. `resolved_at` is set when the incident is resolved and cleared when it is reopened. Both write StatusHistory.
 
-**T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes. The report submission and tracking slices were verified on 1 January in a separate PostgreSQL database with actual browser receipts, persisted list/details after reload, an empty list and ownership denial with no private data shown. T-08 remains in progress until T-06 and T-07 are connected and tested.
+**T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes. The report submission and tracking slices were verified on 1 January in a separate PostgreSQL database with actual browser receipts, persisted list/details after reload, an empty list and ownership denial with no private data shown. The officer slice connected to T-06 was verified on 2 January with real department list/detail, accept, start, required work note, resolve, reload, forbidden detail, empty list and citizen readback. The T-07 answer buttons are connected and browser-verified. The technical full-cycle dry run verifies direct closing, reopening and resuming the same task, second resolution and final closing.
 - Task detail: optional inputs for the field staff name and progress note on Start and Resume. The work note input allows at most 1000 characters.
 - My reports: the card shows the reference, category, date and status, without the description.
 - Officer task list: the title uses the task id, for example "Task 7".
 - Report form: an optional "Use my current location" button (FR-09), built after the form submits real reports. The citizen can still move the pin.
 
-**T-10 Demo run.** Follow the demo script in `docs/context/PROJECT.md`, section 8 on one laptop with a freshly seeded database. Every step gives the expected result.
+**T-10 Demo run.** Follow the demo script in `docs/context/PROJECT.md`, section 8 on one laptop with a freshly seeded database. A technical dry run verified the steps using one isolated browser with role switches and a disposable database. The full team rehearsal and acceptance remain outstanding.
 
 ## Stretch (only after T-10 passes)
 
