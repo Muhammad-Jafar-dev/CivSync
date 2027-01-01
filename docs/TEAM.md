@@ -29,7 +29,7 @@ Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Isla
 | In parallel (safe) | In sequence (wait) |
 |---|---|
 | T-00 to T-05 are done. T-06 officer tasks (Jafar) is next | T-07 after T-06 |
-| Frontend live login and category list are done (T-01, PR #6) | Frontend live reports (T-08) can use the APIs of T-04 and T-05. Frontend live tasks wait for T-06 |
+| Frontend live login and category list are done (T-01, PR #6); T-04 submission and T-05 tracking frontend verified on feature/4.9-report-integration (PR #10) | Frontend live tasks wait for T-06; citizen response buttons wait for T-07 |
 
 Likely conflict points: `backend/civsync/urls.py` (each module's prefix is already there, so it shouldn't need editing), `frontend/src/App.tsx`, and the doc files listed above.
 

@@ -1,4 +1,4 @@
-import type { PreviewReport, ReportDraft, TaskStatus } from '../types/workflow'
+import type { PreviewReport, PreviewStartInput, ReportDraft, TaskStatus } from '../types/workflow'
 import { validateReportFields } from '../validation/report.ts'
 
 export const categories = [
@@ -20,13 +20,13 @@ export function makePreview(draft: ReportDraft): PreviewReport {
   if (draft.category === 'other') {
     return {
       reference: 'PREVIEW-001', draft,
-      reportStatus: 'PendingAdminReview', incidentStatus: 'Open', taskStatus: null, workNote: null,
+      reportStatus: 'PendingAdminReview', incidentStatus: 'Open', taskId: null, taskStatus: null, fieldStaffName: null, workNote: null,
       history: [entry('Report submitted (preview)'), entry('Pending Admin Review (Other category)')],
     }
   }
   return {
     reference: 'PREVIEW-001', draft,
-    reportStatus: 'LinkedToIncident', incidentStatus: 'Open', taskStatus: 'Assigned', workNote: null,
+    reportStatus: 'LinkedToIncident', incidentStatus: 'Open', taskId: 1, taskStatus: 'Assigned', fieldStaffName: null, workNote: null,
     history: [entry('Report submitted (preview)'), entry('Example department assigned (simulated)')],
   }
 }
@@ -49,16 +49,20 @@ export function canConfirmPreview(report: PreviewReport): boolean {
     && Boolean(report.workNote?.trim())
 }
 
-export function advancePreview(report: PreviewReport, workNote = ''): PreviewReport {
+export function advancePreview(report: PreviewReport, workNote = '', start?: PreviewStartInput): PreviewReport {
   if (!report.taskStatus || report.reportStatus !== 'LinkedToIncident') return report
   const next = nextTaskAction(report.taskStatus)
   if (!next) return report
   const note = workNote.trim()
-  if (next === 'Resolved' && !note) return report
+  const staff = start?.fieldStaffName?.trim() ?? ''
+  const progress = start?.progressNote?.trim() ?? ''
+  if (next === 'Resolved' && (!note || note.length > 1000)) return report
+  if (next === 'InProgress' && (staff.length > 100 || progress.length > 1000)) return report
   return {
     ...report, taskStatus: next, incidentStatus: next === 'Resolved' ? 'Resolved' : 'InProgress',
     workNote: next === 'Resolved' ? note : report.workNote,
-    history: [...report.history, entry('Task: ' + next, next === 'Resolved' ? note : undefined)],
+    fieldStaffName: next === 'InProgress' && staff ? staff : report.fieldStaffName,
+    history: [...report.history, entry('Task: ' + next, next === 'Resolved' ? note : next === 'InProgress' ? progress || undefined : undefined)],
   }
 }
 

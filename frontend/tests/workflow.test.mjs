@@ -105,3 +105,23 @@ test('MVP allows repeat reopen of the same task; no admin escalation state is ad
   }
   assert.equal(confirmPreview(report, true).reportStatus, 'Closed')
 })
+
+test('preview start and resume record optional notes, preserve staff and resolution with the same task ID', () => {
+  let report = advancePreview(makePreview(draft))
+  const id = report.taskId
+  assert.equal(advancePreview(report, '', { fieldStaffName: 'a'.repeat(101) }), report)
+  assert.equal(advancePreview(report, '', { progressNote: 'a'.repeat(1001) }), report)
+  report = advancePreview(report, '', { fieldStaffName: '  Team A  ', progressNote: '  Inspect lamp.  ' })
+  assert.equal(report.fieldStaffName, 'Team A')
+  assert.equal(report.history.at(-1).note, 'Inspect lamp.')
+  assert.equal(report.workNote, null)
+  assert.equal(advancePreview(report, 'x'.repeat(1001)), report)
+  report = advancePreview(report, 'Lamp replaced.')
+  report = confirmPreview(report, false)
+  report = advancePreview(report, '', { fieldStaffName: '   ', progressNote: 'Check wiring.' })
+  assert.equal(report.taskId, id)
+  assert.equal(report.fieldStaffName, 'Team A')
+  assert.equal(report.workNote, 'Lamp replaced.')
+  assert.equal(report.history.at(-1).note, 'Check wiring.')
+  assert.equal(makePreview({ ...draft, category: 'other' }).taskId, null)
+})

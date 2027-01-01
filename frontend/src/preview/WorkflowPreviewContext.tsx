@@ -1,14 +1,14 @@
 import { createContext, useContext, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import type { PreviewReport, ReportDraft } from '../types/workflow'
+import type { PreviewReport, PreviewStartInput, ReportDraft } from '../types/workflow'
 import { advancePreview, confirmPreview, makePreview } from './workflow'
 
 type Preview = {
   reports: PreviewReport[]
   report: PreviewReport | null
   create: (draft: ReportDraft) => string
-  advance: (workNote?: string) => void
+  advance: (workNote?: string, start?: PreviewStartInput) => void
   confirm: (resolved: boolean) => void
   reset: () => void
 }
@@ -30,11 +30,12 @@ export function WorkflowPreviewProvider({ children }: { children: ReactNode }) {
     reports, report,
     create: draft => {
       const reference = 'PREVIEW-' + String(reports.length + 1).padStart(3, '0')
-      const item = { ...makePreview(draft), reference }
+      const initial = makePreview(draft)
+      const item = { ...initial, reference, taskId: initial.taskStatus ? reports.length + 1 : null }
       setReports(items => [item, ...items])
       return reference
     },
-    advance: workNote => update(item => advancePreview(item, workNote)),
+    advance: (workNote, start) => update(item => advancePreview(item, workNote, start)),
     confirm: resolved => update(item => confirmPreview(item, resolved)),
     reset: () => setReports([]),
   }}>{children}</Context.Provider>

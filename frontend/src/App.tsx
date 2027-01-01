@@ -1,4 +1,4 @@
-import { Outlet, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { WorkflowPreviewProvider } from './preview/WorkflowPreviewContext'
 import ReportFormPage from './pages/citizen/ReportFormPage'
 import MyReportsPage from './pages/citizen/MyReportsPage'
@@ -19,7 +19,8 @@ export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        {import.meta.env.DEV && <Route path="/dev/checks" element={<HomePage />} />}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute role="Citizen" />}>

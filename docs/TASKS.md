@@ -29,10 +29,10 @@ T-00 to T-05 are done. T-06 is in progress. Phase 1 covers only the officer task
 | T-02 | P0 | Category list API for the report form (WBS 4.2, Increment 2, FR-06, UC-04) | Ziafat | DONE (PR #5, 32798c1) | none |
 | T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | DONE (PR #8, ba09b4f) | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | DONE (PR #9, 49058cf) | T-03 |
-| T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | DONE (branch `feature/4.3-track-reports`) | T-04 |
+| T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | DONE (PR #11, ffbb2f5) | T-04 |
 | T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Jafar (Ziafat if DEC-020 is approved) | IN_PROGRESS | T-03, T-04 |
 | T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | BACKLOG | T-06 |
-| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (part 1, live categories, merged in PR #6, 8512c0f. The submit, list and detail APIs of reports are built in T-04 and T-05 and ready to connect, task and answer APIs pending) | T-00, T-01, T-02, T-03, then each API |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (live categories merged in PR #6, 8512c0f. T-04 submission and T-05 list/detail connected and browser-verified on feature/4.9-report-integration, PR #10. Officer list API built in T-06 Phase 1. Live officer pages, task detail and actions, and T-07 answers remain pending) | T-00, T-01, T-02, T-03, then each API |
 | T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | BACKLOG | T-04, T-06 |
 | T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |
@@ -70,7 +70,7 @@ T-00 to T-05 are done. T-06 is in progress. Phase 1 covers only the officer task
 
 **T-07 Confirm or reopen.** A linked citizen confirms a Resolved incident, which becomes Closed (MVP: one citizen per incident), and the report becomes Closed. "Still unresolved" makes the incident Reopened and its resolved tasks Reopened. Earlier confirmations are cleared. A citizen's answer closes the incident only when all linked citizens have confirmed (DEC-029). The 7-day closing is T-24. `resolved_at` is set when the incident is resolved and cleared when it is reopened. Both write StatusHistory.
 
-**T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes.
+**T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes. The report submission and tracking slices were verified on 1 January in a separate PostgreSQL database with actual browser receipts, persisted list/details after reload, an empty list and ownership denial with no private data shown. T-08 remains in progress until T-06 and T-07 are connected and tested.
 - Task detail: optional inputs for the field staff name and progress note on Start and Resume. The work note input allows at most 1000 characters.
 - My reports: the card shows the reference, category, date and status, without the description.
 - Officer task list: the title uses the task id, for example "Task 7".
