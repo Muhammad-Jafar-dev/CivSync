@@ -4,7 +4,7 @@ import { AxiosError } from 'axios'
 import { api, setSession } from '../src/api/client.ts'
 import {
   prepareReportSubmission, parseReportSubmission, submitReport,
-  UnknownReportOutcomeError, createReportSubmitter, ReportSubmissionInProgressError,
+  UnknownReportOutcomeError, createReportSubmitter, ReportSubmissionInProgressError, reportSubmissionError,
   parseReportPage, parseReportDetail, getMyReports, getReport, reportDisplayStatus, reportTimeline, reportReadError, REPORT_TRACKING_API_READY,
 } from '../src/api/reports.ts'
 
@@ -197,4 +197,17 @@ test('authenticated report reads use fixed endpoints, numeric pagination, cancel
     await assert.rejects(getReport(12), error => reportReadError(error).includes('Check your connection'))
     assert.equal(REPORT_TRACKING_API_READY, false, 'keep protected reads off until T-05 is confirmed')
   } finally { api.defaults.adapter = adapter }
+})
+
+test('submission messages distinguish definitive rejections from an unknown persisted outcome', () => {
+  const bad = (status, data = {}) => new AxiosError('private server exception', 'ERR_BAD_REQUEST', {}, undefined, { status, data })
+  assert.match(reportSubmissionError(bad(400, { category: ['bad'], description: ['bad'], private_field: ['secret'] })), /Category, Description/)
+  assert.doesNotMatch(reportSubmissionError(bad(400, { category: ['secret data'] })), /secret/)
+  assert.match(reportSubmissionError(bad(403)), /permission/)
+  assert.match(reportSubmissionError(bad(401)), /sign in again/)
+  assert.match(reportSubmissionError(bad(429)), /wait/)
+  const unknown = reportSubmissionError(new UnknownReportOutcomeError())
+  assert.match(unknown, /may already be saved/)
+  assert.match(unknown, /administrator/)
+  assert.doesNotMatch(unknown, /My Reports/)
 })
