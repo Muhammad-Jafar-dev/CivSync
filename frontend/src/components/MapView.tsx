@@ -31,9 +31,9 @@ function ClickHandler({ onPick, pin, deviceLocation }: Props) {
       onPick?.({ lat: e.latlng.lat, lng: e.latlng.lng })
     },
   })
-  useEffect(() => { if (pin) map.panTo(pin) }, [map, pin])
+  useEffect(() => { if (pin) map.panTo(pin, { animate: false }) }, [map, pin])
   useEffect(() => {
-    if (deviceLocation) map.setView(deviceLocation.point, deviceLocation.accuracy > 500 ? 13 : 16)
+    if (deviceLocation) map.setView(deviceLocation.point, deviceLocation.accuracy > 500 ? 13 : 16, { animate: false })
   }, [map, deviceLocation])
   return null
 }
