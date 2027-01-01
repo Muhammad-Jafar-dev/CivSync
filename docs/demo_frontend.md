@@ -5,7 +5,7 @@ Demo is after exams end on 2 January 2027; exact date is not yet confirmed.
 ## Scope and dependencies
 - Login, registration, token/session management and role-based landing pages use the real Accounts API merged in PR #4.
 - Citizen report submission is live on the integration branch. Tracking, confirmation and officer task screens also have a development-only simulated workflow.
-- The protected citizen report form uses the real active category list from PR #5. The report submission API is merged in T-04 and the protected form is connected and browser-verified on feature/4.9-report-integration. Tracking, officer actions and citizen responses still await their APIs. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
+- The protected citizen report form uses the real active category list from PR #5. T-04 submission is merged (PR #9, 49058cf) and its protected form is connected and browser-verified on feature/4.9-report-integration. T-05 my reports and report detail APIs are merged (PR #11, ffbb2f5) and independently tested, but protected tracking remains disabled pending the live frontend connection. Officer task actions and citizen responses still await T-06 and T-07. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
 - Django Admin is the MVP configuration interface; the admin landing page is a shortcut, not a new React administration portal.
 
 ## Run the frontend
@@ -23,7 +23,7 @@ Open http://localhost:5173. It redirects to /login. Development diagnostics rema
 8. Keep the first record and try category Other. The incident is Open internally, but the citizen sees Pending Admin Review and a received-report explanation, with Submitted then Pending Admin Review in the timeline. No task or department card is shown and officers receive nothing for it. Real routing uses the configured service areas and responsibility rules on the backend.
 
 ## Explain the implementation
-"React and TypeScript build the screens. Tailwind provides styling, React Router organizes pages, Leaflet captures geographic coordinates, and Axios sends REST API requests through a shared client. The authentication response contains JWT tokens; the frontend refreshes expired access tokens and obtains the role from the current-user endpoint. Django authenticates implemented API requests and PostgreSQL stores the actual accounts, configuration, submitted reports, incidents, department tasks and history. Real submission and routing were verified in a separate demo database. Tracking and officer record access and citizen confirmation still need live API testing. The preview illustrates the planned workflow, but it does not replace backend integration."
+"React and TypeScript build the screens. Tailwind provides styling, React Router organizes pages, Leaflet captures geographic coordinates, and Axios sends REST API requests through a shared client. The authentication response contains JWT tokens; the frontend refreshes expired access tokens and obtains the role from the current-user endpoint. Django authenticates implemented API requests and PostgreSQL stores the actual accounts, configuration, submitted reports, incidents, department tasks and history. Real submission and routing were verified in a separate demo database. T-05 list/detail and citizen ownership were independently tested at the API level. The protected tracking UI and live officer actions and citizen confirmation still need integration testing. The preview illustrates the planned workflow, but it does not replace backend integration."
 
 ## Setup and recovery
 Use Node 24 (tested with 24.24.0). In frontend, run npm.cmd ci on a fresh checkout to install locked dependencies, then npm.cmd run dev to start Vite. Open the printed URL. If Vite reports an existing server, use its URL. Production builds exclude preview routes.
@@ -40,8 +40,8 @@ The tests check the frontend validation, API-response shapes, role paths and all
 Do not claim database, security enforcement or production end-to-end tests based on these checks. Run npm.cmd run lint for static checks. Keep Windows security enabled.
 
 ## Next integration work
-- The report and task contract is agreed (`docs/api.md`). T-04 is merged; T-05 through T-07 remain pending.
-- Hamza: replace pending list/form/detail handlers with typed API calls, connect report and task endpoints once agreed, confirm real routing and permission enforcement, and update actual results in the test report.
+- The report and task contract is agreed (`docs/api.md`). T-04 is merged (PR #9, 49058cf), and T-05 is merged (PR #11, ffbb2f5). Jafar builds the task and answer APIs in T-06 and T-07.
+- Hamza: preserve the verified submit handler, connect the prepared list/detail pages to the merged T-05 APIs, verify real tracking and permission handling in the browser, then connect task and answer APIs after T-06 and T-07.
 
 ## Hamza's verified Windows backend recovery (25 December 2026)
 The local PostgreSQL 17 server listens on 5432. A fresh database named civsync_fyp was configured in the ignored backend/.env on this machine; other installations can use their own database name. Set the actual DB_PASSWORD privately. Set a unique DJANGO_SECRET_KEY and DEMO_PASSWORD; never commit .env.
@@ -55,7 +55,7 @@ For Windows Application Control blocking the psycopg binary module, use the supp
 
 These variables apply only to the current shell. No security policy was disabled. The local Python 3.12 environment, migrations, seed_demo and existing Django tests were verified. To set up a new disposable development database, run migrate and seed_demo first, after confirming the database name and that it is newly created; do not reseed existing users unintentionally.
 
-Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5; T-04 submission is now merged; tracking, officer tasks and citizen responses remain pending.
+Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5. T-04 submission and T-05 list/detail APIs are merged. The protected submit form is connected on the integration branch, but live tracking pages, officer tasks and citizen responses remain pending.
 
 ## Demo password recovery
 DEMO_PASSWORD supplies the password during seeding; changing .env or restarting does not change the saved password hash for existing accounts. Do not reseed an existing database just for password recovery because the seed command also updates configuration and demo user fields. To reset one demo account, first verify the intended local development database and then run python manage.py changepassword citizen1@example.com in the configured backend environment; enter the password privately at the prompts.
@@ -66,7 +66,7 @@ On the report form, click Use My Current Location only if comfortable granting b
 
 ## Citizen tracking preparation (FE-02, local feature branch)
 
-Create a simulated complaint from /preview/report, then open My reports. Cards show the reference, category, submission date and status instead of the description. Open a card to see the description, location, department status, work note and history. Other remains Pending Admin Review without a task card. The preview uses memory only; real My reports and detail still show that the API is not connected. The proposed 20-item pagination and request states were checked with synthetic GET responses in an isolated browser. Wait for T-05 implementation and backend verification before enabling REPORT_TRACKING_API_READY.
+Create a simulated complaint from /preview/report, then open My reports. Cards show the reference, category, submission date and status instead of the description. Open a card to see the description, location, department status, work note and history. Other remains Pending Admin Review without a task card. The preview uses memory only; real My reports and detail still show that the API is not connected. The proposed 20-item pagination and request states were checked with synthetic GET responses in an isolated browser. T-05 has been merged and its API and response parsing independently verified. Keep REPORT_TRACKING_API_READY false until the protected pages are connected and live browser integration is tested.
 
 ## Officer task preparation (FE-03, local feature branch)
 

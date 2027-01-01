@@ -97,7 +97,7 @@ Every status change creates a `StatusHistory` row with the user, the time and an
 - Never push directly to `main` or `develop`.
 - One branch per task, named with the WBS number: `feature/4.3-submit-report`.
 - Before starting: `git checkout develop`, `git pull`, `git checkout -b feature/...`.
-- Commit small pieces often. Each message starts with the WBS number: `4.3 add submit report service`.
+- One feature branch has several commits, never one large commit. Commit each changed code file, or a small group of files that belong together, in an order that keeps the project working after every commit. Each message starts with the WBS number: `4.3 add submit report service`.
 - Before pushing: `git pull origin develop`, fix any conflicts, run the tests.
 - Open a pull request into `develop`. Reviews: Jafar reviews Hamza, Hamza reviews Ziafat, Ziafat reviews Jafar.
 - Keep pull requests small (half a day of work at most). Merge two to three times a day.

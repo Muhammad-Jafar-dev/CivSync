@@ -63,7 +63,7 @@ Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters a
 
 ## Increments 3 to 5: reports, incidents and tasks (T-03, WBS 2.5)
 
-Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report is **built (T-04)**. The rest of this section is not built yet: T-05 to T-07 build it and T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
+Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report (T-04), my reports and report detail (T-05) are **built**. The task and answer APIs are not built yet: T-06 and T-07 build them. T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
 
 ### General rules
 - Every request needs the login token.
@@ -138,14 +138,14 @@ Built (T-04). `POST /api/reports/`, Citizen only.
 - The incident, the report, the task (if any) and the history are saved in one transaction. If one fails, nothing is saved.
 
 ### My reports (T-05, UC-06)
-`GET /api/reports/?page=1`, Citizen only. Only the citizen's own reports. Each item:
+Built (T-05). `GET /api/reports/?page=1`, Citizen only. Only the citizen's own reports. Each item:
 
 ```json
 { "id": 12, "reference_number": "CS-270104-A1B2C3", "category": "Streetlights", "status": "LinkedToIncident", "incident_status": "Open", "submitted_at": "2027-01-04T10:15:00+05:00" }
 ```
 
 ### Report detail (T-05, UC-06)
-`GET /api/reports/{id}/`, only the citizen who submitted it. The history in this example is shortened.
+Built (T-05). `GET /api/reports/{id}/`, only the citizen who submitted it. The history in this example is shortened.
 
 ```json
 {

@@ -33,9 +33,9 @@ Under DEC-016 (Figure 4.17), `get_active_categories()` queries the existing Cate
 | UC-01 Register Account | accounts | 1 | MVP | Built (forms connected to the accounts API) |
 | UC-02 Log In | accounts | 1 | MVP | Built (forms connected to the accounts API) |
 | UC-03 Reset Password | accounts | 1 | Stretch | Later |
-| UC-04 Submit Report (manual category) | reports | 3 | MVP | API done (T-04). Protected form connected and browser-verified on feature/4.9-report-integration (T-08) |
+| UC-04 Submit Report (manual category) | reports | 3 | MVP | API done (T-04, PR #9, 49058cf). Protected form connected and browser-verified on feature/4.9-report-integration (T-08) |
 | UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
-| UC-06 Track Report | reports | 3 | MVP | Built (simulation), Later (live) |
+| UC-06 Track Report | reports | 3 | MVP | API done (T-05, PR #11, ffbb2f5, independently tested). Not complete: preview and typed protected UI prepared, live connection comes with T-08. Step 3, in-app notifications, comes with T-23 |
 | UC-07 Confirm Resolution | incidents | 5 | MVP | Built (simulation), Later (live) |
 | UC-08 View Assigned Work | tasks | 4 | MVP | Built (simulation), Later (live) |
 | UC-09 Process Departmental Task | tasks | 4 | MVP | Built (simulation), Later (live) |
@@ -57,7 +57,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 
 ## 3. What exists now
 
-- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user), the category list API, the submit report API (routing, one-transaction save, status history) and 84 tests.
+- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user), the category list API, the submit report API (routing, one-transaction save, status history), the my reports and report detail APIs (owner check, tasks, status history) and 107 tests.
 - **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. Register, login and sign out work with the accounts API; portal workflow pages are not yet connected. Citizen form, list, status timeline, confirmation actions and officer task list/detail have a development-only simulated preview with no database writes.
 - **Docs:** README, conventions, API design (Increment 1), progress list, this file, pull request template.
 
@@ -69,8 +69,9 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | Increment 1 | `frontend/src/types/index.ts` | Built: CurrentUser and Role API types |
 | Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
-| Increment 3 | Code inside `configuration/services.py` (`find_department`), `reports/services.py` (`submit_report`), `reports/serializers.py`, `views.py`, `urls.py`, `incidents/services.py` (`record_status_change`) and `tasks/services.py` (`create_task`) | Built (T-04): submit report, routing, one-transaction save, status history. Tests in `reports/tests.py` and `configuration/tests.py`. Request flow in `docs/HOW_IT_WORKS.md`. Tracking is T-05 |
-| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, live categories (PR #6), FR-09, typed submit and tracking adapters in `frontend/src/api/reports.ts`. T-04 protected form browser-verified on feature/4.9-report-integration. Live tracking pending T-05 |
+| Increment 3 | Code inside `configuration/services.py` (`find_department`), `reports/services.py` (`submit_report`), `reports/serializers.py`, `views.py`, `urls.py`, `incidents/services.py` (`record_status_change`) and `tasks/services.py` (`create_task`) | Built (T-04): submit report, routing, one-transaction save, status history. Tests in `reports/tests.py` and `configuration/tests.py`. Request flow in `docs/HOW_IT_WORKS.md` |
+| Increment 3 | Code inside `reports/services.py` (`get_my_reports`, `get_report`), `reports/permissions.py` (`IsReportOwner`), `reports/serializers.py`, `views.py`, `urls.py`, `incidents/services.py` (`get_citizen_history`, `can_respond`) and `incidents/serializers.py` (`HistoryEntrySerializer`) | Built (T-05): my reports list and report detail with tasks and history. Tests in `reports/tests.py`. Request flow in `docs/HOW_IT_WORKS.md` |
+| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, live categories (`frontend/src/api/categories.ts`, `frontend/src/validation/report.ts`, PR #6), FR-09, typed submit and tracking adapters in `frontend/src/api/reports.ts`. T-04 protected form browser-verified on feature/4.9-report-integration. T-05 backend merged and response parsing independently verified; protected tracking connection pending T-08 |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
 | Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview and typed task adapters in `frontend/src/api/tasks.ts`; mock-tested, protected connection pending T-06 |
 | Increment 5 | Code inside `incidents/` for confirmation and reopening | UC-07 |
@@ -102,7 +103,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | 1 Jan 2027 | A rule with an inactive department counts as no rule (DEC-030) | Add to FR-24 and UC-04 step 6B | Approved |
 | 1 Jan 2027 | Notification records start with T-23 (DEC-031) | None. FR-04 is built after the MVP | Approved |
 
-Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; the protected form uses the T-04 submit API, and the other report and task APIs are not built.
+Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; the protected form uses the merged T-04 submit API and was browser-verified on the integration branch. The T-05 list/detail APIs are merged and independently verified, but the protected tracking pages are still disabled pending live frontend integration. T-06 task and T-07 answer APIs are not built.
 
 Frontend demo instructions: `docs/demo_frontend.md`. Frontend validation and planned integration checks: `docs/testing/frontend_test_cases.md`.
 
@@ -118,7 +119,7 @@ UC-07 and UC-09: preview requires officer work note before resolving; citizen se
 
 FR-09 / UC-04: `frontend/src/validation/geolocation.ts`, `components/MapView.tsx` and `pages/citizen/ReportFormPage.tsx` separate the approximate device location from the citizen's selected issue pin. `tests/geolocation.test.mjs` and an isolated browser verify synthetic location, permission denial and delayed results. T-08 / UC-04 request preparation: `src/api/reports.ts` and `tests/reports.test.mjs` exercise the proposed T-04 contract through the shared client using mocked transport only. T-04 persistence and routing were later verified independently on 1 January in a disposable database; the protected form connection was subsequently implemented and verified on 1 January.
 
-UC-06 / T-08 tracking preparation (1 January 2027): proposed list and detail adapters, pagination, request states, shared display and history are implemented locally and tested against synthetic API responses. Pending admin review displays the report status and no task card. The protected routes remain disabled until T-05 backend implementation and verification. UC-07 live response still requires T-07.
+UC-06 / T-08 tracking preparation (1 January 2027): proposed list and detail adapters, pagination, request states, shared display and history are implemented locally and tested against synthetic API responses. Pending admin review displays the report status and no task card. At the time of preparation the protected routes remained disabled pending T-05 backend implementation and verification. T-05 is now merged and independently verified, but protected tracking still requires live UI integration. UC-07 live response still requires T-07.
 
 UC-08 and UC-09 / T-08 officer preparation (1 January 2027): proposed department task read and action adapters, task ID, optional start/resume inputs, required resolution note, request states, and safe mutation handling verified locally against synthetic responses. The preview preserves task ID and prior work notes after reopen. Actual officer task persistence and department permissions remain T-06/T-09 integration work.
 

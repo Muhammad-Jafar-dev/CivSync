@@ -23,7 +23,7 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | UI-09 | Login with valid demo account | JWT response, /me and correct role route | Passed (three local demo roles) |
 | UI-10 | Attempt protected route without login | Redirect to login | Passed (isolated local Chrome) |
 | UI-11 | Expired access with valid refresh | One refresh, successful retry | Partial: direct live refresh verified; exact forced expiry/retry only unit-tested |
-| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Frontend role gating verified; real report and task record permissions pending |
+| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Frontend role gating verified; T-05 citizen report ownership independently verified at API level, live task record permissions pending |
 | UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
 | UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
@@ -118,3 +118,7 @@ All 42 frontend tests and the production build passed. Lint exited 0 with three 
 | UI-46 | Existing demo citizen signs in and opens root again | Role portal; report form still has map and Submit report | Passed, isolated Chrome, real Accounts API, no new report |
 
 42 frontend tests, production build and lint passed with the same three pre-existing warnings.
+
+## 1 January 2027: T-05 API verification before protected tracking integration
+
+Jafar reported 107 backend tests and 19 Postman requests passed. PR #11 merged at ffbb2f5 after review. Hamza independently ran the 107 backend tests and one additional JWT login, real report POST, list/detail readback and citizen isolation check on PR head 7fd3d66 in a disposable PostgreSQL test database (108/108 passed). Streetlights and Other were both saved and read by their returned ids and references, with correct task and history data. A different citizen received 403 and the unauthenticated GET returned 401. The real T-05 response payloads were accepted by the existing TypeScript adapters. UI-16 remains passed based on the earlier actual browser submit test. UI-17 and UI-18 remain blocked, and the protected My Reports and report detail browser integration still needs to be enabled and tested. No independent Postman rerun or participant UAT.

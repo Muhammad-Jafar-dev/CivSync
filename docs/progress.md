@@ -23,10 +23,10 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 2.5 | T-03 API contract for reports, incidents and tasks | UC-04, UC-06 to UC-09 | Jafar with Hamza | Done (PR #8, ba09b4f, see `docs/api.md`) |
 | 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | Done for auth UI (local role login, registration smoke and token refresh verified; report/task integration separate) |
 | 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Done (T-04, PR #9, 49058cf) |
-| 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | In progress (live categories PR #6; FR-09 and T-04 protected form connected and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
-| 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Next |
-| 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (FE-02 tracking adapters and shared UI verified with mocks; T-05 API pending) |
-| 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | Later |
+| 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | In progress (live categories PR #6, 8512c0f; FR-09 and T-04 protected form connected and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
+| 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Done (T-05, PR #11, ffbb2f5) |
+| 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (FE-02 tracking adapters and shared UI verified with mocks; T-05 API merged and independently verified, live frontend connection pending T-08) |
+| 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | Next |
 | 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (FE-03 task adapters and shared UI verified with mocks; T-06 API pending) |
 | 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Later |
 | 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only; API pending) |
@@ -39,7 +39,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 2.6 | [Citizen, officer and administrator sketches](wireframes.md) | Done |
 | 4.7 | [Offline category classifier experiment](../backend/ai/EXPERIMENT.md) | In progress (synthetic starter samples and trained baseline; real data and API pending; excluded from core MVP) |
 | 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | In progress (simulated workflow verified, live APIs pending) |
-| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, report and task contracts agreed in T-03, their requests are still to be added) |
+| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, report and task contracts agreed in T-03, report requests added with T-05, task requests still to be added) |
 | 5.4 | [Frontend checks](testing/frontend_test_cases.md) | In progress (13 automated checks and keyboard preview verified, integration pending) |
 | 5.9 | [Usability protocol](testing/user_acceptance_checklist.md) | In progress (no participants yet) |
 | 6.5 | [Frontend demo and recovery guide](demo_frontend.md) | Done for preview |
@@ -75,3 +75,7 @@ PR #8 agreed the contract; PR #9 merged submit and routing into develop at 49058
 ## 1 January 2027 | T-08 live submit report
 
 On feature/4.9-report-integration the protected form sends real authenticated POST requests to the T-04 endpoint. Isolated Chrome and a separate seeded PostgreSQL demo database verified 201 receipts for Streetlights at S13, linked to CDA with one Assigned task, and Other, PendingAdminReview with no task. A rapid duplicate action was blocked, a rejected access token refreshed with one saved report, and synthetic 400 and ambiguous transport failures retained the draft. All 42 frontend unit tests and the production build passed. Lint exited 0 with three existing warnings. Live tracking, officer actions and citizen response remain pending T-05 to T-07. No regular database changes, Postman run or participant UAT.
+
+## 1 January 2027 | T-05 merged and independently verified
+
+PR #11 merged the My Reports list and report detail APIs into develop at ffbb2f5. Jafar reported 107 backend tests and 19 Postman requests passed. Hamza's independent review of PR head 7fd3d66 ran all 107 backend tests and one additional authenticated POST/list/detail and ownership check in a disposable PostgreSQL test database (108/108 passed). Real Streetlights and Other receipts matched the stored list and detail responses, the other citizen received 403, and the existing frontend TypeScript parsers accepted the responses. The test database was destroyed. No independent Postman collection rerun or live protected tracking page test was performed. T-08 submission remains verified on the feature branch, and the protected tracking connection is next. T-06 and T-07 remain pending.

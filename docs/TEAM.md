@@ -28,8 +28,8 @@ Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Isla
 
 | In parallel (safe) | In sequence (wait) |
 |---|---|
-| T-00 to T-04 are done. T-05 my reports (Jafar) is next | T-06 after T-05, then T-07 |
-| Frontend live login and category list are done (T-01, PR #6) | Frontend live reports and tasks after each API is merged |
+| T-00 to T-05 are done. T-06 officer tasks (Jafar) is next | T-07 after T-06 |
+| Frontend live login and category list are done (T-01, PR #6) | Frontend live reports (T-08) can use the APIs of T-04 and T-05. Frontend live tasks wait for T-06 |
 
 Likely conflict points: `backend/civsync/urls.py` (each module's prefix is already there, so it shouldn't need editing), `frontend/src/App.tsx`, and the doc files listed above.
 

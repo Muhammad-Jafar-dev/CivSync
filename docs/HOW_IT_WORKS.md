@@ -67,6 +67,8 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 
 ## T-04 Submit report (WBS 4.3, UC-04)
 
+Merged in PR #9 at 49058cf.
+
 1. `civsync/urls.py` passes POST `/api/reports/` to `reports/urls.py` and its `report-list` route. `IsCitizen` on `ReportListView` gives 401 without a token and 403 to officers and administrators.
 2. `SubmitReportSerializer` checks the four fields: an active category, a description of 10 to 1000 characters after trimming, and the limits of the pin. Wrong input gives 400 under the field name. Extra fields are ignored.
 3. `ReportListView.post()` calls `submit_report()` in `reports/services.py` once. It rounds the pin to 6 decimals and uses the same pin for routing and saving (DEC-028).
@@ -77,6 +79,21 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 8. `record_status_change()` in `incidents/services.py` saves each history entry, in the order of `docs/api.md`, with the citizen as the person who made the change.
 9. `new_reference_number()` in `reports/models.py` uses the date in Pakistan. `SubmittedReportSerializer` returns the answer with status 201.
 10. Tests: `SubmitReportTests` and `ReferenceNumberTests` in `reports/tests.py`, and `FindDepartmentTests` in `configuration/tests.py`.
+
+## T-05 My reports and report detail (WBS 4.3, UC-06)
+
+Merged in PR #11 at ffbb2f5.
+
+1. `civsync/urls.py` passes GET `/api/reports/` and GET `/api/reports/{id}/` to `reports/urls.py` and its `report-list` and `report-detail` routes. `IsCitizen` gives 401 without a token and 403 to officers and administrators.
+2. List: `ReportListView.get()` calls `get_my_reports()` in `reports/services.py`. It returns only the citizen's own reports, newest first. Reports with the same time are ordered by id, so the pages stay stable.
+3. `PageNumberPagination` gives 20 reports per page, and a page that does not exist gives 404. `ReportListSerializer` shapes each item.
+4. Detail: `ReportDetailView.get()` calls `get_report()`. No report gives 404. Then `IsReportOwner` in `reports/permissions.py` checks the owner, so another citizen's report gives 403 without any data (NFR-02).
+5. `ReportDetailSerializer` shapes the answer. The location is returned as numbers. Each task shows only its department, status and work note.
+6. `get_citizen_history()` in `incidents/services.py` returns the entries of this report, its incident and the incident's tasks, ordered by time and then id. Entries of other reports on the same incident are left out.
+7. The report's own entries are found by report and not by incident, because a merge can move a report to another incident.
+8. `can_respond()` in `incidents/services.py` is true only when the incident is Resolved and the citizen has not confirmed yet. T-07 uses the same function.
+9. `HistoryEntrySerializer` in `incidents/serializers.py` never returns who made a change. T-06 uses the same serializer.
+10. Tests: `MyReportsTests`, `ReportDetailTests` and `TrackReportAccessTests` in `reports/tests.py`. They set the officer's status changes directly, because T-06 is not built.
 
 ## WBS 4.9 / FR-09: optional device location (UC-04)
 
@@ -95,7 +112,7 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 4. PendingAdminReview requires an Open incident and an empty departments array; LinkedToIncident requires a department.
 5. A per-form submitter prevents concurrent duplicate calls. Transport failure, 5xx or invalid success is an unknown outcome, not evidence that the submission failed; do not automatically retry.
 6. The protected form invokes the submitter on Submit report. A synchronous guard and disabled controls prevent repeated submissions. A successful receipt shows the server reference and department or pending-review explanation. No mock data enters protected pages.
-7. A definitive validation or permission rejection retains the draft for correction. An ambiguous outcome locks the draft and asks the citizen to verify with an administrator before trying again. Tracking remains disabled until T-05.
+7. A definitive validation or permission rejection retains the draft for correction. An ambiguous outcome locks the draft and asks the citizen to verify with an administrator before trying again. T-05 is merged, but protected report tracking remains disabled until the live frontend read integration is verified.
 8. Isolated browser tests against the real API and PostgreSQL verified Streetlights to CDA with one Assigned task, and Other to PendingAdminReview without a task. See the frontend test cases.
 
 ## T-08 preparation: report list and detail (UC-06, T-05 agreed contract)
@@ -106,7 +123,7 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 4. ReportDetailPage.tsx renders description, selected location, department task statuses, latest work notes and the ordered StatusTimeline. PendingAdminReview is primary and suppresses department cards and citizen actions. Pending review displays report-specific history.
 5. Report history retains the server's order, including equal timestamps. The response flag can_respond is read, but live confirmation actions remain deferred until T-07.
 6. REPORT_TRACKING_API_READY stays false. Protected routes show pending API messages. The development preview shares visual components but keeps simulated state only.
-7. Mock adapter tests and isolated browser-only GET response fixtures verify the proposed contract and request states. No real tracking endpoint or database tracking was verified.
+7. Mock adapter tests and isolated browser-only GET response fixtures verified the proposed contract and request states during preparation. The merged T-05 endpoints and real response parsing were later independently verified against a disposable PostgreSQL database on 1 January. No live protected tracking page has been enabled or browser-verified yet.
 
 ## T-08 preparation: officer task management (UC-08 and UC-09, T-06 agreed contract)
 
