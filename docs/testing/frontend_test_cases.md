@@ -134,3 +134,30 @@ Jafar reported 107 backend tests and 19 Postman requests passed. PR #11 merged a
 | UI-51 | Citizen 2's own list before any submission | Empty list, zero reports and report-an-issue link | Passed, actual GET API and browser |
 
 Both report receipts were returned by real 201 responses in a separate seeded PostgreSQL database. A synthetic browser location at S13 (33.613900, 72.967000) was explicitly adopted as the issue pin. Each detail persisted after reload. No real device location or actual citizen data was used. No officer actions or live citizen response buttons were present. REPORT_TRACKING_API_READY is true on the feature branch, TASK_API_READY stays false, and citizen response requires T-07. All 42 frontend tests and production build passed. Lint had zero errors and three existing warnings. All 107 backend tests passed in a disposable PostgreSQL test database that Django destroyed after the run, and the system check reported no issues. No independent Postman rerun or participant UAT.
+
+## 2 January 2027: T-08 live officer task integration
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-52 | CDA officer views tasks after two routed reports | Own department task only, linked reference and no citizen email | Passed, real React browser and PostgreSQL |
+| UI-53 | CDA officer opens Sanitation task | Permission error without foreign report content | Passed, actual GET API and browser |
+| UI-54 | Accept and start with optional staff and progress note | Same task, Accepted then InProgress, incident InProgress, staff and history retained | Passed, actual POST API and browser |
+| UI-55 | Blank or whitespace work note, then valid resolution | Disabled action until valid note, task and incident Resolved, no further actions, persisted after reload | Passed, actual POST API and browser |
+| UI-56 | Water officer list before any assigned reports | Empty list | Passed, actual GET API and browser |
+| UI-57 | Citizen reloads actual resolved report and attempts officer route | Resolved, latest work note and progress history, no answer buttons, role redirect | Passed, actual GET API and browser |
+
+T-06 merged at ce92a91. Real S13 Streetlights and S3 Garbage reports were created by authenticated API requests in a separate seeded PostgreSQL database. The isolated browser performed the officer actions without mock responses. A final API read verified the saved work note, staff name and resolved incident. The test database was removed. All 42 frontend tests and production build passed, with three existing lint warnings and zero lint errors. All 151 backend tests passed in 179.711 seconds, with no system check issues. Django destroyed the isolated test database. Actual citizen reopening and same-task resume remain to be verified after T-07. No independent Postman rerun or participant UAT.
+
+## 2 January 2027: T-08 live citizen answers and technical T-10 dry run
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-58 | Django admin sign in, departments, service areas, rules | 6 departments, 5 areas, 22 rules | Passed, real browser |
+| UI-59 | Citizen submits S3 Garbage and S13 Streetlights | Actual RCB Sanitation and CDA receipt and task | Passed, actual 201 API and browser |
+| UI-60 | Second citizen submits S11 Drainage and Sewerage and tries foreign detail | Pending Admin Review, no task or buttons; foreign detail denied | Passed, actual API and browser |
+| UI-61 | CDA and Sanitation officers process own assignments | Own visible tasks; other department denied; accept/start/resolve | Passed, actual API and browser |
+| UI-62 | Citizen confirms resolved Garbage | Closed, no response buttons, closed after reload | Passed, actual T-07 POST and GET |
+| UI-63 | Citizen says Still unresolved to Streetlights | Reopened, same task, old note, no further answer until resolved | Passed, actual T-07 POST and GET |
+| UI-64 | Officer resumes same task, resolves again; citizen confirms | Original ID, both notes, closed report and incident after reload | Passed, actual API and browser |
+
+Unit tests cover valid T-07 response shapes, explicit boolean and incident ID, malformed/uncertain result, definitive rejection and overlapping answers. All 45 frontend tests passed, production build passed and lint reported zero errors and three existing warnings. Synthetic geolocation used the configured demo pins. The final browser test used a fresh isolated PostgreSQL database, then confirmed exactly 3 reports, 3 incidents, 2 tasks, 2 Closed reports, 1 PendingAdminReview and 2 Resolved tasks in the database. The database was removed. All 179 backend tests passed in 388.621 seconds and Django destroyed the isolated test database. No system check issues. Earlier browser harness attempts encountered a department-label assertion and a navigation timeout; the full rerun passed after correcting the harness. No regular database changes, independent Postman rerun, participant UAT or team acceptance.
