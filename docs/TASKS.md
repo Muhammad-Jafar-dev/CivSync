@@ -18,7 +18,7 @@ T-03 API contract ──> T-04 submit report ──> T-05 my reports
                   └─> T-06 officer tasks ──> T-07 confirm or reopen
 ```
 
-T-00 to T-06 are done. T-07 is next.
+T-00 to T-07 are done. All MVP APIs are built. T-08 is next.
 
 ## Active tasks
 
@@ -30,9 +30,9 @@ T-00 to T-06 are done. T-07 is next.
 | T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | DONE (PR #8, ba09b4f) | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | DONE (PR #9, 49058cf) | T-03 |
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | DONE (PR #11, ffbb2f5) | T-04 |
-| T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Ziafat | DONE (PR #12). Built by Ziafat (PR #12). Review corrections by Jafar. | T-03, T-04 |
-| T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | READY | T-06 |
-| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (live categories merged in PR #6, 8512c0f. T-04 submission and T-05 list/detail connected and browser-verified on feature/4.9-report-integration, PR #10. All T-06 APIs are built (PR #12). The live officer pages (T-08) and the answer API (T-07) are still pending) | T-00, T-01, T-02, T-03, then each API |
+| T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Ziafat | DONE (PR #12, ce92a91). Built by Ziafat (PR #12). Review corrections by Jafar. | T-03, T-04 |
+| T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | DONE (branch `feature/4.6-confirm-reopen`) | T-06 |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (live categories merged in PR #6, 8512c0f. T-04 submission and T-05 list/detail connected and browser-verified on feature/4.9-report-integration, PR #10. All MVP APIs are built, so the live officer pages (T-06) and the answer buttons (T-07) can be connected now) | T-00, T-01, T-02, T-03, then each API |
 | T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | READY | T-04, T-06 |
 | T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |

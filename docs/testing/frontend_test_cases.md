@@ -29,7 +29,7 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
 | UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Passed (1 Jan, actual protected form, isolated Chrome and separate PostgreSQL demo DB) |
 | UI-17 | Officer sees own department only, not others | Backend rejects unauthorized records | Not run yet: the task API is built (T-06), the live officer pages come with T-08 |
-| UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Blocked: resolution APIs pending |
+| UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Not run yet: the answer API is built (T-07), the live buttons come with T-08 |
 | UI-19 | Real active categories | Authenticated GET, numeric IDs, Other last, valid draft but no submission | Passed (isolated browser, real API) |
 | UI-20 | Category request fails then retries | Error, no fake options, retry recovers | Passed (isolated browser, blocked request restored) |
 | UI-21 | Selected category becomes inactive; then empty list | Selection cleared, no active categories disables validation | Passed (isolated browser and disposable database) |

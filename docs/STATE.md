@@ -8,11 +8,11 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 
 | Field | Value |
 |---|---|
-| Last updated | 1 Jan 2027 (Asia/Karachi) |
-| Updated by | Jafar (T-06 review, PR #12) |
-| Recorded develop commit | 0311119 (PR #10, live citizen report integration) |
+| Last updated | 2 Jan 2027 (Asia/Karachi) |
+| Updated by | Jafar (T-07 confirm or reopen) |
+| Recorded develop commit | ce92a91 (PR #12, officer task APIs) |
 | Recorded main commit | 46dcc69 (Initial project setup) |
-| Active phase | Increment 5, confirm or reopen (T-07) |
+| Active phase | Live officer pages and answer buttons (T-08). All MVP APIs are built |
 | Deadline | FYP-I demo after exams end on 2 January 2027. Exact date not confirmed [DOC: Hamza's demo guide] |
 
 ## Where the project stands
@@ -34,15 +34,19 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - Direct Sign in entry, real accounts, categories and optional device location, T-04 protected submit, and T-05 protected My Reports and detail are connected and browser-verified [RUN 1 Jan].
 - A separate demo database verified Streetlights and Other receipt-to-list-to-detail persistence on reload, empty citizen list and HTTP 403 without private data. 42 frontend tests, production build and lint (three existing warnings) passed. All 107 backend tests passed again in a disposable test database with no system check issues [RUN 1 Jan].
 
-**Officer tasks (T-06, PR #12):**
+**Officer tasks (T-06, merged in PR #12, ce92a91):**
 - Department list, detail, accept, start/resume and resolve APIs are built [CODE]. Phase 1 (bba2bb9) passed 116 backend tests and verified isolation and pagination with 22 tasks [RUN 1 Jan].
 - After integrating PR #10, all 150 backend tests passed on isolated PostgreSQL, including 43 task tests. Three isolated HTTP workflows verified standard numeric text conversion, optional inputs and invalid values. No missing migrations or system check issues. Live HTTP verified two department workflows and citizen tracking. Resume and multi-task completion were tested automatically only [RUN 1 Jan].
 - After the review corrections, 151 backend tests pass, including 44 task tests. No missing migrations or system check issues [RUN 1 Jan].
 - The officer UI was tested with mocks. `TASK_API_READY` remains false [CODE]. The development preview (`/preview/...`) still uses simulated data. Never present the preview as a working, database-backed system.
 
+**Confirm or reopen (T-07, branch `feature/4.6-confirm-reopen`):**
+- `POST /api/incidents/{id}/respond/` closes or reopens a Resolved incident in one transaction (WBS 4.6, UC-07) [CODE].
+- 179 backend tests pass, including 28 incident tests. No missing migrations or system check issues [RUN 2 Jan].
+- All 44 Postman requests of folders 01 to 04 pass on a local server with a new database and the demo data [RUN 2 Jan].
+
 **Not built yet (the critical path):**
-- Citizen confirmation and reopening (T-07) [PLANNED, see `docs/api.md`].
-- Remaining T-08 frontend integration of officer tasks and citizen answers [PLANNED].
+- The live officer pages and the answer buttons (T-08) [PLANNED].
 
 ## Laptop setup
 
@@ -52,7 +56,7 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 | Hamza | Local health check and CORS verified [DOC: Hamza's progress note] |
 | Ziafat | Accounts 0002 applied and backend tested on 28 Dec [RUN] |
 
-After pulling develop, anyone who has not applied `accounts/0002` runs `python manage.py migrate`. T-02, T-04, T-05 and T-06 need no new setup.
+After pulling develop, anyone who has not applied `accounts/0002` runs `python manage.py migrate`. T-02, T-04, T-05, T-06 and T-07 need no new setup.
 
 ## Open decisions
 
@@ -60,9 +64,9 @@ None.
 
 ## Exact next actions
 
-1. **T-07 (Jafar):** build confirm or reopen, following `docs/api.md`.
-2. **T-08 (Hamza):** connect the live officer pages to the T-06 APIs. The answer buttons wait for T-07.
-3. **T-09 (Ziafat):** write the permission tests.
+1. **T-08 (Hamza):** connect the live officer pages to the T-06 APIs and the answer buttons to the T-07 API.
+2. **T-09 (Ziafat):** write the permission tests.
+3. **T-10 (all):** run the demo script from start to end after T-08.
 
 ## Warnings
 

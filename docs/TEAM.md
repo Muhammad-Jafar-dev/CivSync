@@ -28,8 +28,8 @@ Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Isla
 
 | In parallel (safe) | In sequence (wait) |
 |---|---|
-| T-00 to T-06 are done. T-07 confirm or reopen (Jafar) is next. T-09 permission tests (Ziafat) can run beside it | T-10 after T-07 and T-08 |
-| Frontend live login and category list are done (T-01, PR #6); T-04 submission and T-05 tracking frontend verified on feature/4.9-report-integration (PR #10). Frontend live tasks (T-08, Hamza) can start now | Citizen response buttons wait for T-07 |
+| T-00 to T-07 are done. T-08 live pages (Hamza) are next. T-09 permission tests (Ziafat) can run beside them | T-10 after T-08 |
+| Frontend live login and category list are done (T-01, PR #6); T-04 submission and T-05 tracking frontend verified on feature/4.9-report-integration (PR #10). Frontend live tasks and citizen answer buttons (T-08, Hamza) can start now | none |
 
 Likely conflict points: `backend/civsync/urls.py` (each module's prefix is already there, so it shouldn't need editing), `frontend/src/App.tsx`, and the doc files listed above.
 
