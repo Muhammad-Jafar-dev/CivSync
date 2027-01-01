@@ -4,7 +4,7 @@ import type { Category } from './categories.ts'
 import type { ReportDraft, ReportStatus, IncidentStatus, TaskStatus, TimelineEntry } from '../types/workflow'
 import { validateLiveDraft } from '../validation/report.ts'
 
-// T-03 contract v2 proposal. Keep the live submit button disabled until T-04 is merged and verified.
+// T-03 agreed contract. T-04 is merged and verified.
 export type ReportSubmission = {
   category: number
   description: string
@@ -72,7 +72,7 @@ export function parseReportSubmission(data: unknown): ReportSubmissionResponse {
 // A lost response or malformed success may mean the report was saved. Never retry it automatically.
 export class UnknownReportOutcomeError extends Error {
   constructor() {
-    super('The submission result is unknown. Keep your draft and check My Reports before trying again.')
+    super('The submission result is unknown. Your report may already be saved. Keep this draft and ask the administrator to check before submitting again.')
     this.name = 'UnknownReportOutcomeError'
   }
 }
@@ -93,6 +93,31 @@ export async function submitReport(payload: ReportSubmission): Promise<ReportSub
     if (axios.isAxiosError(error) && error.response && [400, 401, 403, 404, 405, 429].includes(error.response.status)) throw error
     throw new UnknownReportOutcomeError()
   }
+}
+
+// Messages for a definitive rejection. Do not expose raw server exceptions or retry an unknown result.
+export function reportSubmissionError(error: unknown): string {
+  if (error instanceof UnknownReportOutcomeError) return error.message
+  if (axios.isAxiosError(error)) {
+    const response = error.response
+    switch (response?.status) {
+      case 400: {
+        const data = response.data
+        if (isRecord(data)) {
+          const labels: Record<string, string> = { category: 'Category', description: 'Description', latitude: 'Latitude', longitude: 'Longitude' }
+          const invalid = Object.keys(labels).filter(key => key in data).map(key => labels[key])
+          if (invalid.length) return 'Check the following fields and try again: ' + invalid.join(', ') + '.'
+        }
+        return 'The server rejected this report. Check the fields and try again.'
+      }
+      case 401: return 'Your session has expired. Please sign in again.'
+      case 403: return 'You do not have permission to submit a report.'
+      case 404:
+      case 405: return 'Report submission is unavailable. Your draft has been kept.'
+      case 429: return 'Too many requests. Please wait before trying again.'
+    }
+  }
+  return 'The report could not be submitted. Your draft has been kept.'
 }
 
 // Create one submitter per report form; it prevents double submissions while a request is pending.
