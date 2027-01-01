@@ -7,14 +7,40 @@ Import `CivSync-MVP.postman_collection.json` into Postman using Import > File.
 3. Start Django and PostgreSQL. Run 01 Health first. Expected HTTP 200 and status ok.
 4. Run the Accounts requests one by one. Login captures the tokens into the selected local environment. Current user uses access_token; refresh uses refresh_token. Repeat the tests for Citizen and DepartmentOfficer accounts (SystemAdministrator if available).
 5. Test invalid registration, incorrect password and no-token requests. Record actual HTTP codes and results; do not assume they passed.
-6. Reports, tasks and confirmation use the new API contracts from docs/api.md when documented. Add their positive and negative tests in this collection rather than guessing routes.
+6. Run folder 03 Reports as described below.
+7. Tasks and confirmation follow the agreed contract in docs/api.md. Add their positive and negative tests to folder 04 when T-06 and T-07 are built.
 
-The accounts API (PR #4) and the category list API (PR #5) are now merged, so the Accounts requests can be run. The submit report API is built (T-04), and its requests are added with T-05. The other report and task APIs do not exist yet. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. These are prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
+## Folder 03: reports (T-04 and T-05)
+The report requests are ready. Use a local database loaded with seed_demo, because the requests need the demo areas and rules. Submit a report saves a real report each time.
+
+Set these variables in your private environment:
+
+| Variable | Value |
+|---|---|
+| test_email, test_password | A demo Citizen account. Officers and administrators get 403 |
+| other_email, other_password | A second demo Citizen account, different from test_email |
+
+Mark other_password and other_access_token as sensitive too. The requests save these variables themselves, so leave them empty:
+
+| Variable | Saved by |
+|---|---|
+| access_token, refresh_token | Login (test account) in folder 02 |
+| category_id | Category list (with token) |
+| report_id | Submit a report |
+| other_access_token | Login as a second citizen. It does not change access_token |
+
+Run order:
+1. Login (test account) in folder 02. Run Refresh access token if the access token is older than 30 minutes.
+2. All requests of folder 03 from top to bottom. My reports expects the newest report to be report_id, and Report detail expects four history entries, so run them directly after Submit a report.
+
+## Status
+
+The accounts API (PR #4) and the category list API (PR #5) are now merged, so the Accounts requests can be run. The submit report, my reports and report detail APIs are built (T-04, T-05), and their requests are in folder 03. The task and confirmation APIs do not exist yet. On 1 Jan 2027, all 19 requests of folders 01 to 03 passed on a local server with a new database and the demo data. At the time this collection was prepared, actual API checks were blocked by local backend configuration and missing account/report/task routes. At that time, these were prepared requests and assertions, not completed backend tests. Frontend browser preview is separate.
 
 ## 25 December review
 Folder 01 pairs GET health (200, status ok) with an empty POST to that same URL (405 expected from the GET-only view in backend/civsync/views.py). Keep both unauthenticated. The negative case checks the method restriction. It adds no route. Local health was unreachable in this run. JSON and script syntax were checked offline only.
 
-The accounts API is merged, so folder 02 can be run. Verify registration returns Citizen, then check invalid fields, incorrect password, missing bearer and invalid refresh alongside successful login, profile and refresh. Confirm exact error codes with the owner. Once the report and task APIs are built (T-04 to T-07), use separate test accounts to verify another citizen's report and a different department's task cannot be read or changed. Check that denied operations leave history unchanged.
+The accounts API is merged, so folder 02 can be run. Verify registration returns Citizen, then check invalid fields, incorrect password, missing bearer and invalid refresh alongside successful login, profile and refresh. Confirm exact error codes with the owner. Folder 03 checks with a second account that another citizen's report cannot be read. Once the task API is built (T-06), use separate test accounts to verify a different department's task cannot be read or changed. Check that denied operations leave history unchanged.
 
 ## Later 25 December direct HTTP results
 The local server now responds. GET /api/health/ returned 200 with status ok, POST /api/health/ returned 405, and the planned /api/auth/me/ returned 404. These results were checked directly, not via a Postman run. Execute the existing collection against the local backend as the next step; account tests were blocked at that time and can be run since PR #4.

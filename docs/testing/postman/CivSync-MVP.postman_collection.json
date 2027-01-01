@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CivSync FYP-I API checks",
-    "description": "Starter Postman collection for documented MVP APIs. Health is implemented; auth endpoints are planned on the checked-out backend; reports/tasks are not yet defined. Execute against your disposable local demo database only. Tests are expectations, not recorded passes. Never share environment credentials or tokens.",
+    "description": "Postman collection for the CivSync MVP APIs. The health, accounts, category list and report requests (submit, my reports, report detail) are ready to run. The task and confirmation APIs are not built yet. Execute against your disposable local demo database only, because the report requests save data. Tests are expectations, not recorded passes. Never share environment credentials or tokens.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "name": "02 - Accounts (planned, run after API implementation)",
+      "name": "02 - Accounts (implemented)",
       "item": [
         {
           "name": "Register citizen (fresh test account)",
@@ -449,9 +449,410 @@
       ]
     },
     {
-      "name": "03 - Reports (contract agreed, API not built yet)",
-      "description": "No requests yet: add them when T-04 and T-05 are built. The contract is in docs/api.md.",
-      "item": []
+      "name": "03 - Reports (T-04 and T-05)",
+      "description": "Run the requests in this order, after Login (test account) in folder 02 with a Citizen account. Submit a report saves a real report in the local database. The contract is in docs/api.md.",
+      "item": [
+        {
+          "name": "Category list (with token)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/configuration/categories/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "configuration",
+                "categories",
+                ""
+              ]
+            },
+            "description": "Saves the id of Streetlights as category_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Streetlights is in the list', function () { pm.expect(pm.response.json().map(function (category) { return category.name; })).to.include('Streetlights'); });",
+                  "if (pm.response.code === 200) { const category = pm.response.json().find(function (item) { return item.name === 'Streetlights'; }); if (category) pm.environment.set('category_id', category.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit a report",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": {{category_id}},\n  \"description\": \"The streetlights on our street have been off for ten days.\",\n  \"latitude\": 33.6139,\n  \"longitude\": 72.967\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                ""
+              ]
+            },
+            "description": "Demo report S13 in Sector I-14. Saves the new id as report_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Reference number returned', function () { pm.expect(pm.response.json().reference_number).to.match(/^CS-\\d{6}-[0-9A-F]{6}$/); });",
+                  "pm.test('Report is linked to an incident', function () { pm.expect(pm.response.json().status).to.eql('LinkedToIncident'); });",
+                  "pm.test('Report goes to CDA', function () { pm.expect(pm.response.json().departments).to.eql(['Capital Development Authority']); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); if (data.id) pm.environment.set('report_id', data.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a short description",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": {{category_id}},\n  \"description\": \"Too short\",\n  \"latitude\": 33.6139,\n  \"longitude\": 72.967\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                ""
+              ]
+            },
+            "description": "The description has 9 characters. The minimum is 10. No report is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error is under description', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['description']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My reports",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                ""
+              ]
+            },
+            "description": "Run it directly after Submit a report, so that report_id is the newest report."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Count and results returned', function () { const data = pm.response.json(); pm.expect(data.count).to.be.a('number').and.at.least(1); pm.expect(data.results).to.be.an('array').and.not.empty; });",
+                  "pm.test('Newest report is first', function () { pm.expect(pm.response.json().results[0].id).to.eql(Number(pm.environment.get('report_id'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Report detail",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/{{report_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "{{report_id}}",
+                ""
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Location is a number', function () { const data = pm.response.json(); pm.expect(data.latitude).to.be.a('number'); pm.expect(data.longitude).to.be.a('number'); });",
+                  "pm.test('Citizen cannot respond yet', function () { pm.expect(pm.response.json().can_respond).to.eql(false); });",
+                  "pm.test('Four history entries', function () { pm.expect(pm.response.json().history).to.have.lengthOf(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a report that does not exist",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/999999999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "999999999",
+                ""
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject the list without a token",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                ""
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as a second citizen",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{other_email}}\",\n  \"password\": \"{{other_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Use a Citizen account that is not test_email. Saves only other_access_token, so access_token stays the same."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Access token returned', function () { pm.expect(pm.response.json().access).to.be.a('string').and.not.empty; });",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.access) pm.environment.set('other_access_token', data.access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject another citizen's report",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{other_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/{{report_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "{{report_id}}",
+                ""
+              ]
+            },
+            "description": "The second citizen asks for the report of the first citizen."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "04 - Departmental tasks and confirmation (contract agreed, API not built yet)",
