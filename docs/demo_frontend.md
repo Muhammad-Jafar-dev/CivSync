@@ -4,26 +4,26 @@ Demo is after exams end on 2 January 2027; exact date is not yet confirmed.
 
 ## Scope and dependencies
 - Login, registration, token/session management and role-based landing pages use the real Accounts API merged in PR #4.
-- Citizen reporting, tracking, confirmation and officer task screens are built as UI, with development-only simulated workflow.
-- The protected citizen report form uses the real active category list from PR #5. The report submission API is merged in T-04 and independently verified; the protected form is not connected to it yet. Tracking, officer actions and citizen responses still await their APIs. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
+- Citizen report submission is live on the integration branch. Tracking, confirmation and officer task screens also have a development-only simulated workflow.
+- The protected citizen report form uses the real active category list from PR #5. The report submission API is merged in T-04 and the protected form is connected and browser-verified on feature/4.9-report-integration. Tracking, officer actions and citizen responses still await their APIs. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
 - Django Admin is the MVP configuration interface; the admin landing page is a shortcut, not a new React administration portal.
 
 ## Run the frontend
 From the repository, run "cd frontend" then "npm run dev".
-Open http://localhost:5173.
+Open http://localhost:5173. It redirects to /login. Development diagnostics remain at /dev/checks.
 
 ## Live demonstration of the frontend
 1. Open /register. Explain the full name, email, password and confirmation fields. Submit mismatched passwords (at least eight characters) and show the error.
 2. Open /login. Sign in as a seeded demo citizen, officer or administrator using the private local DEMO_PASSWORD. Django verifies the credentials and returns JWT tokens. The frontend fetches /api/auth/me/ to determine the role; sign-out clears this browser tab's session. Django Admin uses a separate login. If the backend is unavailable, show the error rather than claiming success.
 3. Try /citizen or /officer without a logged-in session. The protected route redirects to login. Only the backend enforces access to real records.
-4. In the logged-in citizen portal open /citizen/report. The category list is retrieved from GET /api/configuration/categories/ with numeric database IDs and Other last. Choose a category, enter a description and pick a map location; Validate draft checks the fields, but nothing is submitted. For the rest of the demonstration, open /preview/report from the home page's "MVP UI preview" link. The amber banner identifies a local simulation.
+4. In the logged-in citizen portal open /citizen/report. The category list is retrieved from GET /api/configuration/categories/ with numeric database IDs and Other last. Choose Streetlights, enter a description of 10 to 1000 characters and select the S13 demo coordinates (33.613900, 72.967000). Click Submit report. Show the actual reference number and CDA department, then verify one Assigned task in Django Admin if needed. Use Submit another report and choose Other at the same pin to show Pending Admin Review with no task. These are real writes to the configured database, so use a dedicated demo database. For the remaining tracking and officer demonstration, open /preview/report directly or through the "MVP UI preview" link on /dev/checks. The amber banner identifies a local simulation.
 5. Choose Streetlights, type "Streetlight is not working near the road", and select a map pin. Click Create simulated report.
 6. Open Officer preview, then the task. Accept task, Start work. Mark resolved stays disabled until a non-blank work note explains what was done. The simulated incident moves through the timeline, retaining that note.
 7. Open View citizen status: read the latest officer work note before Confirm resolved or Still unresolved. Choose Still unresolved to reopen the same task; use Open simulated task, Resume work, enter a new work note, Mark resolved, View citizen status and Confirm resolved. Both work notes remain in the timeline. The preview models one citizen and at most one task per report, doesn't determine a department from geography, and writes nothing to the backend.
 8. Keep the first record and try category Other. The incident is Open internally, but the citizen sees Pending Admin Review and a received-report explanation, with Submitted then Pending Admin Review in the timeline. No task or department card is shown and officers receive nothing for it. Real routing uses the configured service areas and responsibility rules on the backend.
 
 ## Explain the implementation
-"React and TypeScript build the screens. Tailwind provides styling, React Router organizes pages, Leaflet captures geographic coordinates, and Axios sends REST API requests through a shared client. The authentication response contains JWT tokens; the frontend refreshes expired access tokens and obtains the role from the current-user endpoint. Django authenticates implemented API requests and PostgreSQL stores the actual accounts and configuration records. Live workflow record ownership and routing remain to be tested when implemented. The preview illustrates the planned workflow, but it does not replace backend integration."
+"React and TypeScript build the screens. Tailwind provides styling, React Router organizes pages, Leaflet captures geographic coordinates, and Axios sends REST API requests through a shared client. The authentication response contains JWT tokens; the frontend refreshes expired access tokens and obtains the role from the current-user endpoint. Django authenticates implemented API requests and PostgreSQL stores the actual accounts, configuration, submitted reports, incidents, department tasks and history. Real submission and routing were verified in a separate demo database. Tracking and officer record access and citizen confirmation still need live API testing. The preview illustrates the planned workflow, but it does not replace backend integration."
 
 ## Setup and recovery
 Use Node 24 (tested with 24.24.0). In frontend, run npm.cmd ci on a fresh checkout to install locked dependencies, then npm.cmd run dev to start Vite. Open the printed URL. If Vite reports an existing server, use its URL. Production builds exclude preview routes.
@@ -62,7 +62,7 @@ DEMO_PASSWORD supplies the password during seeding; changing .env or restarting 
 
 ## FR-09 current-location control (local feature branch)
 
-On the report form, click Use My Current Location only if comfortable granting browser permission. It centers the map on an approximate blue device marker (reported accuracy in metres) without moving an existing complaint pin. Set issue pin here explicitly adopts that device position; otherwise click the map manually. Denying permission still allows manual selection. For a synthetic walkthrough use the development preview and Chrome Sensors override (S13: 33.613900, 72.967000); this verifies UI only, not real-world accuracy or official jurisdiction. The protected form still validates the draft without submitting, pending connection to the merged T-04 API.
+On the report form, click Use My Current Location only if comfortable granting browser permission. It centers the map on an approximate blue device marker (reported accuracy in metres) without moving an existing complaint pin. Set issue pin here explicitly adopts that device position; otherwise click the map manually. Denying permission still allows manual selection. For a synthetic walkthrough use the development preview and Chrome Sensors override (S13: 33.613900, 72.967000); this verifies UI only, not real-world accuracy or official jurisdiction. The protected form submits the selected issue pin to the merged T-04 API. It shows the actual receipt, not a fabricated tracker.
 
 ## Citizen tracking preparation (FE-02, local feature branch)
 

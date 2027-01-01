@@ -27,7 +27,7 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
 | UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
-| UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Blocked: report API pending |
+| UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Passed (1 Jan, actual protected form, isolated Chrome and separate PostgreSQL demo DB) |
 | UI-17 | Officer sees own department only, not others | Backend rejects unauthorized records | Blocked: task API pending |
 | UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Blocked: resolution APIs pending |
 | UI-19 | Real active categories | Authenticated GET, numeric IDs, Other last, valid draft but no submission | Passed (isolated browser, real API) |
@@ -97,3 +97,24 @@ PR #5 merged at 32798c1 and all 63 backend tests passed independently at its rev
 | UI-39 | Protected routes before T-06 | Explicit API pending message | Passed, isolated Chrome |
 
 41/41 frontend tests and production build passed, lint zero errors and three pre-existing warnings. The isolated browser transformed the served TASK_API_READY flag only in memory and intercepted synthetic task GET and POST responses. No real task endpoint, database persistence, departmental authorization or participant UAT was verified.
+
+## 1 January 2027: T-08 real report submission
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-40 | Real Other category at S13 | Actual reference and PendingAdminReview; Open incident, empty departments, no task | Passed, isolated Chrome and PostgreSQL |
+| UI-41 | Rapid repeated submit for Streetlights at S13 | One 201 receipt, one report and incident, one CDA Assigned task and four history entries | Passed, isolated Chrome and PostgreSQL |
+| UI-42 | Invalid access token and valid refresh on Other | Definitive 401, one refresh and one saved report after retry | Passed, isolated Chrome and PostgreSQL |
+| UI-43 | Synthetic 400 validation and ambiguous connection failure | Draft retained, 400 allows correction, unknown outcome locks submission without automatic retry | Passed, isolated browser interception |
+
+All 42 frontend tests and the production build passed. Lint exited 0 with three existing warnings. The actual successful browser requests were independently checked in Django Admin and the database. Both receipts were real, not preview records. The normal development database was not changed. UI-17 and UI-18, live tracking, Postman execution and participant UAT remain pending.
+
+## 1 January 2027: website entry point
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-44 | Signed-out root and registration link | Direct sign-in form, no developer controls, Create account opens register | Passed, isolated Chrome |
+| UI-45 | Development diagnostics route | Map check and preview link available at /dev/checks | Passed, isolated Chrome |
+| UI-46 | Existing demo citizen signs in and opens root again | Role portal; report form still has map and Submit report | Passed, isolated Chrome, real Accounts API, no new report |
+
+42 frontend tests, production build and lint passed with the same three pre-existing warnings.

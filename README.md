@@ -100,7 +100,7 @@ copy .env.example .env
 npm run dev
 ```
 
-Check: open http://localhost:5173 and you should see **API connected** and a map.
+Open http://localhost:5173 to sign in or create an account. For development diagnostics, open http://localhost:5173/dev/checks to see the API connection status and map.
 
 ### 5. Run the tests
 

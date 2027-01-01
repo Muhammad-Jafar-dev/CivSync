@@ -61,9 +61,9 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 2. The page calls `getCategories()` in `src/api/categories.ts`, which sends GET `/api/configuration/categories/` through `client.ts` with the login token.
 3. `parseCategoryList()` checks the answer: a list with a unique positive id, a name and a description. Anything else shows an error.
 4. The form shows the categories in the server's order and uses the database id as the value.
-5. While loading, after an error or with an empty list, the category list and the Validate button are disabled. Retry loads the list again and keeps the typed text. If the chosen category is no longer active, the choice is cleared.
+5. While loading, after an error or with an empty list, the category list and the Submit report button are disabled. Retry loads the list again and keeps the typed text. If the chosen category is no longer active, the choice is cleared.
 6. `validateLiveDraft()` in `src/validation/report.ts` checks the category, a description of 10 to 1000 characters and the pin.
-7. The form does not submit yet. The report API exists (T-04 below), and connecting the form to it is the next T-08 step. The `/preview` pages keep their own simulated categories.
+7. The form submits through the T-04 API. The `/preview` pages keep their own simulated categories.
 
 ## T-04 Submit report (WBS 4.3, UC-04)
 
@@ -87,14 +87,16 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 5. The citizen can select Set issue pin here or pick a different location. A delayed fix or denial does not overwrite the issue pin.
 6. The displayed accuracy is approximate. The API-ready report payload uses only the selected issue pin, not the device fix.
 
-## T-08 preparation: report submission request (UC-04, T-04 agreed contract)
+## T-08 live report submission (UC-04, T-04 agreed contract)
 
 1. The live report form calls `prepareReportSubmission()` in `src/api/reports.ts` to validate the selected active category, trimmed description and issue pin.
 2. The function prepares numeric category ID, latitude and longitude rounded to six decimal places, and description.
 3. `submitReport()` prepares POST /reports/ via the existing authenticated shared client and parses the agreed 201 response.
 4. PendingAdminReview requires an Open incident and an empty departments array; LinkedToIncident requires a department.
 5. A per-form submitter prevents concurrent duplicate calls. Transport failure, 5xx or invalid success is an unknown outcome, not evidence that the submission failed; do not automatically retry.
-6. T-04 is merged and its real 201 responses passed the local parser. The protected form remains Validate draft until the submit handler is connected. No mock data enters protected pages.
+6. The protected form invokes the submitter on Submit report. A synchronous guard and disabled controls prevent repeated submissions. A successful receipt shows the server reference and department or pending-review explanation. No mock data enters protected pages.
+7. A definitive validation or permission rejection retains the draft for correction. An ambiguous outcome locks the draft and asks the citizen to verify with an administrator before trying again. Tracking remains disabled until T-05.
+8. Isolated browser tests against the real API and PostgreSQL verified Streetlights to CDA with one Assigned task, and Other to PendingAdminReview without a task. See the frontend test cases.
 
 ## T-08 preparation: report list and detail (UC-06, T-05 agreed contract)
 
@@ -115,3 +117,12 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 5. submitTaskAction() sends the proposed POST and validates the returned task, ID and resulting status. A single pending action is allowed, unknown outcomes and invalid state lock further actions until refresh, and denied access hides task details.
 6. The development preview stores its own stable synthetic task ID, optional staff and progress notes, and preserved resolution notes. Progress appears in citizen history, while staff name remains officer-side.
 7. TASK_API_READY remains false pending T-06 implementation and verification. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.
+
+## WBS 4.9: Sign in as the website entry point
+
+1. App.tsx redirects the root route to /login with Navigate and replace, keeping browser history free of the technical landing route.
+2. LoginPage.tsx continues to perform the existing authenticated sign-in flow and routes signed-in users to their role portal.
+3. AuthLayout.tsx links the CivSync brand to /login and removes the redundant Back to home link. Create account remains available.
+4. HomePage.tsx is available at /dev/checks only in development, alongside the existing development-only preview routes.
+5. Citizen report map, authentication, role protection and the existing API endpoints are unchanged.
+6. Isolated browser checks verified the new initial screen, register link, developer checks, real seeded citizen login, signed-in root redirect and report form map. No complaint was submitted for this check.

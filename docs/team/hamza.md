@@ -8,13 +8,14 @@ Only Hamza (or an assistant working for Hamza) edits this file.
 |---|---|
 | Updated | 1 Jan 2027 (Asia/Karachi) |
 | Active task | T-08 live submission integration (UC-04), feature/4.9-report-integration |
-| Done | FR-09 and FE-01 through FE-03 checkpoint 446f50b. PR #9 backend independently verified: 85 backend tests, 41 frontend tests, TypeScript, and real T-04 receipts parsed. No regular database changes. |
-| Next step | Finish local merge of develop 49058cf after resolving shared docs. Connect only the protected report submit handler and verify the receipt in a disposable database. Keep tracking and task APIs disabled until T-05/T-06; FE-04 remains pending T-07. |
+| Done | FR-09 and FE-01 through FE-03 checkpoint 446f50b. T-04 protected form connected and verified in isolated Chrome and PostgreSQL. 42 frontend tests and production build passed; independent T-04 backend checks passed 85. No regular report database changes. The entry point was updated and 42 frontend tests and build passed again. |
+| Next step | Sign in is now the website entry point; root, register, development checks, actual seeded citizen login and report form verified. Hamza reviews and commits the branch. Keep tracking and task APIs disabled until T-05/T-06 are verified; FE-04 response integration remains pending T-07. |
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
+| 1 Jan 2027 | T-08 | Connected protected report form to T-04; actual Streetlights/CDA Assigned task and Other/PendingAdminReview receipts verified. 42 frontend checks and build passed. | feature/4.9-report-integration |
 | 1 Jan 2027 | T-04, T-08 | Independently verified merged T-04: 85 backend and 41 frontend checks passed, submit adapter accepts real 201s. Preserved local checkpoint and reconciled merged documentation. | 49058cf, 446f50b |
 | 1 Jan 2027 | T-08, FE-03 | Task API preparation, shared officer pages and safe actions verified with 41 tests, build and isolated synthetic browser responses. Task gate disabled. | local feature/4.9-report-integration |
 | 1 Jan 2027 | T-08, FE-02 | Proposed T-05 tracking adapter and shared list/detail UI verified with 33 tests, build and isolated browser-only mock responses. Protected reads disabled. | local feature/4.9-report-integration |

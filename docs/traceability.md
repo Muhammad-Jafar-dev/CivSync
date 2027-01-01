@@ -33,7 +33,7 @@ Under DEC-016 (Figure 4.17), `get_active_categories()` queries the existing Cate
 | UC-01 Register Account | accounts | 1 | MVP | Built (forms connected to the accounts API) |
 | UC-02 Log In | accounts | 1 | MVP | Built (forms connected to the accounts API) |
 | UC-03 Reset Password | accounts | 1 | Stretch | Later |
-| UC-04 Submit Report (manual category) | reports | 3 | MVP | API done (T-04, tested). Page: built (simulation), live connection next (T-08) |
+| UC-04 Submit Report (manual category) | reports | 3 | MVP | API done (T-04). Protected form connected and browser-verified on feature/4.9-report-integration (T-08) |
 | UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
 | UC-06 Track Report | reports | 3 | MVP | Built (simulation), Later (live) |
 | UC-07 Confirm Resolution | incidents | 5 | MVP | Built (simulation), Later (live) |
@@ -70,7 +70,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | Increment 1 | `frontend/src/auth/AuthContext.tsx`, `frontend/src/auth/roleHome.ts`, `frontend/src/components/ProtectedRoute.tsx`, `PortalLayout.tsx`, portal landing pages and `frontend/src/api/client.ts` | Built: login state, refresh, logout, guarded role routing; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 1 | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/AuthLayout.tsx`, `frontend/src/api/auth.ts` | Built: forms, validation and typed API calls; connected to the accounts API; frontend unit checks in `frontend/tests/auth.test.mjs` |
 | Increment 3 | Code inside `configuration/services.py` (`find_department`), `reports/services.py` (`submit_report`), `reports/serializers.py`, `views.py`, `urls.py`, `incidents/services.py` (`record_status_change`) and `tasks/services.py` (`create_task`) | Built (T-04): submit report, routing, one-transaction save, status history. Tests in `reports/tests.py` and `configuration/tests.py`. Request flow in `docs/HOW_IT_WORKS.md`. Tracking is T-05 |
-| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, live categories (PR #6), FR-09, typed submit and tracking adapters in `frontend/src/api/reports.ts`. T-04 responses verified by local parser. Protected submit and tracking connection pending |
+| Increment 3 | `pages/citizen/ReportFormPage.tsx`, `MyReportsPage.tsx`, `ReportDetailPage.tsx`, `components/StatusTimeline.tsx` | Built: UI preview, live categories (PR #6), FR-09, typed submit and tracking adapters in `frontend/src/api/reports.ts`. T-04 protected form browser-verified on feature/4.9-report-integration. Live tracking pending T-05 |
 | Increment 4 | Code inside `tasks/` | Task list and task status actions |
 | Increment 4 | `pages/officer/TaskListPage.tsx`, `TaskDetailPage.tsx` | Built: officer UI preview and typed task adapters in `frontend/src/api/tasks.ts`; mock-tested, protected connection pending T-06 |
 | Increment 5 | Code inside `incidents/` for confirmation and reopening | UC-07 |
@@ -102,7 +102,7 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 | 1 Jan 2027 | A rule with an inactive department counts as no rule (DEC-030) | Add to FR-24 and UC-04 step 6B | Approved |
 | 1 Jan 2027 | Notification records start with T-23 (DEC-031) | None. FR-04 is built after the MVP | Approved |
 
-Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; the submit report API is built (T-04) but not connected to the pages, and the other report and task APIs are not built.
+Development preview: `frontend/src/preview/`, `components/WorkflowLayout.tsx`, `types/workflow.ts` and `frontend/tests/workflow.test.mjs` illustrate the core workflow without authentication or database writes. Production routes remain role-protected; the protected form uses the T-04 submit API, and the other report and task APIs are not built.
 
 Frontend demo instructions: `docs/demo_frontend.md`. Frontend validation and planned integration checks: `docs/testing/frontend_test_cases.md`.
 
@@ -116,8 +116,10 @@ UC-07 and UC-09: preview requires officer work note before resolving; citizen se
 
 ### Hamza Shahid, 31 December 2026
 
-FR-09 / UC-04: `frontend/src/validation/geolocation.ts`, `components/MapView.tsx` and `pages/citizen/ReportFormPage.tsx` separate the approximate device location from the citizen's selected issue pin. `tests/geolocation.test.mjs` and an isolated browser verify synthetic location, permission denial and delayed results. T-08 / UC-04 request preparation: `src/api/reports.ts` and `tests/reports.test.mjs` exercise the proposed T-04 contract through the shared client using mocked transport only. T-04 persistence and routing were later verified independently on 1 January in a disposable database; the protected form connection remains pending.
+FR-09 / UC-04: `frontend/src/validation/geolocation.ts`, `components/MapView.tsx` and `pages/citizen/ReportFormPage.tsx` separate the approximate device location from the citizen's selected issue pin. `tests/geolocation.test.mjs` and an isolated browser verify synthetic location, permission denial and delayed results. T-08 / UC-04 request preparation: `src/api/reports.ts` and `tests/reports.test.mjs` exercise the proposed T-04 contract through the shared client using mocked transport only. T-04 persistence and routing were later verified independently on 1 January in a disposable database; the protected form connection was subsequently implemented and verified on 1 January.
 
 UC-06 / T-08 tracking preparation (1 January 2027): proposed list and detail adapters, pagination, request states, shared display and history are implemented locally and tested against synthetic API responses. Pending admin review displays the report status and no task card. The protected routes remain disabled until T-05 backend implementation and verification. UC-07 live response still requires T-07.
 
 UC-08 and UC-09 / T-08 officer preparation (1 January 2027): proposed department task read and action adapters, task ID, optional start/resume inputs, required resolution note, request states, and safe mutation handling verified locally against synthetic responses. The preview preserves task ID and prior work notes after reopen. Actual officer task persistence and department permissions remain T-06/T-09 integration work.
+
+UC-04 / T-08 live submission (1 January 2027): the protected ReportFormPage.tsx uses createReportSubmitter() and prepareReportSubmission() in api/reports.ts to send the selected category, description and numeric issue coordinates to T-04 through client.ts. The actual 201 receipt was shown in a browser and the saved records were checked independently for CDA routing and Other pending review. No live list, officer actions or citizen response claimed. See UI-16 and UI-40 to UI-43 in the frontend test cases.
