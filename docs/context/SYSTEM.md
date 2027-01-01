@@ -58,7 +58,7 @@ Don't upgrade anything before the demo.
 | `backend/civsync/settings.py` | Settings read from `.env`, DRF, JWT, CORS, time zone Asia/Karachi, 20 items per page | Jafar |
 | `backend/civsync/urls.py` | Module prefixes: `api/` for accounts, `api/configuration/`, `api/reports/`, `api/incidents/`, `api/tasks/`, `api/ai/`, and `api/health/` | Jafar |
 | `backend/<module>/models.py` | The tables (section 4) | Module owner |
-| `backend/<module>/services.py` | Business logic. Built: `reports/services.py` (`submit_report()`, `round_coordinate()`, `get_my_reports()`, `get_report()`), `incidents/services.py` (`record_status_change()`, `get_citizen_history()`, `can_respond()`), `tasks/services.py` (`create_task()`), `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`, `find_department()`). `ai/services.py` is an empty shell | Module owner |
+| `backend/<module>/services.py` | Business logic. Built: `reports/services.py` (`submit_report()`, `round_coordinate()`, `get_my_reports()`, `get_report()`), `incidents/services.py` (`record_status_change()`, `get_citizen_history()`, `can_respond()`), `tasks/services.py` (`create_task()`, `get_department_tasks()`, `get_task()`, `get_officer_history()`, `get_other_departments()`, `accept_task()`, `start_task()`, `resolve_task()`), `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`, `find_department()`). `ai/services.py` is an empty shell | Module owner |
 | `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01), configuration (T-02) and reports (T-04 submit, T-05 list and detail). `incidents/serializers.py` has `HistoryEntrySerializer`. The other modules have no routes yet (`urlpatterns = []`) | Module owner |
 | `backend/accounts/throttles.py` | `LoginRateThrottle`: 10 login attempts per minute for each IP address and email | Ziafat |
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
@@ -136,7 +136,7 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 `CategoryListView.get()` uses `get_active_categories()` and read-only `CategorySerializer` with many=True. See docs/api.md for 401 and 405 responses. Increment 2, WBS 4.2 supports FR-06 and UC-04 action 1.1, with FR-42 and UC-16 related.
 
-### 6.3 Reports, incidents and tasks (T-03, agreed. The report APIs are built, the task and answer APIs are not)
+### 6.3 Reports, incidents and tasks (T-03 agreed, T-04 to T-06 built, T-07 planned)
 
 Fields, errors, null values and history order are in `docs/api.md`, section "Increments 3 to 5". Decisions: DEC-024 and DEC-027 to DEC-031.
 
@@ -144,9 +144,11 @@ Fields, errors, null values and history order are in `docs/api.md`, section "Inc
 |---|---|---|---|
 | POST | `/api/reports/` | Citizen | T-04 (built) |
 | GET | `/api/reports/`, `/api/reports/{id}/` | Citizen, own reports only | T-05 (built) |
-| GET | `/api/tasks/`, `/api/tasks/{id}/` | Officer, own department only | T-06 |
-| POST | `/api/tasks/{id}/accept/`, `/start/`, `/resolve/` | Officer, own department only | T-06 |
+| GET | `/api/tasks/`, `/api/tasks/{id}/` | Officer, own department only | T-06 (built) |
+| POST | `/api/tasks/{id}/accept/`, `/start/`, `/resolve/` | Officer, own department only | T-06 (built) |
 | POST | `/api/incidents/{id}/respond/` | Citizen with a report on that incident | T-07 |
+
+**T-06 and T-07 lock order (NFR-03).** In a single PostgreSQL transaction, identify the incident, lock it with `select_for_update()`, then lock the relevant task rows. Future T-07 answers must use the same incident-first order. T-06 rechecks the task association, department and status after locking. The task history precedes any incident history. Only an InProgress incident with no outstanding non-cancelled tasks becomes Resolved and receives `resolved_at`. A failure rolls back all writes.
 
 ## 7. Frontend routes
 
@@ -156,7 +158,7 @@ Fields, errors, null values and history order are in `docs/api.md`, section "Inc
 | `/dev/checks` | development only | Health badge, map check and preview link | `/api/health/` |
 | `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (T-01, tested together with these pages) |
 | `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Live categories (PR #6), real submission (T-04) and real My Reports/detail (T-05) connected and browser-verified on the feature branch. The answer buttons need T-07 |
-| `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | Needs T-06 (T-08) |
+| `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | T-06 backend built. Live T-08 integration pending |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |
 | `/preview/...` | development only | The same screens with simulated data. Left out of production builds | Local memory, nothing saved |
 
