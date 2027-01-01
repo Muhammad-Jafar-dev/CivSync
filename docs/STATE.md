@@ -34,12 +34,13 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - Direct Sign in entry, real accounts, categories and optional device location, T-04 protected submit, and T-05 protected My Reports and detail are connected and browser-verified [RUN 1 Jan].
 - A separate demo database verified Streetlights and Other receipt-to-list-to-detail persistence on reload, empty citizen list and HTTP 403 without private data. 42 frontend tests, production build and lint (three existing warnings) passed. All 107 backend tests passed again in a disposable test database with no system check issues [RUN 1 Jan].
 
-**Officer task list (T-06 Phase 1, `feature/4.5-officer-tasks`, bba2bb9)**
-- GET `/api/tasks/?page=1` lists tasks for the officer's own department [CODE]. All 116 backend tests passed on this branch before integration with PR #10. Live HTTP checks verified isolation and pagination with 22 tasks across two departments [RUN 1 Jan].
+**Officer tasks (T-06, `feature/4.5-officer-tasks`)**
+- Department list, detail, accept, start/resume and resolve APIs are built [CODE]. Phase 1 (bba2bb9) passed 116 backend tests and verified isolation and pagination with 22 tasks [RUN 1 Jan].
+- After integrating PR #10, all 150 backend tests passed on isolated PostgreSQL, including 43 task tests. Three isolated HTTP workflows verified standard numeric text conversion, optional inputs and invalid values. No missing migrations or system check issues. Live HTTP verified two department workflows and citizen tracking. Resume and multi-task completion were tested automatically only [RUN 1 Jan].
 - The officer UI was tested with mocks. `TASK_API_READY` remains false [CODE]. The development preview (`/preview/...`) still uses simulated data. Never present the preview as a working, database-backed system.
 
 **Not built yet (the critical path):**
-- Officer task detail and actions, and confirm or reopen APIs (T-06 and T-07) [PLANNED, contract agreed in T-03, see `docs/api.md`]
+- Citizen confirmation and reopening (T-07) [PLANNED, see `docs/api.md`].
 - Remaining T-08 frontend integration of officer tasks and citizen answers [PLANNED].
 
 ## Laptop setup
@@ -58,7 +59,7 @@ After pulling develop, anyone who has not applied `accounts/0002` runs `python m
 
 ## Exact next actions
 
-1. **T-06 (Jafar):** review the Phase 1 officer list. Detail and actions remain planned.
+1. **T-06 review (Hamza):** review the officer task APIs against the approved request rules in `docs/api.md`.
 2. **T-08 (Hamza):** connect the officer task pages after T-06 and the answer buttons after T-07.
 
 ## Warnings
