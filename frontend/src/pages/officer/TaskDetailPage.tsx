@@ -67,7 +67,7 @@ function TaskContent({ detail, preview = false, disabled = false, onAction, feed
         <h3 className="font-semibold">Latest work note</h3><p className="mt-1 whitespace-pre-wrap break-words">{detail.workNote}</p>
       </section>}
       {detail.incidentStatus === 'Closed' ? <p role="status">Citizen confirmed. Incident closed.</p> : detail.status === 'Resolved' &&
-        <p role="status" className="mt-4 text-sm text-teal-900">Task resolved. The citizen can confirm or report that the issue remains unresolved.</p>}
+        <p role="status" className="mt-4 text-sm text-teal-900">{detail.incidentStatus === 'Resolved' ? 'Task resolved. The citizen can confirm or report that the issue remains unresolved.' : 'Task resolved. Other department tasks must finish before citizen confirmation.'}</p>}
       <section className="mt-5 space-y-3" aria-label="Linked reports"><h3 className="font-semibold">Linked reports ({detail.reports.length})</h3>
         {detail.reports.length ? detail.reports.map(report => <article key={report.reference_number} className="rounded-lg border p-3">
           <strong className="break-words">{report.reference_number}</strong>
