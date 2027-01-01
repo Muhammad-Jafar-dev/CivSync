@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CivSync FYP-I API checks",
-    "description": "Postman collection for the CivSync MVP APIs. The health, accounts, category list and report requests (submit, my reports, report detail) are ready to run. The task and confirmation APIs are not built yet. Execute against your disposable local demo database only, because the report requests save data. Tests are expectations, not recorded passes. Never share environment credentials or tokens.",
+    "description": "Postman collection for the CivSync MVP APIs. The health, accounts, category list and report requests (submit, my reports, report detail) and the officer task requests are ready to run. The confirmation API (T-07) is not built yet. Execute against your disposable local demo database only, because the report and task requests save data. Tests are expectations, not recorded passes. Never share environment credentials or tokens.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -855,9 +855,629 @@
       ]
     },
     {
-      "name": "04 - Departmental tasks and confirmation (contract agreed, API not built yet)",
-      "description": "No requests yet: add them when T-06 and T-07 are built. The contract is in docs/api.md.",
-      "item": []
+      "name": "04 - Departmental tasks (T-06) and confirmation (T-07, not built yet)",
+      "description": "Run the requests in this order, directly after folder 03, because they use the newest Streetlights task of the Capital Development Authority. The actions change the saved task, so run folder 03 again before each new run. The confirmation requests are added with T-07. The contract is in docs/api.md.",
+      "item": [
+        {
+          "name": "Login as an officer",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{officer_email}}\",\n  \"password\": \"{{officer_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Use the officer of the Capital Development Authority. Saves only officer_access_token, so access_token stays the same."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Access token returned', function () { pm.expect(pm.response.json().access).to.be.a('string').and.not.empty; });",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.access) pm.environment.set('officer_access_token', data.access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as an officer of another department",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{other_officer_email}}\",\n  \"password\": \"{{other_officer_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Use an officer of a different department. Saves only other_officer_access_token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Access token returned', function () { pm.expect(pm.response.json().access).to.be.a('string').and.not.empty; });",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); if (data.access) pm.environment.set('other_officer_access_token', data.access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Department tasks",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                ""
+              ]
+            },
+            "description": "Run folder 03 directly before this folder, so that the newest task comes from Submit a report. Saves its id as task_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Count and results returned', function () { const data = pm.response.json(); pm.expect(data.count).to.be.a('number').and.at.least(1); pm.expect(data.results).to.be.an('array').and.not.empty; });",
+                  "pm.test('Newest task is an Assigned Streetlights task', function () { const task = pm.response.json().results[0]; pm.expect(task.status).to.eql('Assigned'); pm.expect(task.category).to.eql('Streetlights'); });",
+                  "if (pm.response.code === 200) { const task = pm.response.json().results[0]; if (task) pm.environment.set('task_id', task.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Task detail",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                ""
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Location is a number', function () { const data = pm.response.json(); pm.expect(data.latitude).to.be.a('number'); pm.expect(data.longitude).to.be.a('number'); });",
+                  "pm.test('At least one report', function () { pm.expect(pm.response.json().reports).to.be.an('array').and.not.empty; });",
+                  "pm.test('No citizen name or email field', function () { const keys = []; JSON.stringify(pm.response.json(), function (key, value) { keys.push(key); return value; }); ['citizen', 'name', 'email', 'citizen_name', 'citizen_email'].forEach(function (field) { pm.expect(keys).to.not.include(field); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject another department's officer",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{other_officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                ""
+              ]
+            },
+            "description": "An officer of another department asks for the task."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a citizen",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                ""
+              ]
+            },
+            "description": "The citizen of folder 02 asks for the task."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject resolve before start",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_note\": \"Lamp replaced\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/resolve/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "resolve",
+                ""
+              ]
+            },
+            "description": "The task is still Assigned. Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accept the task",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/accept/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "accept",
+                ""
+              ]
+            },
+            "description": "Accept sends no body."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Task is Accepted', function () { pm.expect(pm.response.json().status).to.eql('Accepted'); });",
+                  "pm.test('Incident is InProgress', function () { pm.expect(pm.response.json().incident.status).to.eql('InProgress'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a second accept",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/accept/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "accept",
+                ""
+              ]
+            },
+            "description": "The task is already Accepted. Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start the task",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"field_staff_name\": \"Team A\",\n  \"note\": \"Team sent to check the lamps\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/start/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "start",
+                ""
+              ]
+            },
+            "description": "Both fields are optional."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Task is InProgress', function () { pm.expect(pm.response.json().status).to.eql('InProgress'); });",
+                  "pm.test('Staff name is saved', function () { pm.expect(pm.response.json().field_staff_name).to.eql('Team A'); });",
+                  "pm.test('Note is in the history', function () { pm.expect(pm.response.json().history.map(function (entry) { return entry.note; })).to.include('Team sent to check the lamps'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject resolve without a work note",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/resolve/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "resolve",
+                ""
+              ]
+            },
+            "description": "The work note is required (DEC-027). Nothing is saved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error is under work_note', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['work_note']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolve the task",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_note\": \"Lamp replaced\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/resolve/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "resolve",
+                ""
+              ]
+            },
+            "description": "It is the only task of the incident, so the incident becomes Resolved too."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Task is Resolved', function () { pm.expect(pm.response.json().status).to.eql('Resolved'); });",
+                  "pm.test('Incident is Resolved', function () { pm.expect(pm.response.json().incident.status).to.eql('Resolved'); });",
+                  "pm.test('Work note is saved', function () { pm.expect(pm.response.json().work_note).to.eql('Lamp replaced'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a task that does not exist",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{officer_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/999999999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "999999999",
+                ""
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Only a detail message returned', function () { pm.expect(Object.keys(pm.response.json())).to.eql(['detail']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
