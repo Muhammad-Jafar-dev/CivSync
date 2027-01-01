@@ -26,8 +26,8 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | In progress (live categories PR #6, 8512c0f; FR-09 and T-04 protected form connected and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Done (T-05, PR #11, ffbb2f5) |
 | 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (FE-02 live My Reports list/detail connected to merged T-05 and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
-| 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | In progress. Phase 1 list API built on `feature/4.5-officer-tasks`. Detail and actions remain. |
-| 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (FE-03 task adapters and shared UI verified with mocks; list API built, live UI integration pending until detail and actions are ready) |
+| 4.5 | Officer task list, detail, accept, start/resume and resolve | UC-08, UC-09 | Jafar | Done on `feature/4.5-officer-tasks`. See T-06 verification below. |
+| 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (FE-03 task adapters and shared UI verified with mocks; T-06 backend built, live UI integration pending) |
 | 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Later |
 | 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only; API pending) |
 | 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Later |
@@ -83,3 +83,7 @@ PR #11 merged the My Reports list and report detail APIs into develop at ffbb2f5
 ## 1 January 2027 | T-08 live My Reports and report detail
 
 The feature/4.9-report-integration branch includes merged T-05 at ffbb2f5. REPORT_TRACKING_API_READY is true and TASK_API_READY remains false. A real authenticated browser on a separate seeded PostgreSQL database submitted two S13 reports, used the receipt's My reports link, opened both stored details and reloaded each. Streetlights had CDA Assigned and four timeline entries; Other had Pending Admin Review, no task and two report-only timeline entries. The list showed both references without descriptions. A second citizen saw an empty list and HTTP 403 for the first citizen's detail, with no private data rendered. No citizen response or officer actions were enabled. 42 frontend tests, production build and lint passed with three pre-existing warnings. All 107 backend tests passed again in a disposable PostgreSQL test database, with no Django system check issues. See UI-47 to UI-51. No participant UAT or independent Postman rerun.
+
+## 1 January 2027 | T-06 officer backend verification
+
+After merge 002a5ff, 150 backend tests passed on isolated PostgreSQL. The 43 task tests include four concurrency cases, four forced rollbacks and a locked ownership recheck. Three isolated HTTP workflows verified numeric conversion, blank and omitted optional fields, and invalid requests. Django checks found no issues or missing migrations. Live HTTP verified CDA and RCB Sanitation from report submission to task resolution, access denial, repeated actions and citizen tracking. Multi-task completion and resume used automated fixtures only. The officer frontend remains disabled for live use.
