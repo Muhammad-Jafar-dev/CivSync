@@ -129,6 +129,26 @@ class TaskListTests(APITestCase):
         self.assertEqual([r["id"] for r in second["results"]], [ids[1]])
         self.assertEqual(second["results"][0]["report_count"], 0)
 
+    def add_tasks_with_own_incident(self, number):
+        for _ in range(number):
+            incident = Incident.objects.create(
+                category=self.category, latitude="33.6", longitude="72.9",
+            )
+            Report.objects.create(
+                incident=incident, citizen=self.citizen, description="Broken light",
+                latitude="33.6", longitude="72.9", status=Report.Status.LINKED_TO_INCIDENT,
+            )
+            DepartmentalTask.objects.create(department=self.department, incident=incident)
+
+    def test_query_count_does_not_grow(self):
+        self.add_tasks_with_own_incident(1)
+        with CaptureQueriesContext(connection) as initial:
+            self.assertEqual(len(self.client.get(self.url).json()["results"]), 1)
+        self.add_tasks_with_own_incident(19)
+        with self.assertNumQueries(len(initial)):
+            rows = self.client.get(self.url).json()["results"]
+        self.assertEqual([row["report_count"] for row in rows], [1] * 20)
+
     def test_invalid_pages(self):
         self.make_task()
         for page in ("0", "-1", "abc", "2"):
