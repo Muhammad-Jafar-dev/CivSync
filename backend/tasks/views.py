@@ -24,7 +24,7 @@ from .services import accept_task, get_department_tasks, get_task, resolve_task,
 
 
 class TaskListView(APIView):
-    permission_classes = (IsDepartmentOfficer,)
+    permission_classes = (IsDepartmentOfficer, IsTaskDepartment)
 
     def get(self, request):
         """UC-08: the officer's department tasks, 20 per page."""

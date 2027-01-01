@@ -26,9 +26,6 @@ def create_task(incident, department, changed_by):
 
 def get_department_tasks(officer):
     """UC-08: list every task of the officer's department, newest first."""
-    if officer.department_id is None:
-        raise PermissionDenied("No department assigned.")
-
     return (
         DepartmentalTask.objects.filter(department_id=officer.department_id)
         .select_related("incident__category")
