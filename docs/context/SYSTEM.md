@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Last updated on 2 Jan 2027 with T-00 to T-07 done and T-08 submission and tracking verified. The live officer pages and the answer buttons (T-08) are still pending. Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 2 Jan 2027 with T-00 to T-07 done and T-08 submission, tracking, live officer pages and citizen answer buttons verified. All core APIs are connected. Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -158,8 +158,8 @@ Fields, errors, null values and history order are in `docs/api.md`, section "Inc
 | `/` | anyone | Redirect to Sign in (signed-in users proceed to their role portal) | Existing Accounts API |
 | `/dev/checks` | development only | Health badge, map check and preview link | `/api/health/` |
 | `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (T-01, tested together with these pages) |
-| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Live categories (PR #6), real submission (T-04) and real My Reports/detail (T-05) connected and browser-verified on the feature branch. The answer API is built (T-07), the live buttons come with T-08 |
-| `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | T-06 backend built. Live T-08 integration pending |
+| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Live categories (PR #6), real submission (T-04) and real My Reports/detail (T-05) connected and browser-verified on the feature branch. The merged T-07 answer API is connected and browser-verified (T-08) |
+| `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | T-06 backend merged. T-08 live officer integration verified |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |
 | `/preview/...` | development only | The same screens with simulated data. Left out of production builds | Local memory, nothing saved |
 
