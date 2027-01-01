@@ -37,7 +37,7 @@ Under DEC-016 (Figure 4.17), `get_active_categories()` queries the existing Cate
 | UC-05 Join Existing Incident | reports | 3 | Stretch | Later |
 | UC-06 Track Report | reports | 3 | MVP | API done (T-05, tested). Not complete: the page is built (simulation) and its live connection comes with T-08. Step 3, in-app notifications, comes with T-23 |
 | UC-07 Confirm Resolution | incidents | 5 | MVP | Built (simulation), Later (live) |
-| UC-08 View Assigned Work | tasks | 4 | MVP | Built (simulation), Later (live) |
+| UC-08 View Assigned Work | tasks | 4 | MVP | Phase 1 list API built in backend/tasks. Detail pending. UI simulated |
 | UC-09 Process Departmental Task | tasks | 4 | MVP | Built (simulation), Later (live) |
 | UC-10 Link Related Reports | incidents | 5 | Next semester | Next semester |
 | UC-11 Unlink Report | incidents | 5 | Next semester | Next semester |

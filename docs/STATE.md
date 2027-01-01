@@ -30,10 +30,10 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - My reports and report detail API (T-05, branch `feature/4.3-track-reports`): `GET /api/reports/` and `GET /api/reports/{id}/` with the tasks, the status history and the owner check (WBS 4.3, UC-06) [CODE]
 - With T-05, 107 backend tests pass and no migrations are missing [RUN 1 Jan]. On develop 8512c0f, 21 frontend tests and the frontend build pass [RUN 29 Dec]. The frontend has not changed since
 
-The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). The real report form loads its categories from the backend. Everything else on these screens is not connected yet. The submit report, my reports and report detail APIs exist (T-04, T-05). The task and confirm or reopen APIs do not exist [CODE]. Never present the preview as a working, database-backed system.
+The citizen and officer screens run in a **development preview with simulated data** (`/preview/...`). The real report form loads its categories from the backend. Everything else on these screens is not connected yet. The submit report, my reports and report detail APIs exist (T-04, T-05). The officer list API exists on `feature/4.5-officer-tasks` (T-06 Phase 1) [CODE]. Never present the preview as a working, database-backed system.
 
 **Not built yet (the critical path):**
-- Officer tasks, and confirm or reopen APIs (T-06 and T-07) [PLANNED, contract agreed in T-03, see `docs/api.md`]
+- Officer task detail and actions, and confirm or reopen APIs (T-06 and T-07) [PLANNED, contract agreed in T-03, see `docs/api.md`]
 - Frontend live connection to the report and task APIs (T-08) [PLANNED]
 
 ## Laptop setup
@@ -52,7 +52,7 @@ After pulling develop, anyone who has not applied `accounts/0002` runs `python m
 
 ## Exact next actions
 
-1. **T-06 (Jafar):** build the officer task list, task detail and task actions from the agreed contract in `docs/api.md`.
+1. **T-06 (Jafar):** review the Phase 1 officer list. Detail and actions remain planned.
 2. **T-08 (Hamza):** connect the report form, my reports and report detail to `/api/reports/`.
 
 ## Warnings

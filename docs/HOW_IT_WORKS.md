@@ -89,4 +89,14 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 7. The report's own entries are found by report and not by incident, because a merge can move a report to another incident.
 8. `can_respond()` in `incidents/services.py` is true only when the incident is Resolved and the citizen has not confirmed yet. T-07 uses the same function.
 9. `HistoryEntrySerializer` in `incidents/serializers.py` never returns who made a change. T-06 uses the same serializer.
-10. Tests: `MyReportsTests`, `ReportDetailTests` and `TrackReportAccessTests` in `reports/tests.py`. They set the officer's status changes directly, because T-06 is not built.
+10. Tests: `MyReportsTests`, `ReportDetailTests` and `TrackReportAccessTests` in `reports/tests.py`. They set the officer's status changes directly, because task actions are not built.
+
+## T-06 Phase 1. Officer task list (WBS 4.5, UC-08)
+
+1. The existing prefix in `civsync/urls.py` sends GET `/api/tasks/?page=1` to the `task-list` route in `tasks/urls.py`.
+2. `TaskListView` in `tasks/views.py` uses `IsDepartmentOfficer` from `accounts/permissions.py`. Missing or invalid tokens give 401 and wrong roles give 403.
+3. `get_department_tasks()` in `tasks/services.py` rejects officers without a department with 403. Only the authenticated officer supplies the department id.
+4. The query reads all statuses of `DepartmentalTask` in `tasks/models.py`, joins the incident and category and counts reports linked to each incident.
+5. Tasks are ordered by creation time and then id, both descending. `TaskListView.get()` uses `PageNumberPagination` for pages of 20. Missing pages give 404.
+6. `TaskListSerializer` in `tasks/serializers.py` returns the eight agreed fields with numeric coordinates and no citizen details.
+7. `TaskListTests` in `tasks/tests.py` checks access, isolation, counts, JSON fields, ordering, pagination, empty results and unsupported writes.

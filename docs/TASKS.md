@@ -18,7 +18,7 @@ T-03 API contract ──> T-04 submit report ──> T-05 my reports
                   └─> T-06 officer tasks ──> T-07 confirm or reopen
 ```
 
-T-00 to T-05 are done. T-06 is next.
+T-00 to T-05 are done. T-06 is in progress. Phase 1 covers only the officer task list on `feature/4.5-officer-tasks`.
 
 ## Active tasks
 
@@ -30,7 +30,7 @@ T-00 to T-05 are done. T-06 is next.
 | T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | DONE (PR #8, ba09b4f) | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | DONE (PR #9, 49058cf) | T-03 |
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | DONE (branch `feature/4.3-track-reports`) | T-04 |
-| T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Jafar (Ziafat if DEC-020 is approved) | READY | T-03, T-04 |
+| T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Jafar (Ziafat if DEC-020 is approved) | IN_PROGRESS | T-03, T-04 |
 | T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | BACKLOG | T-06 |
 | T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (part 1, live categories, merged in PR #6, 8512c0f. The submit, list and detail APIs of reports are built in T-04 and T-05 and ready to connect, task and answer APIs pending) | T-00, T-01, T-02, T-03, then each API |
 | T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | BACKLOG | T-04, T-06 |

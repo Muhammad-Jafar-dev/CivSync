@@ -26,7 +26,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 4.9 | Report form with map pin and category list | UC-04 | Hamza | In progress (live category list merged in PR #6, 8512c0f; submit report API built in T-04, connection pending in T-08) |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Done (T-05, branch `feature/4.3-track-reports`) |
 | 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (UI preview and timeline, API built in T-05, connection pending in T-08) |
-| 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | Next |
+| 4.5 | Officer task list and task actions (accept, start, resolve) | UC-08, UC-09 | Jafar | In progress. Phase 1 list API built on `feature/4.5-officer-tasks`. Detail and actions remain. |
 | 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (UI and simulated actions; task API pending) |
 | 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Later |
 | 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only; API pending) |
