@@ -63,7 +63,7 @@ Citizen, DepartmentOfficer or SystemAdministrator. No body or query parameters a
 
 ## Increments 3 to 5: reports, incidents and tasks (T-03, WBS 2.5)
 
-Status: **agreed by Jafar and Hamza on 1 January 2027. Not built yet.** T-04 to T-07 build it and T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
+Status: **agreed by Jafar and Hamza on 1 January 2027.** Submit a report is **built (T-04)**. The rest of this section is not built yet: T-05 to T-07 build it and T-08 connects the pages. Decisions: DEC-024 and DEC-027 to DEC-031.
 
 ### General rules
 - Every request needs the login token.
@@ -116,7 +116,7 @@ Each action saves its history entries in this order:
 | Still unresolved | The incident, then its reopened tasks |
 
 ### Submit a report (T-04, UC-04)
-`POST /api/reports/`, Citizen only.
+Built (T-04). `POST /api/reports/`, Citizen only.
 
 ```json
 { "category": 5, "description": "The streetlights on our street have been off for ten days.", "latitude": 33.6139, "longitude": 72.967 }

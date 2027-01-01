@@ -4,7 +4,8 @@ Important milestones only, newest first. Each person's detailed log is in `docs/
 
 | Date | Who | Milestone | Evidence |
 |---|---|---|---|
-| 1 Jan 2027 | Jafar, Hamza | Report, incident and task API contract agreed (T-03) | `docs/api.md`, branch `feature/2.5-api-contract` |
+| 1 Jan 2027 | Jafar | Submit report API built (T-04): routing and one-transaction save | branch `feature/4.3-submit-report` |
+| 1 Jan 2027 | Jafar, Hamza | Report, incident and task API contract agreed (T-03) | `docs/api.md`, PR #8, ba09b4f |
 | 29 Dec 2026 | Hamza | Live category list on the citizen report form merged (T-08 part 1) | PR #6, 8512c0f |
 | 29 Dec 2026 | Ziafat | Category list API merged (T-02) | PR #5, 32798c1 |
 | 28 Dec 2026 | Jafar | Accounts API merged (T-01): register, login, refresh, current user | PR #4, ad48394 |

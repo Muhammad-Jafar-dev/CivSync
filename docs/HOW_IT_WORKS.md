@@ -63,4 +63,17 @@ All four addresses start in `civsync/urls.py`, which sends `/api/` to `accounts/
 4. The form shows the categories in the server's order and uses the database id as the value.
 5. While loading, after an error or with an empty list, the category list and the Validate button are disabled. Retry loads the list again and keeps the typed text. If the chosen category is no longer active, the choice is cleared.
 6. `validateLiveDraft()` in `src/validation/report.ts` checks the category, a description of 10 to 1000 characters and the pin.
-7. Nothing is submitted yet, because the report API is T-04. The `/preview` pages keep their own simulated categories.
+7. The form does not submit yet. The report API exists (T-04 below), and the form is connected to it in T-08. The `/preview` pages keep their own simulated categories.
+
+## T-04 Submit report (WBS 4.3, UC-04)
+
+1. `civsync/urls.py` passes POST `/api/reports/` to `reports/urls.py` and its `report-list` route. `IsCitizen` on `ReportListView` gives 401 without a token and 403 to officers and administrators.
+2. `SubmitReportSerializer` checks the four fields: an active category, a description of 10 to 1000 characters after trimming, and the limits of the pin. Wrong input gives 400 under the field name. Extra fields are ignored.
+3. `ReportListView.post()` calls `submit_report()` in `reports/services.py` once. It rounds the pin to 6 decimals and uses the same pin for routing and saving (DEC-028).
+4. Inside one `transaction.atomic()`, it creates the `Incident` (Open) and the `Report` (Submitted). If any step fails, nothing is saved (NFR-03).
+5. `find_department()` in `configuration/services.py` takes the first active service area that contains the pin, where the border counts as inside, and returns the department of the rule for that category and area.
+6. With a department, `create_task()` in `tasks/services.py` creates the Assigned task and the report becomes LinkedToIncident.
+7. The category Other, a pin outside every area, no rule or an inactive department gives no department. The report becomes PendingAdminReview without a task (DEC-011, DEC-030).
+8. `record_status_change()` in `incidents/services.py` saves each history entry, in the order of `docs/api.md`, with the citizen as the person who made the change.
+9. `new_reference_number()` in `reports/models.py` uses the date in Pakistan. `SubmittedReportSerializer` returns the answer with status 201.
+10. Tests: `SubmitReportTests` and `ReferenceNumberTests` in `reports/tests.py`, and `FindDepartmentTests` in `configuration/tests.py`.
