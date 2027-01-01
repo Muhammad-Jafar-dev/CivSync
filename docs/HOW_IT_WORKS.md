@@ -148,11 +148,11 @@ Merged in PR #12 at ce92a91.
 2. parseReportPage() and parseReportDetail() validate numeric IDs, pagination, known statuses, coordinates, nullable notes, ownership-safe response fields and history shapes. Requests use numeric pages, never follow arbitrary pagination addresses, and cancel on navigation.
 3. MyReportsPage.tsx renders reference, category, submission date and primary status without descriptions. It handles loading, empty, errors, retry and page navigation.
 4. ReportDetailPage.tsx renders description, selected location, department task statuses, latest work notes and the ordered StatusTimeline. PendingAdminReview is primary and suppresses department cards and citizen actions. Pending review displays report-specific history.
-5. Report history retains the server's order, including equal timestamps. The response flag can_respond is read, but the live answer buttons come with the next part of T-08. The answer API is built (T-07).
+5. Report history retains the server's order, including equal timestamps. The response flag can_respond controls live answer button eligibility through the merged T-07 API.
 6. REPORT_TRACKING_API_READY is true on feature/4.9-report-integration. Protected routes show real data, safe errors or an empty list, never simulated records. The development preview still shares visual components but keeps simulated state only.
-7. Mock adapter tests and isolated browser-only GET response fixtures verified the contract and request states during preparation. A later real browser run with a separate seeded PostgreSQL database verified both submitted report receipts through My reports and detail after reload. Streetlights had a CDA Assigned task and four history entries. Other had Pending Admin Review, no task and two report-only history entries. A second citizen had an empty list and received HTTP 403 opening the first citizen’s detail, with no private fields displayed. Officer task actions and the answer buttons stay disabled until the live pages of T-08 are connected.
+7. Mock adapter tests and isolated browser-only GET response fixtures verified the contract and request states during preparation. A later real browser run with a separate seeded PostgreSQL database verified both submitted report receipts through My reports and detail after reload. Streetlights had a CDA Assigned task and four history entries. Other had Pending Admin Review, no task and two report-only history entries. A second citizen had an empty list and received HTTP 403 opening the first citizen’s detail, with no private fields displayed. At that time, officer and citizen response actions were disabled. The later T-08 citizen answer entry records the live integration.
 
-## T-08 preparation: officer task management (UC-08 and UC-09, T-06 agreed contract)
+## T-08 live officer task management (UC-08 and UC-09, T-06 agreed contract)
 
 1. Agreed T-03 GET /tasks/?page=N and GET /tasks/{id}/ use getTasks() and getTask() in src/api/tasks.ts through the shared authenticated client. Parsers check numbers, task/incident status, page and detail shape, report summaries, nullable notes and ordered history.
 2. TaskListPage.tsx displays task ID, category, date, status, location and report count with pagination, loading, empty, error and retry states.
@@ -160,7 +160,8 @@ Merged in PR #12 at ce92a91.
 4. prepareTaskAction() allows Assigned to accept, Accepted or Reopened to start, and InProgress to resolve. Start and resume send the same endpoint and optional field_staff_name and note. Resolve requires a trimmed work_note of 1 to 1000 characters.
 5. submitTaskAction() sends the agreed POST and validates the returned task, ID and resulting status. A single pending action is allowed, unknown outcomes and invalid state lock further actions until refresh, and denied access hides task details.
 6. The development preview stores its own stable synthetic task ID, optional staff and progress notes, and preserved resolution notes. Progress appears in citizen history, while staff name remains officer-side.
-7. TASK_API_READY remains false. The T-06 backend is built. Live officer integration remains part of T-08. Browser-only intercepted mock GET and POST responses tested the prepared protected UI without live task persistence.
+7. T-06 merged in PR #12 at ce92a91. TASK_API_READY is true in feature/4.10-officer-integration. Protected screens only receive real task records. GET and POST go from the task adapter to tasks/urls.py, views.py and serializers.py, then services.py, which checks department ownership and records valid status changes through the models.
+8. The real browser verified the CDA list, foreign department denial, empty list, accept, start with optional inputs, mandatory work note, resolve and persisted status and history after reload. A citizen opened the actual report and saw the saved note and Resolved status. At that officer-only check the response buttons were unavailable. The later T-08 citizen answer check verified actual reopening and resume.
 
 ## WBS 4.9: Sign in as the website entry point
 
@@ -170,3 +171,14 @@ Merged in PR #12 at ce92a91.
 4. HomePage.tsx is available at /dev/checks only in development, alongside the existing development-only preview routes.
 5. Citizen report map, authentication, role protection and the existing API endpoints are unchanged.
 6. Isolated browser checks verified the new initial screen, register link, developer checks, real seeded citizen login, signed-in root redirect and report form map. No complaint was submitted for this check.
+
+## T-08 live citizen answers (UC-07, T-07 agreed contract)
+
+1. ReportDetailPage.tsx displays the latest work notes and shows Confirm resolved and Still unresolved only when the server returns can_respond.
+2. respondToResolution() in src/api/reports.ts sends POST /incidents/{incident id}/respond/ through the shared authenticated client with a JSON resolved boolean.
+3. The backend incidents/urls.py routes to RespondView, which checks citizen ownership, validates RespondSerializer and calls respond_to_resolution() in incidents/services.py. Its transaction locks the incident and saves the report, task, incident and history changes through their models.
+4. parseResolutionResult() validates the three agreed response shapes: Closed/Closed, Resolved/LinkedToIncident when other citizens have not confirmed, or Reopened/LinkedToIncident.
+5. A synchronous UI guard and createResolutionSubmitter() block duplicate answers. On success getReport() retrieves real current statuses, task notes, history and eligibility. No local simulated transition is used.
+6. A rejected or uncertain answer blocks another action until refresh. A successful write followed by a failed read reports that the answer was saved but refresh failed. Permission errors hide the record.
+7. Reopening retains the original task ID and prior notes, and Resume uses the existing start endpoint. No new task or second-reopen escalation is introduced.
+8. Real browser and PostgreSQL verified the full close and reopen/resume/resolve/close flows, with both work notes retained, department and citizen access limits, and persisted status after reload. See UI-58 to UI-64.
