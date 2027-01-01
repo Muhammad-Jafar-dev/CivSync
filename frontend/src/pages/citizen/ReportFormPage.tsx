@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import MapView from '../../components/MapView'
 import type { LatLng } from '../../components/MapView'
 import WorkflowLayout from '../../components/WorkflowLayout'
@@ -175,7 +175,7 @@ function ReportForm() {
           {receipt.status === 'PendingAdminReview'
             ? <p>Your report is waiting for administrator review because no department could be assigned automatically.</p>
             : <p>Assigned department{receipt.departments.length === 1 ? '' : 's'}: {receipt.departments.join(', ')}</p>}
-          <p>Keep your reference number. Online report tracking will be available when the tracking API is connected.</p>
+          <p>Keep your reference number. <Link to="/citizen/reports" className="font-semibold underline">My reports</Link> shows your saved complaints and their status.</p>
           <button type="button" onClick={newReport} className="rounded border border-teal-800 px-3 py-2 font-semibold">Submit another report</button>
         </section>}
         {submissionState !== 'success' && <button className="w-full rounded-lg bg-teal-800 p-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={categoryUnavailable || locked}>{preview ? 'Create simulated report' : submissionState === 'submitting' ? 'Submitting report...' : submissionState === 'unknown' ? 'Submission status unknown' : 'Submit report'}</button>}
