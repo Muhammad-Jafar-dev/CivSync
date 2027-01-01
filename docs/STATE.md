@@ -9,10 +9,10 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 | Field | Value |
 |---|---|
 | Last updated | 1 Jan 2027 (Asia/Karachi) |
-| Updated by | Hamza (T-08 feature branch checkpoint) |
+| Updated by | Jafar (T-06 review, PR #12) |
 | Recorded develop commit | 0311119 (PR #10, live citizen report integration) |
 | Recorded main commit | 46dcc69 (Initial project setup) |
-| Active phase | Increment 4, officer tasks (T-06) |
+| Active phase | Increment 5, confirm or reopen (T-07) |
 | Deadline | FYP-I demo after exams end on 2 January 2027. Exact date not confirmed [DOC: Hamza's demo guide] |
 
 ## Where the project stands
@@ -34,9 +34,10 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - Direct Sign in entry, real accounts, categories and optional device location, T-04 protected submit, and T-05 protected My Reports and detail are connected and browser-verified [RUN 1 Jan].
 - A separate demo database verified Streetlights and Other receipt-to-list-to-detail persistence on reload, empty citizen list and HTTP 403 without private data. 42 frontend tests, production build and lint (three existing warnings) passed. All 107 backend tests passed again in a disposable test database with no system check issues [RUN 1 Jan].
 
-**Officer tasks (T-06, `feature/4.5-officer-tasks`)**
+**Officer tasks (T-06, PR #12):**
 - Department list, detail, accept, start/resume and resolve APIs are built [CODE]. Phase 1 (bba2bb9) passed 116 backend tests and verified isolation and pagination with 22 tasks [RUN 1 Jan].
 - After integrating PR #10, all 150 backend tests passed on isolated PostgreSQL, including 43 task tests. Three isolated HTTP workflows verified standard numeric text conversion, optional inputs and invalid values. No missing migrations or system check issues. Live HTTP verified two department workflows and citizen tracking. Resume and multi-task completion were tested automatically only [RUN 1 Jan].
+- After the review corrections, 151 backend tests pass, including 44 task tests. No missing migrations or system check issues [RUN 1 Jan].
 - The officer UI was tested with mocks. `TASK_API_READY` remains false [CODE]. The development preview (`/preview/...`) still uses simulated data. Never present the preview as a working, database-backed system.
 
 **Not built yet (the critical path):**
@@ -51,16 +52,17 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 | Hamza | Local health check and CORS verified [DOC: Hamza's progress note] |
 | Ziafat | Accounts 0002 applied and backend tested on 28 Dec [RUN] |
 
-After pulling develop, anyone who has not applied `accounts/0002` runs `python manage.py migrate`. T-02, T-04 and T-05 need no new setup.
+After pulling develop, anyone who has not applied `accounts/0002` runs `python manage.py migrate`. T-02, T-04, T-05 and T-06 need no new setup.
 
 ## Open decisions
 
-- DEC-020, a new responsibility split (Tasks to Ziafat, AI to Hamza), is **Proposed**. Until it is approved, `docs/CONVENTIONS.md` ownership applies (Tasks with Jafar).
+None.
 
 ## Exact next actions
 
-1. **T-06 review (Hamza):** review the officer task APIs against the approved request rules in `docs/api.md`.
-2. **T-08 (Hamza):** connect the officer task pages after T-06 and the answer buttons after T-07.
+1. **T-07 (Jafar):** build confirm or reopen, following `docs/api.md`.
+2. **T-08 (Hamza):** connect the live officer pages to the T-06 APIs. The answer buttons wait for T-07.
+3. **T-09 (Ziafat):** write the permission tests.
 
 ## Warnings
 

@@ -6,7 +6,7 @@ This is the one authoritative task list. `docs/progress.md` is the short summary
 
 **Priority:** P0 needed for the demo, P1 worth doing before the demo, P2 can wait.
 
-**Owners** follow `docs/CONVENTIONS.md`. Where proposal DEC-020 would change the owner, it says so.
+**Owners** follow `docs/CONVENTIONS.md` and DEC-020.
 
 ## Critical path
 
@@ -18,7 +18,7 @@ T-03 API contract ──> T-04 submit report ──> T-05 my reports
                   └─> T-06 officer tasks ──> T-07 confirm or reopen
 ```
 
-T-00 to T-05 are done. T-06 is complete on `feature/4.5-officer-tasks`.
+T-00 to T-06 are done. T-07 is next.
 
 ## Active tasks
 
@@ -30,13 +30,13 @@ T-00 to T-05 are done. T-06 is complete on `feature/4.5-officer-tasks`.
 | T-03 | P0 | Agree the report, incident and task API in `docs/api.md` | Jafar with Hamza | DONE (PR #8, ba09b4f) | none |
 | T-04 | P0 | Submit report: routing and one-transaction save (UC-04) | Jafar | DONE (PR #9, 49058cf) | T-03 |
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | DONE (PR #11, ffbb2f5) | T-04 |
-| T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Jafar (Ziafat if DEC-020 is approved) | DONE (branch `feature/4.5-officer-tasks`) | T-03, T-04 |
-| T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | BACKLOG | T-06 |
-| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (live categories merged in PR #6, 8512c0f. T-04 submission and T-05 list/detail connected and browser-verified on feature/4.9-report-integration, PR #10. Officer list API built in T-06 Phase 1. Live officer pages, task detail and actions, and T-07 answers remain pending) | T-00, T-01, T-02, T-03, then each API |
-| T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | BACKLOG | T-04, T-06 |
+| T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Ziafat | DONE (PR #12). Built by Ziafat (PR #12). Review corrections by Jafar. | T-03, T-04 |
+| T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | READY | T-06 |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | IN_PROGRESS (live categories merged in PR #6, 8512c0f. T-04 submission and T-05 list/detail connected and browser-verified on feature/4.9-report-integration, PR #10. All T-06 APIs are built (PR #12). The live officer pages (T-08) and the answer API (T-07) are still pending) | T-00, T-01, T-02, T-03, then each API |
+| T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | READY | T-04, T-06 |
 | T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | BACKLOG | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |
-| T-12 | P2 | Update the ownership table in `docs/CONVENTIONS.md` once DEC-020 is decided | Jafar | BLOCKED by team decision | DEC-020 |
+| T-12 | P2 | Update the ownership table in `docs/CONVENTIONS.md` once DEC-020 is decided | Jafar | DONE (PR #12) | DEC-020 |
 | T-13 | P2 | Add the commit message standard to `docs/CONVENTIONS.md` (DEC-016 was recorded as Approved in PR #5) | Jafar | READY | T-00 |
 | T-14 | P2 | Fix the 3 lint warnings (`AuthContext.tsx`, `WorkflowPreviewContext.tsx`) | Hamza | BACKLOG | T-00 |
 

@@ -26,11 +26,11 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | In progress (live categories PR #6, 8512c0f; FR-09 and T-04 protected form connected and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Done (T-05, PR #11, ffbb2f5) |
 | 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (FE-02 live My Reports list/detail connected to merged T-05 and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
-| 4.5 | Officer task list, detail, accept, start/resume and resolve | UC-08, UC-09 | Jafar | Done on `feature/4.5-officer-tasks`. See T-06 verification below. |
+| 4.5 | Officer task list, detail, accept, start/resume and resolve | UC-08, UC-09 | Ziafat | Done (T-06, PR #12). See T-06 verification below |
 | 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (FE-03 task adapters and shared UI verified with mocks; T-06 backend built, live UI integration pending) |
-| 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Later |
+| 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Next (T-07) |
 | 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only; API pending) |
-| 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Later |
+| 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Next (T-09) |
 
 ## Hamza Shahid | 25 December 2026
 
@@ -39,7 +39,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 2.6 | [Citizen, officer and administrator sketches](wireframes.md) | Done |
 | 4.7 | [Offline category classifier experiment](../backend/ai/EXPERIMENT.md) | In progress (synthetic starter samples and trained baseline; real data and API pending; excluded from core MVP) |
 | 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | In progress (simulated workflow verified, live APIs pending) |
-| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, report and task contracts agreed in T-03, report requests added with T-05, task requests still to be added) |
+| 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, report and task contracts agreed in T-03, report requests added with T-05, task requests added with T-06) |
 | 5.4 | [Frontend checks](testing/frontend_test_cases.md) | In progress (13 automated checks and keyboard preview verified, integration pending) |
 | 5.9 | [Usability protocol](testing/user_acceptance_checklist.md) | In progress (no participants yet) |
 | 6.5 | [Frontend demo and recovery guide](demo_frontend.md) | Done for preview |

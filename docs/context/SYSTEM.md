@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Last updated on 1 Jan 2027 for develop ffbb2f5 (T-00 to T-05 done) and feature/4.9-report-integration (T-08 submission and tracking verified, task and answer integration pending). Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 1 Jan 2027 with T-00 to T-06 done and T-08 submission and tracking verified. The live officer pages (T-08) and the answer API (T-07) are still pending. Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -59,13 +59,13 @@ Don't upgrade anything before the demo.
 | `backend/civsync/urls.py` | Module prefixes: `api/` for accounts, `api/configuration/`, `api/reports/`, `api/incidents/`, `api/tasks/`, `api/ai/`, and `api/health/` | Jafar |
 | `backend/<module>/models.py` | The tables (section 4) | Module owner |
 | `backend/<module>/services.py` | Business logic. Built: `reports/services.py` (`submit_report()`, `round_coordinate()`, `get_my_reports()`, `get_report()`), `incidents/services.py` (`record_status_change()`, `get_citizen_history()`, `can_respond()`), `tasks/services.py` (`create_task()`, `get_department_tasks()`, `get_task()`, `get_officer_history()`, `get_other_departments()`, `accept_task()`, `start_task()`, `resolve_task()`), `accounts/services.py` (`register_citizen()`, `email_is_taken()`, `password_problems()`) and `configuration/services.py` (`get_active_categories()`, `validate_boundary()`, `find_overlapping_area()`, `find_department()`). `ai/services.py` is an empty shell | Module owner |
-| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01), configuration (T-02) and reports (T-04 submit, T-05 list and detail). `incidents/serializers.py` has `HistoryEntrySerializer`. The other modules have no routes yet (`urlpatterns = []`) | Module owner |
+| `backend/<module>/views.py`, `serializers.py`, `urls.py` | API layer. Built in accounts (T-01), configuration (T-02), reports (T-04 submit, T-05 list and detail) and tasks (T-06 list, detail and actions). `incidents/serializers.py` has `HistoryEntrySerializer`. The other modules have no routes yet (`urlpatterns = []`) | Module owner |
 | `backend/accounts/throttles.py` | `LoginRateThrottle`: 10 login attempts per minute for each IP address and email | Ziafat |
 | `backend/accounts/permissions.py` | `HasRole`, `IsCitizen`, `IsDepartmentOfficer`, `IsSystemAdministrator` | Ziafat |
 | `backend/reports/permissions.py` | `IsReportOwner`: a citizen opens only their own report (T-05) | Jafar |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 107 tests (configuration, accounts, reports) | Module owner |
+| `backend/*/tests.py` | 151 tests (configuration, accounts, reports, tasks) | Module owner |
 | `backend/ai/` | Empty module shell, plus an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) that is not connected to the app | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). Keeps tokens in sessionStorage and refreshes them automatically | Hamza |
 | `frontend/src/api/categories.ts`, `frontend/src/validation/report.ts` | Loads and checks the category list. Checks the category, description and pin of a report | Hamza |
@@ -107,8 +107,8 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 107 tests OK with T-05, rerun on feature/4.9-report-integration, 1 Jan [RUN] |
-| backend | `python manage.py makemigrations --check --dry-run` | No changes with T-05, 1 Jan [RUN] |
+| backend (venv active) | `python manage.py test` | 151 tests OK with T-06, 1 Jan [RUN] |
+| backend | `python manage.py makemigrations --check --dry-run` | No changes with T-06, 1 Jan [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 42 pass on feature/4.9-report-integration, 1 Jan [RUN]; 21 passed on develop 8512c0f, 29 Dec [RUN] |
 | frontend | `npm run build` | Passes on feature/4.9-report-integration with a bundle size warning, 1 Jan [RUN]; earlier develop 8512c0f build passed 29 Dec [RUN] |
 | frontend | `npm run lint` | 3 existing warnings, 0 errors on feature/4.9-report-integration, 1 Jan [RUN]; earlier develop 8512c0f result unchanged |

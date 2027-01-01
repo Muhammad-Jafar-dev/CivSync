@@ -5,7 +5,7 @@ Demo is after exams end on 2 January 2027; exact date is not yet confirmed.
 ## Scope and dependencies
 - Login, registration, token/session management and role-based landing pages use the real Accounts API merged in PR #4.
 - Citizen report submission and tracking are live and browser-verified on the integration branch. Confirmation and officer task screens still have a development-only simulated workflow.
-- The protected citizen report form uses the real active category list from PR #5. T-04 submission is merged (PR #9, 49058cf) and its protected form is connected and browser-verified on feature/4.9-report-integration. T-05 my reports and report detail APIs are merged (PR #11, ffbb2f5), and the protected list and detail pages are connected and browser-verified on feature/4.9-report-integration. Officer task actions and citizen responses still await T-06 and T-07. No live complaint-to-resolution workflow has been verified. Do not describe the preview as a functioning database-backed MVP.
+- The protected citizen report form uses the real active category list from PR #5. T-04 submission is merged (PR #9, 49058cf) and its protected form is connected and browser-verified on feature/4.9-report-integration. T-05 my reports and report detail APIs are merged (PR #11, ffbb2f5), and the protected list and detail pages are connected and browser-verified on feature/4.9-report-integration. The officer task APIs are built (T-06, PR #12), so the officer pages can be connected now (T-08). Citizen responses wait for T-07. No complaint-to-resolution workflow has been verified in the live pages. Do not describe the preview as a functioning database-backed MVP.
 - Django Admin is the MVP configuration interface; the admin landing page is a shortcut, not a new React administration portal.
 
 ## Run the frontend
@@ -40,8 +40,8 @@ The tests check the frontend validation, API-response shapes, role paths and all
 Do not claim database, security enforcement or production end-to-end tests based on these checks. Run npm.cmd run lint for static checks. Keep Windows security enabled.
 
 ## Next integration work
-- The report and task contract is agreed (`docs/api.md`). T-04 is merged (PR #9, 49058cf), and T-05 is merged (PR #11, ffbb2f5). Jafar builds the task and answer APIs in T-06 and T-07.
-- Hamza: preserve the verified submit and tracking handlers, then connect task and answer APIs after T-06 and T-07.
+- The report and task contract is agreed (`docs/api.md`). T-04 is merged (PR #9, 49058cf), and T-05 is merged (PR #11, ffbb2f5). The officer task APIs are built (T-06, PR #12). Jafar builds the answer API in T-07.
+- Hamza: preserve the verified submit and tracking handlers, then connect the officer pages to the T-06 APIs now and the answer buttons after T-07.
 
 ## Hamza's verified Windows backend recovery (25 December 2026)
 The local PostgreSQL 17 server listens on 5432. A fresh database named civsync_fyp was configured in the ignored backend/.env on this machine; other installations can use their own database name. Set the actual DB_PASSWORD privately. Set a unique DJANGO_SECRET_KEY and DEMO_PASSWORD; never commit .env.
@@ -55,7 +55,7 @@ For Windows Application Control blocking the psycopg binary module, use the supp
 
 These variables apply only to the current shell. No security policy was disabled. The local Python 3.12 environment, migrations, seed_demo and existing Django tests were verified. To set up a new disposable development database, run migrate and seed_demo first, after confirming the database name and that it is newly created; do not reseed existing users unintentionally.
 
-Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5. T-04 submission and T-05 list/detail APIs are merged. The protected submit and tracking pages are connected and verified on the integration branch. Officer tasks and citizen responses remain pending.
+Local GET /api/health/ returned HTTP 200, service status ok; CORS allows http://localhost:5173. Django Admin can use the seeded administrator's email and the private DEMO_PASSWORD from .env. Live authentication and category list are available after PR #4 and #5. T-04 submission and T-05 list/detail APIs are merged. The protected submit and tracking pages are connected and verified on the integration branch. The officer task APIs are built (T-06, PR #12) and the officer pages can be connected now. Citizen responses wait for T-07.
 
 ## Demo password recovery
 DEMO_PASSWORD supplies the password during seeding; changing .env or restarting does not change the saved password hash for existing accounts. Do not reseed an existing database just for password recovery because the seed command also updates configuration and demo user fields. To reset one demo account, first verify the intended local development database and then run python manage.py changepassword citizen1@example.com in the configured backend environment; enter the password privately at the prompts.
