@@ -46,8 +46,9 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - All 44 Postman requests of folders 01 to 04 passed in Jafar's local server run [RUN 2 Jan]. Hamza independently verified the exact PR head a33317e with 179 original tests plus one authenticated complete cycle test (180/180 passed). The same task was reopened twice, resumed, resolved and closed. The real responses passed existing frontend parsers and all 42 frontend tests passed [RUN 2 Jan].
 
 **Live citizen answers (T-08, feature/4.10-officer-integration):**
-- Confirm resolved and Still unresolved use the merged T-07 API. Eligibility, duplicate actions, ambiguous outcomes and refresh are handled [CODE].
+- Solved and Still unresolved use the merged T-07 API. Eligibility, duplicate actions and safe automatic report reload after HTTP 400 or connection failure are handled. The error remains visible and the answer is not resent [CODE].
 - Technical T-10 dry run verified actual admin access, three browser submissions, two department routes, pending review, ownership denial, direct close, same-task reopen/resume/resolve/close, and reload persistence in a fresh PostgreSQL database. Database readback: two Closed reports, one PendingAdminReview, two Resolved tasks [RUN 2 Jan]. 45 frontend tests, production build and lint passed (three existing warnings). All 179 backend tests passed on the merged tree in a disposable PostgreSQL test database, with no system check issues [RUN 2 Jan].
+- PR #14 refinements: 49 frontend tests, production build and lint passed (three existing warnings). A real browser lifecycle rerun with a disposable PostgreSQL database also verified injected HTTP 400, interrupted successful POST response and failed follow-up GET. Each recovery attempted one answer POST and one report GET. No backend source changed [RUN 2 Jan].
 - The full team demo rehearsal/acceptance and T-09 permission task remain outstanding. No participant UAT or supervisor acceptance is claimed.
 
 ## Laptop setup

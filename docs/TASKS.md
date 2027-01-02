@@ -18,7 +18,7 @@ T-03 API contract ──> T-04 submit report ──> T-05 my reports
                   └─> T-06 officer tasks ──> T-07 confirm or reopen
 ```
 
-T-00 to T-07 are done. All MVP APIs are built. T-08 is next.
+T-00 to T-08 are done. All MVP APIs are connected. T-09 permission evidence and T-10 team rehearsal are next.
 
 ## Active tasks
 
@@ -70,7 +70,7 @@ T-00 to T-07 are done. All MVP APIs are built. T-08 is next.
 
 **T-07 Confirm or reopen.** A linked citizen confirms a Resolved incident, which becomes Closed (MVP: one citizen per incident), and the report becomes Closed. "Still unresolved" makes the incident Reopened and its resolved tasks Reopened. Earlier confirmations are cleared. A citizen's answer closes the incident only when all linked citizens have confirmed (DEC-029). The 7-day closing is T-24. `resolved_at` is set when the incident is resolved and cleared when it is reopened. Both write StatusHistory.
 
-**T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes. The report submission and tracking slices were verified on 1 January in a separate PostgreSQL database with actual browser receipts, persisted list/details after reload, an empty list and ownership denial with no private data shown. The officer slice connected to T-06 was verified on 2 January with real department list/detail, accept, start, required work note, resolve, reload, forbidden detail, empty list and citizen readback. The T-07 answer buttons are connected and browser-verified. The technical full-cycle dry run verifies direct closing, reopening and resuming the same task, second resolution and final closing.
+**T-08 Frontend live.** The protected routes use the real API through `src/api/client.ts`. The preview routes stay available in development only. No fake data on protected routes. The report submission and tracking slices were verified on 1 January in a separate PostgreSQL database with actual browser receipts, persisted list/details after reload, an empty list and ownership denial with no private data shown. The officer slice connected to T-06 was verified on 2 January with real department list/detail, accept, start, required work note, resolve, reload, forbidden detail, empty list and citizen readback. The T-07 answer buttons (Solved and Still unresolved) are connected and browser-verified. On HTTP 400 or an uncertain connection failure the page reads the current report again, preserves the error and never automatically resends the answer. The technical full-cycle dry run verifies direct closing, reopening and resuming the same task, second resolution and final closing.
 - Task detail: optional inputs for the field staff name and progress note on Start and Resume. The work note input allows at most 1000 characters.
 - My reports: the card shows the reference, category, date and status, without the description.
 - Officer task list: the title uses the task id, for example "Task 7".

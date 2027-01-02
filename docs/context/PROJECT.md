@@ -97,7 +97,7 @@ Use a freshly seeded database and two browser windows.
 | 4 | citizen1 | Submit "Streetlights" in I-14 (33.6139, 72.9670) | Routed to CDA. Same city corner, different authority: problem gap 1 |
 | 5 | officer.cda | Open tasks | Sees only the CDA task, not the RCB one (NFR-02) |
 | 6 | officer.sanitation | Accept, start, resolve the garbage task | Task and incident statuses move. Timeline grows |
-| 7 | citizen1 | Open the report and choose Confirm resolved | Incident and report Closed |
+| 7 | citizen1 | Open the report and choose Solved | Incident and report Closed |
 | 8 | (optional) | Choose Still unresolved instead | Incident and task Reopened. Officer resumes |
 
 Backup plan: if the live system fails, Hamza's frontend preview (`/preview/report`) shows the screens with simulated data. Say clearly that it is a preview.

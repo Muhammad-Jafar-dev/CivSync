@@ -161,3 +161,14 @@ T-06 merged at ce92a91. Real S13 Streetlights and S3 Garbage reports were create
 | UI-64 | Officer resumes same task, resolves again; citizen confirms | Original ID, both notes, closed report and incident after reload | Passed, actual API and browser |
 
 Unit tests cover valid T-07 response shapes, explicit boolean and incident ID, malformed/uncertain result, definitive rejection and overlapping answers. All 45 frontend tests passed, production build passed and lint reported zero errors and three existing warnings. Synthetic geolocation used the configured demo pins. The final browser test used a fresh isolated PostgreSQL database, then confirmed exactly 3 reports, 3 incidents, 2 tasks, 2 Closed reports, 1 PendingAdminReview and 2 Resolved tasks in the database. The database was removed. All 179 backend tests passed in 388.621 seconds and Django destroyed the isolated test database. No system check issues. Earlier browser harness attempts encountered a department-label assertion and a navigation timeout; the full rerun passed after correcting the harness. No regular database changes, independent Postman rerun, participant UAT or team acceptance.
+
+
+## 2 January 2027: T-08 citizen answer recovery refinement
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-65 | Inject HTTP 400 on the Solved action | Server detail remains visible, exactly one GET reloads current report, no repeated POST | Passed, browser interception of 400 and real GET |
+| UI-66 | Interrupt a successful real Still unresolved POST response | One GET shows Reopened and the uncertain-answer message, no second mutation; same task resumes | Passed, browser response interception with real Django write and read |
+| UI-67 | Interrupt follow-up GET after successful Solved | Saved-answer message, actions locked, manual Refresh report retrieves Closed | Passed, real Django POST and injected GET failure |
+
+The complete isolated real browser flow was rerun, including S3, S13, S11, role access, resolution, same-task resume, both notes and final Solved closure. Four additional frontend tests cover the read after success and HTTP 400, ambiguous eligible state, failed GET and permission or navigation cancellation. All 49 frontend tests, production build and lint passed (three existing warnings). Database readback verified exactly 3 reports, 3 incidents and 2 tasks (2 Closed reports, 1 PendingAdminReview, 2 Closed incidents, 1 Open, 2 Resolved tasks). The disposable database was removed. An earlier browser run passed but its final SQL check used incorrect table names. The complete rerun passed after correcting the readback query. No backend changes or new backend suite run. The error injections test frontend recovery, not backend error implementation. No participant UAT or team acceptance.

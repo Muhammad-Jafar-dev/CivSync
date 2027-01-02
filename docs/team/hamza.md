@@ -8,13 +8,14 @@ Only Hamza (or an assistant working for Hamza) edits this file.
 |---|---|
 | Updated | 2 Jan 2027 (Asia/Karachi) |
 | Active task | T-08 officer and citizen answers complete, feature/4.10-officer-integration |
-| Done | T-04 and T-05 live citizen pages merged in PR #10. T-06 officer adapter enabled on feature/4.10-officer-integration. Real browser verified department list/detail, accept, start, required work note, resolve, reload, forbidden/empty states and citizen readback. 42 frontend tests, build and lint passed. All 151 backend tests passed in a disposable test database. No regular database changes. Live T-07 answers and the full browser lifecycle are verified. 45 current frontend tests and 179 backend tests passed. |
-| Next step | Deliver the verified feature branch, then rehearse the full team demo. T-09 and formal UAT remain separate. |
+| Done | T-04 and T-05 live citizen pages merged in PR #10. T-06 officer adapter enabled on feature/4.10-officer-integration. Real browser verified department list/detail, accept, start, required work note, resolve, reload, forbidden/empty states and citizen readback. 42 frontend tests, build and lint passed. All 151 backend tests passed in a disposable test database. No regular database changes. Live T-07 answers and the full browser lifecycle are verified. The previous run passed 45 frontend and 179 backend tests. The PR #14 recovery refinement passed all 49 frontend tests and the full real browser rerun, with persisted database readback. No backend source changed. |
+| Next step | Deliver the PR #14 corrections (Solved label and safe automatic answer recovery), then rehearse the team demo. T-09 and formal UAT remain separate. |
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
+| 2 Jan 2027 | T-08, UC-07 | Solved label and safe report reload after a rejected or uncertain answer. 49 frontend tests and build passed, browser lifecycle and injected recovery scenarios passed. | feature/4.10-officer-integration |
 | 2 Jan 2027 | T-08, UC-07 | Connected citizen answers and verified technical T-10 flow with actual browser, three reports, two tasks, same-task reopen/resume and final closure. 45 frontend tests and build passed. | feature/4.10-officer-integration |
 | 2 Jan 2027 | T-08, FE-03 | Enabled the merged T-06 API. Real browser verified department access, task transitions, persistence and citizen readback in an isolated database. 42 frontend tests and build passed. | feature/4.10-officer-integration |
 | 1 Jan 2027 | T-08, FE-02 | Connected T-05 live list/detail, verified receipt-to-list, routed/pending detail after reload, empty list and 403 with no private data. 42 frontend tests, build and lint passed. | feature/4.9-report-integration |

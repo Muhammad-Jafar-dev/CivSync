@@ -174,11 +174,11 @@ Merged in PR #12 at ce92a91.
 
 ## T-08 live citizen answers (UC-07, T-07 agreed contract)
 
-1. ReportDetailPage.tsx displays the latest work notes and shows Confirm resolved and Still unresolved only when the server returns can_respond.
+1. ReportDetailPage.tsx displays the latest work notes and shows Solved and Still unresolved only when the server returns can_respond.
 2. respondToResolution() in src/api/reports.ts sends POST /incidents/{incident id}/respond/ through the shared authenticated client with a JSON resolved boolean.
 3. The backend incidents/urls.py routes to RespondView, which checks citizen ownership, validates RespondSerializer and calls respond_to_resolution() in incidents/services.py. Its transaction locks the incident and saves the report, task, incident and history changes through their models.
 4. parseResolutionResult() validates the three agreed response shapes: Closed/Closed, Resolved/LinkedToIncident when other citizens have not confirmed, or Reopened/LinkedToIncident.
-5. A synchronous UI guard and createResolutionSubmitter() block duplicate answers. On success getReport() retrieves real current statuses, task notes, history and eligibility. No local simulated transition is used.
-6. A rejected or uncertain answer blocks another action until refresh. A successful write followed by a failed read reports that the answer was saved but refresh failed. Permission errors hide the record.
+5. A synchronous UI guard and createResolutionSubmitter() block duplicate answers. submitResolutionAndReload() sends the answer once and calls getReport() for current statuses, task notes, history and eligibility after success, HTTP 400 or an uncertain outcome. No simulated transition or automatic answer resend is used.
+6. An HTTP 400 displays the server detail when supplied and refreshes in place. A lost reply may already be saved. The page reads the report again and keeps an eligible answer locked until a deliberate refresh if the result is uncertain. Failed reads leave actions locked, with a distinct message if the write succeeded. Permission errors hide the record.
 7. Reopening retains the original task ID and prior notes, and Resume uses the existing start endpoint. No new task or second-reopen escalation is introduced.
 8. Real browser and PostgreSQL verified the full close and reopen/resume/resolve/close flows, with both work notes retained, department and citizen access limits, and persisted status after reload. See UI-58 to UI-64.
