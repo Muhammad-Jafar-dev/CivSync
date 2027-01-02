@@ -66,7 +66,7 @@ Don't upgrade anything before the demo.
 | `backend/incidents/permissions.py` | `IsLinkedCitizen`: only a citizen with a report on the incident may answer (T-07) | Jafar |
 | `backend/*/admin.py` | Django admin pages. The service area form checks GeoJSON and overlaps. The user form requires a department for officers | Module owner |
 | `backend/configuration/management/commands/seed_demo.py` | Loads `fixtures/demo_data.json`. Safe to re-run. Resets demo passwords to `DEMO_PASSWORD` | Ziafat |
-| `backend/*/tests.py` | 179 tests (configuration, accounts, reports, tasks, incidents) | Module owner |
+| `backend/*/tests.py` and `backend/accounts/test_permissions.py` | 201 tests (configuration, accounts, reports, tasks, incidents) | Module owner |
 | `backend/ai/` | Empty module shell, plus an offline experiment (`train.py`, `data/`, `EXPERIMENT.md`) that is not connected to the app | Hamza (DEC-020) |
 | `frontend/src/api/client.ts` | axios instance with base URL `VITE_API_URL` (default `http://localhost:8000/api`). Keeps tokens in sessionStorage and refreshes them automatically | Hamza |
 | `frontend/src/api/categories.ts`, `frontend/src/validation/report.ts` | Loads and checks the category list. Checks the category, description and pin of a report | Hamza |
@@ -108,12 +108,15 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 
 | Where | Command | Last result |
 |---|---|---|
-| backend (venv active) | `python manage.py test` | 179 tests OK with T-07, 2 Jan [RUN] |
-| backend | `python manage.py makemigrations --check --dry-run` | No changes with T-07, 2 Jan [RUN] |
+| backend (venv active) | `python manage.py test` | T-09 DONE (feature/5.3-permission-tests). 201 passed with a unique PostgreSQL test database name set in memory, 2 Jan [RUN] |
+| backend | `python manage.py makemigrations --check --dry-run` | No changes detected with T-09, 2 Jan [RUN] |
+| backend | `python manage.py check` | No issues with T-09, 2 Jan [RUN] |
 | frontend | `node --test tests/*.test.mjs` | 49 pass on feature/4.10-officer-integration, 2 Jan [RUN] |
 | frontend | `npm run build` | Passes on feature/4.10-officer-integration with a bundle size warning, 2 Jan [RUN] |
 | frontend | `npm run lint` | 3 existing warnings, 0 errors on feature/4.10-officer-integration, 2 Jan [RUN] |
 | browser | http://localhost:8000/api/health/ | `{"status":"ok"}` on Jafar's laptop, 25 Dec [TEAM] |
+
+T-09 also verified the exact public health response in `accounts.test_permissions.PermissionRegressionTests.test_public_health_exact_response` (DEC-032). The 25 Dec browser result above is historical.
 
 ## 6. API
 

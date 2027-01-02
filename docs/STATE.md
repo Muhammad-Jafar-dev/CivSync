@@ -9,8 +9,8 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 | Field | Value |
 |---|---|
 | Last updated | 2 Jan 2027 (Asia/Karachi) |
-| Updated by | Hamza (T-08 live officer and citizen answer integration) |
-| Recorded develop commit | 9a6749f (PR #13, T-07 confirm or reopen) |
+| Updated by | Ziafat (T-09 permission tests) |
+| Recorded develop commit | a266dac (PR #14, T-08 live officer and citizen answers) |
 | Recorded main commit | 46dcc69 (Initial project setup) |
 | Active phase | End-to-end MVP verification (T-10). All MVP APIs merged and frontend connected |
 | Deadline | FYP-I demo after exams end on 2 January 2027. Exact date not confirmed [DOC: Hamza's demo guide] |
@@ -38,18 +38,22 @@ Evidence labels: [CODE] seen in the code, [RUN] a check was executed, [TEAM] a t
 - Department list, detail, accept, start/resume and resolve APIs are built [CODE]. Phase 1 (bba2bb9) passed 116 backend tests and verified isolation and pagination with 22 tasks [RUN 1 Jan].
 - After integrating PR #10, all 150 backend tests passed on isolated PostgreSQL, including 43 task tests. Three isolated HTTP workflows verified standard numeric text conversion, optional inputs and invalid values. No missing migrations or system check issues. Live HTTP verified two department workflows and citizen tracking. Resume and multi-task completion were tested automatically only [RUN 1 Jan].
 - After the review corrections, 151 backend tests pass, including 44 task tests. No missing migrations or system check issues [RUN 1 Jan].
-- The officer UI is connected to the merged T-06 API with `TASK_API_READY` true on feature/4.10-officer-integration [CODE]. An isolated browser and PostgreSQL run verified department filtering, forbidden detail, empty list, accept, start, required resolution note, resolve, reload and citizen readback [RUN 2 Jan]. All 42 frontend tests, build and lint passed (three existing warnings), and all 151 backend tests passed in a disposable PostgreSQL test database [RUN 2 Jan]. The development preview (`/preview/...`) still uses simulated data. Never present the preview as a working, database-backed system.
+- The officer UI is connected to the merged T-06 API with `TASK_API_READY` true (merged in PR #14, a266dac) [CODE]. An isolated browser and PostgreSQL run verified department filtering, forbidden detail, empty list, accept, start, required resolution note, resolve, reload and citizen readback [RUN 2 Jan]. All 42 frontend tests, build and lint passed (three existing warnings), and all 151 backend tests passed in a disposable PostgreSQL test database [RUN 2 Jan]. The development preview (`/preview/...`) still uses simulated data. Never present the preview as a working, database-backed system.
 
 **Confirm or reopen (T-07, merged PR #13, 9a6749f):**
 - `POST /api/incidents/{id}/respond/` closes or reopens a Resolved incident in one transaction (WBS 4.6, UC-07) [CODE].
 - 179 backend tests pass, including 28 incident tests. No missing migrations or system check issues [RUN 2 Jan].
 - All 44 Postman requests of folders 01 to 04 passed in Jafar's local server run [RUN 2 Jan]. Hamza independently verified the exact PR head a33317e with 179 original tests plus one authenticated complete cycle test (180/180 passed). The same task was reopened twice, resumed, resolved and closed. The real responses passed existing frontend parsers and all 42 frontend tests passed [RUN 2 Jan].
 
-**Live citizen answers (T-08, feature/4.10-officer-integration):**
+**Live citizen answers (T-08, merged in PR #14, a266dac):**
 - Solved and Still unresolved use the merged T-07 API. Eligibility, duplicate actions and safe automatic report reload after HTTP 400 or connection failure are handled. The error remains visible and the answer is not resent [CODE].
 - Technical T-10 dry run verified actual admin access, three browser submissions, two department routes, pending review, ownership denial, direct close, same-task reopen/resume/resolve/close, and reload persistence in a fresh PostgreSQL database. Database readback: two Closed reports, one PendingAdminReview, two Resolved tasks [RUN 2 Jan]. 45 frontend tests, production build and lint passed (three existing warnings). All 179 backend tests passed on the merged tree in a disposable PostgreSQL test database, with no system check issues [RUN 2 Jan].
 - PR #14 refinements: 49 frontend tests, production build and lint passed (three existing warnings). A real browser lifecycle rerun with a disposable PostgreSQL database also verified injected HTTP 400, interrupted successful POST response and failed follow-up GET. Each recovery attempted one answer POST and one report GET. No backend source changed [RUN 2 Jan].
-- The full team demo rehearsal/acceptance and T-09 permission task remain outstanding. No participant UAT or supervisor acceptance is claimed.
+- The full team demo rehearsal remains outstanding. No participant UAT or supervisor acceptance is claimed.
+
+**T-09 permission tests DONE (feature/5.3-permission-tests, Ziafat).**
+- All 179 original and 22 new backend tests passed on isolated PostgreSQL. No missing migrations or Django system check issues [RUN 2 Jan].
+- JWT checks, role changes, department transfers, citizen ownership, rejected writes and shared incident privacy passed. Jafar approved the health contract correction (DEC-032). WBS 5.3.4 join privacy remains deferred under T-20.
 
 ## Laptop setup
 
@@ -67,8 +71,7 @@ None.
 
 ## Exact next actions
 
-1. **T-09 (Ziafat):** complete permission test task.
-2. **T-10 (all):** confirm the technical dry run with the full team demo rehearsal.
+1. **T-10 (all):** confirm the technical dry run with the full team demo rehearsal.
 
 ## Warnings
 

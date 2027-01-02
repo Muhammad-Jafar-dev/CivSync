@@ -30,7 +30,7 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | Done for MVP officer UI (T-08, feature/4.10-officer-integration; protected list/detail and accept, start, resolve browser-verified; real citizen reopen/resume browser cycle verified in T-08) |
 | 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Done (T-07, PR #13, 9a6749f). See T-07 verification below |
 | 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | Done (T-08 live answer buttons and complete close/reopen/resume cycle verified on feature/4.10-officer-integration) |
-| 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Next (T-09) |
+| 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | T-09 DONE (feature/5.3-permission-tests). 201 tests passed. WBS 5.3.4 deferred under T-20. |
 
 ## Hamza Shahid | 25 December 2026
 

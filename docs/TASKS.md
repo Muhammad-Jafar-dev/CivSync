@@ -18,7 +18,7 @@ T-03 API contract ──> T-04 submit report ──> T-05 my reports
                   └─> T-06 officer tasks ──> T-07 confirm or reopen
 ```
 
-T-00 to T-08 are done. All MVP APIs are connected. T-09 permission evidence and T-10 team rehearsal are next.
+T-00 to T-09 are done. All MVP APIs are connected. T-10 team rehearsal is next.
 
 ## Active tasks
 
@@ -32,8 +32,8 @@ T-00 to T-08 are done. All MVP APIs are connected. T-09 permission evidence and 
 | T-05 | P0 | My reports list and report detail with history (UC-06) | Jafar | DONE (PR #11, ffbb2f5) | T-04 |
 | T-06 | P0 | Officer task list, detail, accept, start, resolve (UC-08, UC-09) | Ziafat | DONE (PR #12, ce92a91). Built by Ziafat (PR #12). Review corrections by Jafar. | T-03, T-04 |
 | T-07 | P0 | Citizen confirms resolved or reopens (UC-07) | Jafar | DONE (PR #13, 9a6749f) | T-06 |
-| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | DONE (live categories PR #6; submission and tracking PR #10; T-06 officer and T-07 citizen answer pages connected and browser-verified on feature/4.10-officer-integration) | T-00, T-01, T-02, T-03, then each API |
-| T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | READY | T-04, T-06 |
+| T-08 | P0 | Frontend live connection: `api/reports.ts`, `api/tasks.ts`, protected pages use real data | Hamza | DONE (live categories PR #6; submission and tracking PR #10; T-06 officer and T-07 citizen answer pages connected and browser-verified, PR #14, a266dac) | T-00, T-01, T-02, T-03, then each API |
+| T-09 | P1 | Permission tests: 401, other department, other citizen (NFR-02) | Ziafat | DONE (feature/5.3-permission-tests, 201 backend tests passed) | T-04, T-06 |
 | T-10 | P0 | End-to-end run of the demo script with demo accounts, then fix bugs | All | IN_PROGRESS (technical browser dry run passed, 2 Jan; team rehearsal remains) | T-01 to T-08 |
 | T-11 | P1 | Merge develop into main and tag `v0.5-mvp` | Jafar | BACKLOG | T-10 |
 | T-12 | P2 | Update the ownership table in `docs/CONVENTIONS.md` once DEC-020 is decided | Jafar | DONE (PR #12) | DEC-020 |

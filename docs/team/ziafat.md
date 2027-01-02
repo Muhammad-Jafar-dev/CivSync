@@ -4,17 +4,18 @@ Only Ziafat (or an assistant working for Ziafat) edits this file.
 
 ## Current work
 
-- T-06 DONE (PR #12). UC-08 and UC-09 backend implemented in backend/tasks with T-06 API, state, progress, system and traceability notes.
-- 151 backend tests pass on the PostgreSQL test database, including 44 task tests. Migration and system checks clean.
-- Live HTTP verified submission, both department workflows, access, history and citizen tracking. Resume and multi-task resolution verified automatically only.
-- Hamza approved standard DRF CharField conversion for numeric input. Explicit null gives 400.
-- Officer UI integration remains T-08 (Hamza).
-- Next step: T-09 permission tests.
+- T-09 DONE (feature/5.3-permission-tests). Added 22 tests in backend/accounts/test_permissions.py and updated T-09 evidence.
+- Jafar approved DEC-032. docs/api.md and the exact health test now include the existing service field. No production changes.
+- Focused health test passed. All 179 original and 22 new tests passed on isolated PostgreSQL. No migration changes or Django check issues.
+- Jafar's two review tests caught both temporary permission changes. Both production files were restored byte for byte.
+- Next step: T-10 team demo rehearsal (all). WBS 5.3.4 remains deferred with UC-05 under T-20.
 
 ## Log (newest first)
 
 | Date | Task | What happened | Commit |
 |---|---|---|---|
+| 2 Jan 2027 | T-09 review | Jafar requested route and administrator tests. Removing category permissions caused five expected failures, including anonymous GET 200 instead of 401. Using the officer role for administrators caused two expected failures. Both files restored. All 201 tests passed on isolated PostgreSQL. | feature/5.3-permission-tests |
+| 2 Jan 2027 | T-09 | Added JWT, role, isolation, privacy and regression tests. Initial run passed 198 of 199. Jafar approved the health contract correction (DEC-032). Focused check and full rerun passed, 199 of 199. | feature/5.3-permission-tests |
 | 1 Jan 2027 | T-06 | Built by Ziafat (PR #12). Review corrections by Jafar. | PR #12 |
 | 1 Jan 2027 | T-06 | Applied Hamza's approved validation in tasks/serializers.py and verified conversion in tasks/tests.py. All 150 backend tests passed, including 43 task tests and nine transaction and concurrency checks. Three isolated live workflows passed. Temporary server stopped and databases removed. | feature/4.5-officer-tasks |
 | 1 Jan 2027 | T-06 | Phases 2 to 6 after 002a5ff. Detail, accept, start/resume and resolve. All 148 tests passed. The nine focused tests covered locks, rollback and concurrent actions. Live T06-LIVE-20270101-A01 and B01 have matching report, incident and task IDs 23 and 24 respectively. Both resolved. History IDs 89 to 106. | feature/4.5-officer-tasks |
