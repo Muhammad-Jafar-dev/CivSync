@@ -315,7 +315,7 @@ export function parseResolutionResult(data: unknown, resolved: boolean): Resolut
 
 export class ResolutionUnknownError extends Error {
   constructor() {
-    super('We could not confirm your answer. Refresh the report to check its current status before answering again.')
+    super('We could not confirm your answer. It may already be saved.')
     this.name = 'ResolutionUnknownError'
   }
 }
@@ -342,11 +342,64 @@ export function createResolutionSubmitter(send = respondToResolution) {
     finally { busy = false }
   }
 }
-export function resolutionError(error: unknown): { message: string; inaccessible: boolean } {
+export function resolutionError(error: unknown): { message: string; inaccessible: boolean; reload: boolean; uncertain: boolean } {
   if (axios.isAxiosError(error)) {
-    if ([401, 403, 404].includes(error.response?.status ?? 0)) return { message: reportReadError(error), inaccessible: true }
-    if (error.response?.status === 400) return { message: 'The answer was rejected. Refresh the report to check its current status.', inaccessible: false }
-    if (error.response?.status === 429) return { message: 'Too many requests. Wait and refresh the report before answering again.', inaccessible: false }
+    if ([401, 403, 404].includes(error.response?.status ?? 0))
+      return { message: reportReadError(error), inaccessible: true, reload: false, uncertain: false }
+    if (error.response?.status === 400) {
+      const data: unknown = error.response.data
+      const detail = isRecord(data) && typeof data.detail === 'string' ? data.detail.trim() : ''
+      return { message: detail || 'The answer was rejected.', inaccessible: false, reload: true, uncertain: false }
+    }
+    if ([405, 429].includes(error.response?.status ?? 0))
+      return { message: error.response?.status === 429 ? 'Too many requests. Wait and refresh the report before answering again.' :
+        'The answer was rejected. Refresh the report before answering again.', inaccessible: false, reload: false, uncertain: false }
   }
-  return { message: error instanceof ResolutionUnknownError ? error.message : 'Unable to confirm the answer. Refresh the report before answering again.', inaccessible: false }
+  return { message: error instanceof ResolutionUnknownError ? error.message : 'We could not confirm your answer. It may already be saved.',
+    inaccessible: false, reload: true, uncertain: true }
+}
+
+type ResolutionUpdate = {
+  data: ReportDetail | null
+  message: string
+  inaccessible: boolean
+  blocked: boolean
+  failed: boolean
+}
+
+// One answer POST, followed by at most one report GET. Recovery never resends the answer.
+export async function submitResolutionAndReload(
+  reportId: number, incidentId: number, resolved: boolean, signal: AbortSignal | undefined,
+  send = respondToResolution, read = getReport,
+): Promise<ResolutionUpdate | null> {
+  if (signal?.aborted) return null
+  let rejection: ReturnType<typeof resolutionError> | null = null
+  try {
+    await send(incidentId, resolved)
+  } catch (error) {
+    rejection = resolutionError(error)
+  }
+  if (signal?.aborted) return null
+  if (rejection && !rejection.reload) return {
+    data: null, message: rejection.message, inaccessible: rejection.inaccessible, blocked: true, failed: true,
+  }
+  try {
+    const data = await read(reportId, signal)
+    if (signal?.aborted) return null
+    // A lost POST reply may still commit after this GET. Do not enable another answer
+    // on an eligible report until the citizen deliberately refreshes it again.
+    const blocked = Boolean(rejection?.uncertain && data.can_respond)
+    return {
+      data, inaccessible: false, blocked, failed: Boolean(rejection),
+      message: rejection ? rejection.message + (blocked ? ' Refresh the report again before answering.' : ' The latest report status is shown.') :
+        'Your answer has been saved.',
+    }
+  } catch (error) {
+    if (signal?.aborted) return null
+    const inaccessible = resolutionError(error).inaccessible
+    const message = rejection ? rejection.message + ' We could not refresh the report.' :
+      'Your answer was saved, but we could not refresh the report.'
+    return { data: null, inaccessible, blocked: true, failed: true,
+      message: message + (inaccessible ? ' ' + reportReadError(error) : ' Refresh before taking another action.') }
+  }
 }
