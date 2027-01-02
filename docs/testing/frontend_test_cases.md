@@ -23,13 +23,13 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | UI-09 | Login with valid demo account | JWT response, /me and correct role route | Passed (three local demo roles) |
 | UI-10 | Attempt protected route without login | Redirect to login | Passed (isolated local Chrome) |
 | UI-11 | Expired access with valid refresh | One refresh, successful retry | Partial: direct live refresh verified; exact forced expiry/retry only unit-tested |
-| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Frontend role gating verified. T-05 citizen report ownership independently verified at API and browser levels; live task record permissions pending |
+| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Passed: role gating, citizen report ownership and foreign department task denial verified in real browser and API (UI-50, UI-53, UI-57, UI-60, UI-61). T-09 sign-off remains separate |
 | UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
 | UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
 | UI-16 | Citizen creates real report with matching rule | Backend returns real reference; correct department task created | Passed (1 Jan, actual protected form, isolated Chrome and separate PostgreSQL demo DB) |
-| UI-17 | Officer sees own department only, not others | Backend rejects unauthorized records | Not run yet: the task API is built (T-06), the live officer pages come with T-08 |
-| UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Not run yet: the answer API is built (T-07), the live buttons come with T-08 |
+| UI-17 | Officer sees own department only, not others | Backend rejects unauthorized records | Passed (2 Jan, real API and isolated browser; UI-52, UI-53 and UI-61) |
+| UI-18 | Citizen confirms or reopens real resolved incident | Backend enforces valid transition and writes history | Passed (2 Jan, real API and isolated browser; UI-62 to UI-64, with recovery checks UI-65 to UI-67) |
 | UI-19 | Real active categories | Authenticated GET, numeric IDs, Other last, valid draft but no submission | Passed (isolated browser, real API) |
 | UI-20 | Category request fails then retries | Error, no fake options, retry recovers | Passed (isolated browser, blocked request restored) |
 | UI-21 | Selected category becomes inactive; then empty list | Selection cleared, no active categories disables validation | Passed (isolated browser and disposable database) |
@@ -121,7 +121,7 @@ All 42 frontend tests and the production build passed. Lint exited 0 with three 
 
 ## 1 January 2027: T-05 API verification before protected tracking integration
 
-Jafar reported 107 backend tests and 19 Postman requests passed. PR #11 merged at ffbb2f5 after review. Hamza independently ran the 107 backend tests and one additional JWT login, real report POST, list/detail readback and citizen isolation check on PR head 7fd3d66 in a disposable PostgreSQL test database (108/108 passed). Streetlights and Other were both saved and read by their returned ids and references, with correct task and history data. A different citizen received 403 and the unauthenticated GET returned 401. The real T-05 response payloads were accepted by the existing TypeScript adapters. UI-16 remains passed based on the earlier actual browser submit test. UI-17 and UI-18 remain blocked. The independent API review did not exercise the protected browser pages; see the later T-08 live tracking checks. No independent Postman rerun or participant UAT.
+Jafar reported 107 backend tests and 19 Postman requests passed. PR #11 merged at ffbb2f5 after review. Hamza independently ran the 107 backend tests and one additional JWT login, real report POST, list/detail readback and citizen isolation check on PR head 7fd3d66 in a disposable PostgreSQL test database (108/108 passed). Streetlights and Other were both saved and read by their returned ids and references, with correct task and history data. A different citizen received 403 and the unauthenticated GET returned 401. The real T-05 response payloads were accepted by the existing TypeScript adapters. UI-16 remains passed based on the earlier actual browser submit test. UI-17 and UI-18 were still blocked at that time, and later passed in UI-61 to UI-64. The independent API review did not exercise the protected browser pages; see the later T-08 live tracking checks. No independent Postman rerun or participant UAT.
 
 ## 1 January 2027: T-08 live My Reports and report detail
 
@@ -134,3 +134,44 @@ Jafar reported 107 backend tests and 19 Postman requests passed. PR #11 merged a
 | UI-51 | Citizen 2's own list before any submission | Empty list, zero reports and report-an-issue link | Passed, actual GET API and browser |
 
 Both report receipts were returned by real 201 responses in a separate seeded PostgreSQL database. A synthetic browser location at S13 (33.613900, 72.967000) was explicitly adopted as the issue pin. Each detail persisted after reload. No real device location or actual citizen data was used. No officer actions or live citizen response buttons were present. REPORT_TRACKING_API_READY is true on the feature branch, TASK_API_READY stays false, and citizen response requires T-07. All 42 frontend tests and production build passed. Lint had zero errors and three existing warnings. All 107 backend tests passed in a disposable PostgreSQL test database that Django destroyed after the run, and the system check reported no issues. No independent Postman rerun or participant UAT.
+
+## 2 January 2027: T-08 live officer task integration
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-52 | CDA officer views tasks after two routed reports | Own department task only, linked reference and no citizen email | Passed, real React browser and PostgreSQL |
+| UI-53 | CDA officer opens Sanitation task | Permission error without foreign report content | Passed, actual GET API and browser |
+| UI-54 | Accept and start with optional staff and progress note | Same task, Accepted then InProgress, incident InProgress, staff and history retained | Passed, actual POST API and browser |
+| UI-55 | Blank or whitespace work note, then valid resolution | Disabled action until valid note, task and incident Resolved, no further actions, persisted after reload | Passed, actual POST API and browser |
+| UI-56 | Water officer list before any assigned reports | Empty list | Passed, actual GET API and browser |
+| UI-57 | Citizen reloads actual resolved report and attempts officer route | Resolved, latest work note and progress history, no answer buttons, role redirect | Passed, actual GET API and browser |
+
+T-06 merged at ce92a91. Real S13 Streetlights and S3 Garbage reports were created by authenticated API requests in a separate seeded PostgreSQL database. The isolated browser performed the officer actions without mock responses. A final API read verified the saved work note, staff name and resolved incident. The test database was removed. All 42 frontend tests and production build passed, with three existing lint warnings and zero lint errors. All 151 backend tests passed in 179.711 seconds, with no system check issues. Django destroyed the isolated test database. Actual citizen reopening and same-task resume remain to be verified after T-07. No independent Postman rerun or participant UAT.
+
+## 2 January 2027: T-08 live citizen answers and technical T-10 dry run
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-58 | Django admin sign in, departments, service areas, rules | 6 departments, 5 areas, 22 rules | Passed, real browser |
+| UI-59 | Citizen submits S3 Garbage and S13 Streetlights | Actual RCB Sanitation and CDA receipt and task | Passed, actual 201 API and browser |
+| UI-60 | Second citizen submits S11 Drainage and Sewerage and tries foreign detail | Pending Admin Review, no task or buttons; foreign detail denied | Passed, actual API and browser |
+| UI-61 | CDA and Sanitation officers process own assignments | Own visible tasks; other department denied; accept/start/resolve | Passed, actual API and browser |
+| UI-62 | Citizen confirms resolved Garbage | Closed, no response buttons, closed after reload | Passed, actual T-07 POST and GET |
+| UI-63 | Citizen says Still unresolved to Streetlights | Reopened, same task, old note, no further answer until resolved | Passed, actual T-07 POST and GET |
+| UI-64 | Officer resumes same task, resolves again; citizen confirms | Original ID, both notes, closed report and incident after reload | Passed, actual API and browser |
+
+Unit tests cover valid T-07 response shapes, explicit boolean and incident ID, malformed/uncertain result, definitive rejection and overlapping answers. All 45 frontend tests passed, production build passed and lint reported zero errors and three existing warnings. Synthetic geolocation used the configured demo pins. The final browser test used a fresh isolated PostgreSQL database, then confirmed exactly 3 reports, 3 incidents, 2 tasks, 2 Closed reports, 1 PendingAdminReview and 2 Resolved tasks in the database. The database was removed. All 179 backend tests passed in 388.621 seconds and Django destroyed the isolated test database. No system check issues. Earlier browser harness attempts encountered a department-label assertion and a navigation timeout; the full rerun passed after correcting the harness. No regular database changes, independent Postman rerun, participant UAT or team acceptance.
+
+
+## 2 January 2027: T-08 citizen answer recovery refinement
+
+| ID | Scenario | Expected | Result |
+|---|---|---|---|
+| UI-65 | Inject HTTP 400 on the Solved action | Server detail remains visible, exactly one GET reloads current report, no repeated POST | Passed, browser interception of 400 and real GET |
+| UI-66 | Interrupt a successful real Still unresolved POST response | One GET shows Reopened and the uncertain-answer message, no second mutation; same task resumes | Passed, browser response interception with real Django write and read |
+| UI-67 | Interrupt follow-up GET after successful Solved | Saved-answer message, actions locked, manual Refresh report retrieves Closed | Passed, real Django POST and injected GET failure |
+
+The complete isolated real browser flow was rerun, including S3, S13, S11, role access, resolution, same-task resume, both notes and final Solved closure. Four additional frontend tests cover the read after success and HTTP 400, ambiguous eligible state, failed GET and permission or navigation cancellation. All 49 frontend tests, production build and lint passed (three existing warnings). Database readback verified exactly 3 reports, 3 incidents and 2 tasks (2 Closed reports, 1 PendingAdminReview, 2 Closed incidents, 1 Open, 2 Resolved tasks). The disposable database was removed. An earlier browser run passed but its final SQL check used incorrect table names. The complete rerun passed after correcting the readback query. No backend changes or new backend suite run. The error injections test frontend recovery, not backend error implementation. No participant UAT or team acceptance.
+
+
+Final review rerun on 2 January: UI-68 verified Still unresolved and Refresh report on the same row at a 1578 px browser viewport, with an 8 px horizontal gap. All 49 tests, production build and lint passed (three existing warnings). The full real browser lifecycle and all three recovery scenarios passed again. Database readback verified two Closed reports, one PendingAdminReview, two Closed incidents, one Open and two Resolved tasks. The disposable database was removed. The full team rehearsal remains in progress.

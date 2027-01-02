@@ -296,3 +296,110 @@ export function reportReadError(error: unknown): string {
   return 'Unable to load reports. Please try again.'
 }
 export type ReportReadState<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T }
+
+// T-07 merged in PR #13 (9a6749f). The backend remains the authority for eligibility.
+export type ResolutionResult =
+  | { incident_status: 'Closed'; report_status: 'Closed' }
+  | { incident_status: 'Resolved' | 'Reopened'; report_status: 'LinkedToIncident' }
+
+export function parseResolutionResult(data: unknown, resolved: boolean): ResolutionResult {
+  if (typeof resolved === 'boolean' && isRecord(data)) {
+    if (resolved && data.incident_status === 'Closed' && data.report_status === 'Closed')
+      return { incident_status: 'Closed', report_status: 'Closed' }
+    if (data.report_status === 'LinkedToIncident'
+      && ((resolved && data.incident_status === 'Resolved') || (!resolved && data.incident_status === 'Reopened')))
+      return { incident_status: resolved ? 'Resolved' : 'Reopened', report_status: 'LinkedToIncident' }
+  }
+  throw new Error('Invalid resolution response')
+}
+
+export class ResolutionUnknownError extends Error {
+  constructor() {
+    super('We could not confirm your answer. It may already be saved.')
+    this.name = 'ResolutionUnknownError'
+  }
+}
+export class ResolutionInProgressError extends Error {
+  constructor() { super('An answer is already in progress.'); this.name = 'ResolutionInProgressError' }
+}
+export async function respondToResolution(incidentId: number, resolved: boolean): Promise<ResolutionResult> {
+  if (!isId(incidentId) || typeof resolved !== 'boolean') throw new Error('Invalid incident or answer')
+  try {
+    const response = await api.post<unknown>('/incidents/' + incidentId + '/respond/', { resolved }, { timeout: 15000 })
+    if (response.status !== 200) throw new ResolutionUnknownError()
+    return parseResolutionResult(response.data, resolved)
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response && [400, 401, 403, 404, 405, 429].includes(error.response.status)) throw error
+    throw new ResolutionUnknownError()
+  }
+}
+export function createResolutionSubmitter(send = respondToResolution) {
+  let busy = false
+  return async (incidentId: number, resolved: boolean): Promise<ResolutionResult> => {
+    if (busy) throw new ResolutionInProgressError()
+    busy = true
+    try { return await send(incidentId, resolved) }
+    finally { busy = false }
+  }
+}
+export function resolutionError(error: unknown): { message: string; inaccessible: boolean; reload: boolean; uncertain: boolean } {
+  if (axios.isAxiosError(error)) {
+    if ([401, 403, 404].includes(error.response?.status ?? 0))
+      return { message: reportReadError(error), inaccessible: true, reload: false, uncertain: false }
+    if (error.response?.status === 400) {
+      const data: unknown = error.response.data
+      const detail = isRecord(data) && typeof data.detail === 'string' ? data.detail.trim() : ''
+      return { message: detail || 'The answer was rejected.', inaccessible: false, reload: true, uncertain: false }
+    }
+    if ([405, 429].includes(error.response?.status ?? 0))
+      return { message: error.response?.status === 429 ? 'Too many requests. Wait and refresh the report before answering again.' :
+        'The answer was rejected. Refresh the report before answering again.', inaccessible: false, reload: false, uncertain: false }
+  }
+  return { message: error instanceof ResolutionUnknownError ? error.message : 'We could not confirm your answer. It may already be saved.',
+    inaccessible: false, reload: true, uncertain: true }
+}
+
+type ResolutionUpdate = {
+  data: ReportDetail | null
+  message: string
+  inaccessible: boolean
+  blocked: boolean
+  failed: boolean
+}
+
+// One answer POST, followed by at most one report GET. Recovery never resends the answer.
+export async function submitResolutionAndReload(
+  reportId: number, incidentId: number, resolved: boolean, signal: AbortSignal | undefined,
+  send = respondToResolution, read = getReport,
+): Promise<ResolutionUpdate | null> {
+  if (signal?.aborted) return null
+  let rejection: ReturnType<typeof resolutionError> | null = null
+  try {
+    await send(incidentId, resolved)
+  } catch (error) {
+    rejection = resolutionError(error)
+  }
+  if (signal?.aborted) return null
+  if (rejection && !rejection.reload) return {
+    data: null, message: rejection.message, inaccessible: rejection.inaccessible, blocked: true, failed: true,
+  }
+  try {
+    const data = await read(reportId, signal)
+    if (signal?.aborted) return null
+    // A lost POST reply may still commit after this GET. Do not enable another answer
+    // on an eligible report until the citizen deliberately refreshes it again.
+    const blocked = Boolean(rejection?.uncertain && data.can_respond)
+    return {
+      data, inaccessible: false, blocked, failed: Boolean(rejection),
+      message: rejection ? rejection.message + (blocked ? ' Refresh the report again before answering.' : ' The latest report status is shown.') :
+        'Your answer has been saved.',
+    }
+  } catch (error) {
+    if (signal?.aborted) return null
+    const inaccessible = resolutionError(error).inaccessible
+    const message = rejection ? rejection.message + ' We could not refresh the report.' :
+      'Your answer was saved, but we could not refresh the report.'
+    return { data: null, inaccessible, blocked: true, failed: true,
+      message: message + (inaccessible ? ' ' + reportReadError(error) : ' Refresh before taking another action.') }
+  }
+}

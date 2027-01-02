@@ -23,13 +23,13 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 | 2.5 | T-03 API contract for reports, incidents and tasks | UC-04, UC-06 to UC-09 | Jafar with Hamza | Done (PR #8, ba09b4f, see `docs/api.md`) |
 | 4.9 | Login and register pages, token handling, role-based pages | UC-01, UC-02 | Hamza | Done for auth UI (local role login, registration smoke and token refresh verified; report/task integration separate) |
 | 4.3 | Submit report: routing and one-transaction save | UC-04 | Jafar | Done (T-04, PR #9, 49058cf) |
-| 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | In progress (live categories PR #6, 8512c0f; FR-09 and T-04 protected form connected and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
+| 4.9 | Report form with map pin, device location and category list | UC-04 | Hamza | Done (live categories PR #6, 8512c0f; FR-09 and T-04 protected form merged in PR #10, 0311119; browser-verified) |
 | 4.3 | My reports list and report detail with status history | UC-06 | Jafar | Done (T-05, PR #11, ffbb2f5) |
-| 4.9 | My reports page and status timeline | UC-06 | Hamza | In progress (FE-02 live My Reports list/detail connected to merged T-05 and browser-verified on feature/4.9-report-integration; see 1 January evidence) |
+| 4.9 | My reports page and status timeline | UC-06 | Hamza | Done (FE-02 live My Reports list/detail merged in PR #10, 0311119; browser-verified) |
 | 4.5 | Officer task list, detail, accept, start/resume and resolve | UC-08, UC-09 | Ziafat | Done (T-06, PR #12, ce92a91). See T-06 verification below |
-| 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | In progress (FE-03 task adapters and shared UI verified with mocks; T-06 backend built, live UI integration pending) |
-| 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Done (T-07, branch `feature/4.6-confirm-reopen`). See T-07 verification below |
-| 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | In progress (UI preview only. The answer API is built in T-07, the live buttons come with T-08) |
+| 4.10 | Officer task list and task detail pages | UC-08, UC-09 | Hamza | Done for MVP officer UI (T-08, feature/4.10-officer-integration; protected list/detail and accept, start, resolve browser-verified; real citizen reopen/resume browser cycle verified in T-08) |
+| 4.6 | Confirm resolved or report unresolved (close or reopen) | UC-07 | Jafar | Done (T-07, PR #13, 9a6749f). See T-07 verification below |
+| 4.9 | Confirmation buttons for the citizen | UC-07 | Hamza | Done (T-08 live answer buttons and complete close/reopen/resume cycle verified on feature/4.10-officer-integration) |
 | 5.3 | Permission tests (401, other department, other citizen) | NFR-02 | Ziafat | Next (T-09) |
 
 ## Hamza Shahid | 25 December 2026
@@ -38,9 +38,9 @@ Core workflow: a citizen submits a report with a map pin, the system routes it b
 |---|---|---|
 | 2.6 | [Citizen, officer and administrator sketches](wireframes.md) | Done |
 | 4.7 | [Offline category classifier experiment](../backend/ai/EXPERIMENT.md) | In progress (synthetic starter samples and trained baseline; real data and API pending; excluded from core MVP) |
-| 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | In progress (simulated workflow verified, live APIs pending) |
+| 4.9, 4.10 | Tab sessions, multiple preview reports, pin fallback, resume and closure | Done for MVP (live officer and citizen workflow and same-task reopen, resume and closure verified in T-08, PR #14) |
 | 5.2 | Postman cases reviewed against develop eaa72e5 | In progress (health GET/POST verified directly, accounts planned, report and task contracts agreed in T-03, report requests added with T-05, task requests added with T-06, confirmation requests added with T-07) |
-| 5.4 | [Frontend checks](testing/frontend_test_cases.md) | In progress (13 automated checks and keyboard preview verified, integration pending) |
+| 5.4 | [Frontend checks](testing/frontend_test_cases.md) | Done for MVP frontend checks (49 automated checks, production build, lint and real browser lifecycle/recovery verified). Full team rehearsal and participant UAT remain separate |
 | 5.9 | [Usability protocol](testing/user_acceptance_checklist.md) | In progress (no participants yet) |
 | 6.5 | [Frontend demo and recovery guide](demo_frontend.md) | Done for preview |
 
@@ -91,3 +91,18 @@ After merge 002a5ff, 150 backend tests passed on isolated PostgreSQL. The 43 tas
 ## 2 January 2027 | T-07 confirm or reopen verification
 
 179 backend tests passed on PostgreSQL. The 28 incident tests cover closing, reopening, refused answers, access, two forced rollbacks and three cases of parallel answers. Django checks found no issues or missing migrations. All 44 Postman requests passed on a local server with a disposable database and the demo data, run from the command line with Newman. The answer buttons in the live pages were not tested, because they come with T-08.
+
+Independent review of exact PR head a33317e: 180 backend tests passed (179 repository tests and one additional real JWT full cycle). Two reopen and resume cycles retained the original task ID and work notes, and final confirmation closed the report and incident. 42 frontend tests passed and the existing parsers accepted actual response samples. PR #13 merged at 9a6749f. No independent Postman rerun or live citizen answer browser test.
+
+## 2 January 2027 | T-08 live officer task integration
+
+After T-06 merged at ce92a91, TASK_API_READY was enabled on feature/4.10-officer-integration. Two real API submissions generated tasks for CDA and RCB Sanitation in a separate seeded PostgreSQL database. The browser verified the CDA list, foreign task denial without report content, empty Water department list, accept, start with optional staff and progress note, blank and whitespace work note prevention, resolve and persisted notes/status on reload. The citizen saw the real Resolved status and work note and was prevented from entering officer routes. No live citizen answers were enabled. The database was removed. All 42 frontend tests and the production build passed. Lint passed with three existing warnings. All 151 backend tests passed in a disposable PostgreSQL test database, which Django removed. No system check issues. At that officer integration run, resume after actual citizen reopening, full T-10, Postman rerun and participant UAT remained outstanding.
+
+## 2 January 2027 | T-08 live citizen answers and technical T-10 dry run
+
+The T-07 API is connected via the typed answer adapter. Protected detail shows answer buttons only when can_respond is true. The POST uses the incident ID and explicit boolean; the page reads the updated report and history from the server. Ambiguous results originally blocked further actions until refresh. In a real browser with a new seeded PostgreSQL database, admin login and configuration counts, S3 Garbage to RCB Sanitation, S13 Streetlights to CDA, S11 Drainage and Sewerage pending review without task, department and citizen access denial, direct close, same-task reopen/resume/resolve and final close were verified. Both work notes remained after reload. Readback showed 3 reports, 3 incidents and 2 tasks, with two reports Closed and one PendingAdminReview. The database was removed. The 45 frontend tests, build and lint passed (three existing warnings). All 179 repository backend tests passed in a disposable PostgreSQL test database, with no system check issues. Team demo rehearsal, T-09 and participant UAT remain outstanding.
+
+
+## 2 January 2027 | T-08 citizen answer recovery refinement
+
+The live answer button is Solved. An HTTP 400 or uncertain reply triggers a single report read without an automatic answer resend, and the error remains visible. A failed follow-up read leaves actions locked. 49 frontend tests and production build passed, lint had zero errors and three existing warnings. The real browser lifecycle passed again, including injected 400, a lost successful response and a failed GET after a saved answer. The backend source is unchanged. See UI-65 to UI-67. Team rehearsal and participant UAT remain separate.

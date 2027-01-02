@@ -1,6 +1,6 @@
 # CivSync system reference
 
-How the code is built and where things are. Last updated on 2 Jan 2027 with T-00 to T-07 done and T-08 submission and tracking verified. The live officer pages and the answer buttons (T-08) are still pending. Where the code and this file disagree, the code wins: fix this file.
+How the code is built and where things are. Last updated on 2 Jan 2027 with T-00 to T-08 done, including live submission, tracking, officer pages and citizen answer buttons. All core APIs are connected. Where the code and this file disagree, the code wins: fix this file.
 
 ## 1. Architecture (report Figure 4.1, DEC-005)
 
@@ -74,7 +74,7 @@ Don't upgrade anything before the demo.
 | `frontend/src/auth/`, `components/ProtectedRoute.tsx` | Session, role checks, role home pages | Hamza |
 | `frontend/src/pages/citizen`, `officer`, `admin` | Portal pages | Hamza |
 | `frontend/src/preview/` | Simulated workflow for the development preview only | Hamza |
-| `frontend/tests/*.test.mjs` | 42 frontend checks on the integration branch, run with `node --test` | Hamza |
+| `frontend/tests/*.test.mjs` | 49 frontend checks on the integration branch, run with `node --test` | Hamza |
 | `docs/` | Conventions, API contract, progress, traceability, and these working docs | See `docs/TEAM.md` |
 
 **Where to start reading for a task:**
@@ -110,9 +110,9 @@ The status values are the model `TextChoices`, the same as `docs/CONVENTIONS.md`
 |---|---|---|
 | backend (venv active) | `python manage.py test` | 179 tests OK with T-07, 2 Jan [RUN] |
 | backend | `python manage.py makemigrations --check --dry-run` | No changes with T-07, 2 Jan [RUN] |
-| frontend | `node --test tests/*.test.mjs` | 42 pass on feature/4.9-report-integration, 1 Jan [RUN]; 21 passed on develop 8512c0f, 29 Dec [RUN] |
-| frontend | `npm run build` | Passes on feature/4.9-report-integration with a bundle size warning, 1 Jan [RUN]; earlier develop 8512c0f build passed 29 Dec [RUN] |
-| frontend | `npm run lint` | 3 existing warnings, 0 errors on feature/4.9-report-integration, 1 Jan [RUN]; earlier develop 8512c0f result unchanged |
+| frontend | `node --test tests/*.test.mjs` | 49 pass on feature/4.10-officer-integration, 2 Jan [RUN] |
+| frontend | `npm run build` | Passes on feature/4.10-officer-integration with a bundle size warning, 2 Jan [RUN] |
+| frontend | `npm run lint` | 3 existing warnings, 0 errors on feature/4.10-officer-integration, 2 Jan [RUN] |
 | browser | http://localhost:8000/api/health/ | `{"status":"ok"}` on Jafar's laptop, 25 Dec [TEAM] |
 
 ## 6. API
@@ -158,8 +158,8 @@ Fields, errors, null values and history order are in `docs/api.md`, section "Inc
 | `/` | anyone | Redirect to Sign in (signed-in users proceed to their role portal) | Existing Accounts API |
 | `/dev/checks` | development only | Health badge, map check and preview link | `/api/health/` |
 | `/login`, `/register` | anyone | LoginPage, RegisterPage | Accounts API (T-01, tested together with these pages) |
-| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Live categories (PR #6), real submission (T-04) and real My Reports/detail (T-05) connected and browser-verified on the feature branch. The answer API is built (T-07), the live buttons come with T-08 |
-| `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | T-06 backend built. Live T-08 integration pending |
+| `/citizen`, `/citizen/report`, `/citizen/reports`, `/citizen/reports/:id` | Citizen | Home, report form with map, my reports, report detail with timeline | Live categories (PR #6), real submission (T-04) and real My Reports/detail (T-05) connected and browser-verified on the feature branch. The merged T-07 answer API is connected and browser-verified (T-08) |
+| `/officer`, `/officer/tasks`, `/officer/tasks/:id` | Officer | Home, task list, task detail | T-06 backend merged. T-08 live officer integration verified |
 | `/admin` | Administrator | Shortcut page. Configuration is Django admin | n/a |
 | `/preview/...` | development only | The same screens with simulated data. Left out of production builds | Local memory, nothing saved |
 

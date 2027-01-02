@@ -6,6 +6,7 @@ import {
   prepareReportSubmission, parseReportSubmission, submitReport,
   UnknownReportOutcomeError, createReportSubmitter, ReportSubmissionInProgressError, reportSubmissionError,
   parseReportPage, parseReportDetail, getMyReports, getReport, reportDisplayStatus, reportTimeline, reportReadError, REPORT_TRACKING_API_READY,
+  parseResolutionResult, respondToResolution, createResolutionSubmitter, resolutionError, ResolutionUnknownError, ResolutionInProgressError, submitResolutionAndReload,
 } from '../src/api/reports.ts'
 
 const options = [
@@ -210,4 +211,136 @@ test('submission messages distinguish definitive rejections from an unknown pers
   assert.match(unknown, /may already be saved/)
   assert.equal(unknown, 'We could not confirm that your report was saved. It may already be saved. Wait one minute and check My reports before submitting again. If it is not there, open the report form again and submit it.')
   assert.doesNotMatch(unknown, /administrator/)
+})
+
+test('T-07 validates all three response paths and rejects inconsistent or non-boolean results', () => {
+  const closed = { incident_status: 'Closed', report_status: 'Closed' }
+  const partial = { incident_status: 'Resolved', report_status: 'LinkedToIncident' }
+  const reopened = { incident_status: 'Reopened', report_status: 'LinkedToIncident' }
+  assert.deepEqual(parseResolutionResult({ ...closed, extra: 'ignored' }, true), closed)
+  assert.deepEqual(parseResolutionResult(partial, true), partial)
+  assert.deepEqual(parseResolutionResult(reopened, false), reopened)
+  for (const [data, answer] of [[closed, false], [reopened, true], [partial, false],
+    [{ ...closed, report_status: 'LinkedToIncident' }, true], [{}, true], [null, false], [closed, 'true']])
+    assert.throws(() => parseResolutionResult(data, answer))
+})
+
+test('T-07 POST uses incident ID and exact boolean, no retry on ambiguous response', async () => {
+  const storage = new Map()
+  Object.defineProperty(globalThis, 'sessionStorage', { value: { getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }, configurable: true })
+  globalThis.window = new EventTarget()
+  globalThis.window.localStorage = { removeItem() {} }
+  setSession('demo-access', 'demo-refresh')
+  const adapter = api.defaults.adapter
+  let calls = 0
+  try {
+    api.defaults.adapter = async config => {
+      calls++
+      assert.equal(config.url, '/incidents/9/respond/')
+      assert.equal(config.method, 'post')
+      assert.equal(config.timeout, 15000)
+      assert.equal(config.headers.Authorization, 'Bearer demo-access')
+      assert.deepEqual(JSON.parse(config.data), { resolved: calls === 1 })
+      return { data: calls === 1 ? { incident_status: 'Closed', report_status: 'Closed' } :
+        { incident_status: 'Reopened', report_status: 'LinkedToIncident' }, status: 200, config }
+    }
+    assert.equal((await respondToResolution(9, true)).incident_status, 'Closed')
+    assert.equal((await respondToResolution(9, false)).incident_status, 'Reopened')
+    await assert.rejects(respondToResolution(0, true))
+    await assert.rejects(respondToResolution(9, 'false'))
+    assert.equal(calls, 2)
+    api.defaults.adapter = async () => { calls++; throw new AxiosError('Network Error', 'ERR_NETWORK') }
+    await assert.rejects(respondToResolution(9, true), ResolutionUnknownError)
+    assert.equal(calls, 3)
+    api.defaults.adapter = async config => ({ data: { incident_status: 'Closed', report_status: 'Closed' }, config, status: 200 })
+    await assert.rejects(respondToResolution(9, false), ResolutionUnknownError)
+    for (const status of [400, 403, 404, 429]) {
+      api.defaults.adapter = async config => { throw new AxiosError('Rejected', 'ERR_BAD_REQUEST', config, undefined, { status, data: {}, config, statusText: 'Rejected', headers: {} }) }
+      await assert.rejects(respondToResolution(9, false), error => resolutionError(error).inaccessible === [403, 404].includes(status))
+    }
+    assert.match(resolutionError(new ResolutionUnknownError()).message, /may already be saved/)
+  } finally { api.defaults.adapter = adapter }
+})
+
+test('T-07 one answer in flight prevents a second click', async () => {
+  let release, calls = 0
+  const send = createResolutionSubmitter(() => { calls++; return new Promise(resolve => { release = resolve }) })
+  const first = send(9, false)
+  await assert.rejects(send(9, true), ResolutionInProgressError)
+  assert.equal(calls, 1)
+  const result = { incident_status: 'Reopened', report_status: 'LinkedToIncident' }
+  release(result)
+  assert.deepEqual(await first, result)
+})
+
+
+test('T-07 success and stale-state 400 reload the report exactly once, without another POST', async () => {
+  const closed = { ...detail, status: 'Closed', incident: { id: 9, status: 'Closed' }, is_confirmed: true, can_respond: false }
+  const bad = new AxiosError('Rejected', 'ERR_BAD_REQUEST', {}, undefined, { status: 400, data: { detail: 'Only resolved incidents can be answered.' } })
+  for (const rejection of [null, bad]) {
+    const calls = []
+    const signal = new AbortController().signal
+    const result = await submitResolutionAndReload(12, 9, true, signal, async (incident, resolved) => {
+      calls.push(['POST', incident, resolved])
+      if (rejection) throw rejection
+      return { incident_status: 'Closed', report_status: 'Closed' }
+    }, async (id, readSignal) => { calls.push(['GET', id]); assert.equal(readSignal, signal); return closed })
+    assert.deepEqual(calls, [['POST', 9, true], ['GET', 12]])
+    assert.equal(result.data, closed)
+    assert.equal(result.blocked, false)
+    assert.equal(result.failed, Boolean(rejection))
+    assert.match(result.message, rejection ? /Only resolved incidents can be answered/ : /answer has been saved/)
+  }
+})
+
+test('T-07 lost reply reloads once and keeps an eligible answer locked until explicit refresh', async () => {
+  for (const canRespond of [true, false]) {
+    const updated = canRespond ? detail : { ...detail, incident: { id: 9, status: 'Reopened' }, can_respond: false }
+    const calls = []
+    const result = await submitResolutionAndReload(12, 9, false, undefined,
+      async () => { calls.push('POST'); throw new ResolutionUnknownError() },
+      async () => { calls.push('GET'); return updated })
+    assert.deepEqual(calls, ['POST', 'GET'])
+    assert.equal(result.data, updated)
+    assert.equal(result.blocked, canRespond)
+    assert.equal(result.failed, true)
+    assert.match(result.message, /may already be saved/)
+  }
+})
+
+test('T-07 failed reload distinguishes saved and uncertain answers; permission denial hides the record', async () => {
+  for (const uncertain of [false, true]) {
+    for (const inaccessible of [false, true]) {
+      const calls = []
+      const result = await submitResolutionAndReload(12, 9, true, undefined, async () => {
+        calls.push('POST')
+        if (uncertain) throw new ResolutionUnknownError()
+        return { incident_status: 'Closed', report_status: 'Closed' }
+      }, async () => {
+        calls.push('GET')
+        throw inaccessible ? new AxiosError('Forbidden', 'ERR_BAD_REQUEST', {}, undefined, { status: 403, data: {} }) : new Error('Offline')
+      })
+      assert.deepEqual(calls, ['POST', 'GET'])
+      assert.equal(result.data, null)
+      assert.equal(result.inaccessible, inaccessible)
+      assert.equal(result.blocked, true)
+      assert.match(result.message, uncertain ? /may already be saved/ : /answer was saved/)
+      assert.match(result.message, /could not refresh/)
+    }
+  }
+})
+
+test('T-07 definitive permission denial and navigation cancellation never trigger another request', async () => {
+  const denied = new AxiosError('Forbidden', 'ERR_BAD_REQUEST', {}, undefined, { status: 403, data: {} })
+  let reads = 0
+  const read = async () => { reads++; return detail }
+  const result = await submitResolutionAndReload(12, 9, true, undefined, async () => { throw denied }, read)
+  assert.equal(result.inaccessible, true)
+  const controller = new AbortController()
+  assert.equal(await submitResolutionAndReload(12, 9, true, controller.signal, async () => {
+    controller.abort()
+    throw new ResolutionUnknownError()
+  }, read), null)
+  assert.equal(reads, 0)
 })
