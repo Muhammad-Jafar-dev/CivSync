@@ -123,7 +123,7 @@ function LiveReportDetailRequest({ id, retry }: { id: number; retry: () => void 
       <p className="font-semibold">Has the issue been resolved?</p>
       <p className="text-sm text-slate-600">Review the officer's work note before answering.</p>
       <button disabled={busy || blocked} onClick={() => void respond(true)} className="mr-2 rounded bg-teal-800 px-4 py-2 text-white disabled:opacity-50">Solved</button>
-      <button disabled={busy || blocked} onClick={() => void respond(false)} className="mt-2 rounded border border-slate-400 px-4 py-2 disabled:opacity-50">Still unresolved</button>
+      <button disabled={busy || blocked} onClick={() => void respond(false)} className="mr-2 mt-2 rounded border border-slate-400 px-4 py-2 disabled:opacity-50">Still unresolved</button>
     </>}
     {report.incident.status === 'Closed' && <p className="text-sm text-teal-900">This report is closed.</p>}
     {report.incident.status === 'Reopened' && <p className="text-sm text-slate-700">The issue has been reopened. The assigned department will resume work.</p>}
