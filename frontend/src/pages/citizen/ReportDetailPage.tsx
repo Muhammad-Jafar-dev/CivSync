@@ -5,7 +5,7 @@ import StatusTimeline from '../../components/StatusTimeline'
 import { useWorkflowPreview } from '../../preview/WorkflowPreviewContext'
 import { categories, canConfirmPreview } from '../../preview/workflow'
 import {
-  REPORT_TRACKING_API_READY, displayStatus, getReport, reportDisplayStatus, reportReadError, reportTimeline, createResolutionSubmitter, resolutionError,
+  REPORT_TRACKING_API_READY, displayStatus, getReport, reportDisplayStatus, reportReadError, reportTimeline, createResolutionSubmitter, submitResolutionAndReload,
   type ReportReadState, type ReportTaskSummary,
 } from '../../api/reports'
 import type { TimelineEntry } from '../../types/workflow'
@@ -73,6 +73,7 @@ function LiveReportDetailRequest({ id, retry }: { id: number; retry: () => void 
   const [busy, setBusy] = useState(false)
   const [blocked, setBlocked] = useState(false)
   const [message, setMessage] = useState('')
+  const [failed, setFailed] = useState(false)
   const inFlight = useRef(false)
   const controllerRef = useRef<AbortController | null>(null)
   const submitter = useRef(createResolutionSubmitter())
@@ -89,24 +90,16 @@ function LiveReportDetailRequest({ id, retry }: { id: number; retry: () => void 
   async function respond(resolved: boolean) {
     if (state.status !== 'ready' || !state.data.can_respond || blocked || inFlight.current) return
     const signal = controllerRef.current?.signal
-    inFlight.current = true; setBusy(true); setMessage('')
-    let saved = false
+    inFlight.current = true; setBusy(true); setMessage(''); setFailed(false)
     try {
-      await submitter.current(state.data.incident.id, resolved)
-      saved = true
-      if (signal?.aborted) return
-      // The POST returns only two statuses. Read the report again for real notes, tasks and eligibility.
-      const data = await getReport(id, signal)
-      if (signal?.aborted) return
-      setState({ status: 'ready', data })
-      setMessage('Your answer has been saved.')
-    } catch (error) {
-      if (signal?.aborted) return
-      const result = resolutionError(error)
+      const result = await submitResolutionAndReload(id, state.data.incident.id, resolved, signal, submitter.current)
+      if (!result || signal?.aborted) return
       if (result.inaccessible) setState({ status: 'error', message: result.message })
       else {
-        setBlocked(true)
-        setMessage(saved ? 'Your answer was saved, but we could not refresh the report. Refresh before taking another action.' : result.message)
+        if (result.data) setState({ status: 'ready', data: result.data })
+        setBlocked(result.blocked)
+        setFailed(result.failed)
+        setMessage(result.message)
       }
     } finally {
       inFlight.current = false
@@ -129,14 +122,14 @@ function LiveReportDetailRequest({ id, retry }: { id: number; retry: () => void 
     {report.can_respond && <>
       <p className="font-semibold">Has the issue been resolved?</p>
       <p className="text-sm text-slate-600">Review the officer's work note before answering.</p>
-      <button disabled={busy || blocked} onClick={() => void respond(true)} className="mr-2 rounded bg-teal-800 px-4 py-2 text-white disabled:opacity-50">Confirm resolved</button>
+      <button disabled={busy || blocked} onClick={() => void respond(true)} className="mr-2 rounded bg-teal-800 px-4 py-2 text-white disabled:opacity-50">Solved</button>
       <button disabled={busy || blocked} onClick={() => void respond(false)} className="mt-2 rounded border border-slate-400 px-4 py-2 disabled:opacity-50">Still unresolved</button>
     </>}
     {report.incident.status === 'Closed' && <p className="text-sm text-teal-900">This report is closed.</p>}
     {report.incident.status === 'Reopened' && <p className="text-sm text-slate-700">The issue has been reopened. The assigned department will resume work.</p>}
     {report.incident.status === 'Resolved' && report.is_confirmed && <p className="text-sm text-teal-900">Your confirmation is saved. Waiting for the other linked citizens.</p>}
     {busy && <p role="status" className="text-sm">Saving your answer...</p>}
-    {message && <p role={blocked ? 'alert' : 'status'} className={blocked ? 'text-sm text-red-800' : 'text-sm text-teal-900'}>{message}</p>}
+    {message && <p role={failed ? 'alert' : 'status'} className={failed ? 'text-sm text-red-800' : 'text-sm text-teal-900'}>{message}</p>}
     <button disabled={busy} onClick={retry} className="rounded border px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">Refresh report</button>
   </div>} />
 }
