@@ -182,3 +182,14 @@ Merged in PR #12 at ce92a91.
 6. An HTTP 400 displays the server detail when supplied and refreshes in place. A lost reply may already be saved. The page reads the report again and keeps an eligible answer locked until a deliberate refresh if the result is uncertain. Failed reads leave actions locked, with a distinct message if the write succeeded. Permission errors hide the record.
 7. Reopening retains the original task ID and prior notes, and Resume uses the existing start endpoint. No new task or second-reopen escalation is introduced.
 8. Real browser and PostgreSQL verified the full close and reopen/resume/resolve/close flows, with both work notes retained, department and citizen access limits, and persisted status after reload. See UI-58 to UI-64.
+
+## T-09 Permission and regression tests (WBS 5.3, NFR-02)
+
+1. backend/accounts/test_permissions.py extends tests.py in accounts, configuration, reports, tasks and incidents. PermissionCase.login_as sends a real JWT through the Django test client.
+2. Module URLs route requests to views. JWT authentication loads the current user. Permissions check role, department, report owner or incident link before protected input is parsed.
+3. Views use serializers for input and output. The services get_my_reports and get_department_tasks filter Report and DepartmentalTask rows before pagination.
+4. check_pages compares both pages with expected IDs. Tests reuse tokens after role changes and transfers to verify that previous access ends.
+5. TaskActionView calls accept_task, start_task or resolve_task. RespondView calls respond_to_resolution. For rejected writes, denied compares snapshot results for Report, Incident, DepartmentalTask and StatusHistory.
+6. check_task and check_history verify approved department summaries and notes while checking actor and field staff privacy.
+7. WBS 5.3.4 is deferred under T-20. Shared incidents exercise existing APIs only.
+8. api_routes reads every address from Django's URL list, so a new address is checked automatically. A new public address must be added to EveryRouteTests.PUBLIC on purpose.

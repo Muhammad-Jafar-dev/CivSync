@@ -57,9 +57,22 @@ UC-14 to UC-18 use the Django admin site in the MVP. The React admin screens fol
 
 ## 3. What exists now
 
-- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user), the category list API, the submit report API (routing, one-transaction save, status history), the my reports and report detail APIs (owner check, tasks, status history), the officer task APIs (list, detail, accept, start, resolve), the answer API (confirm or reopen) and 179 tests.
+- **Backend:** all six modules with every layer file, all 12 tables with migrations, admin pages for configuration, the service area overlap check, role permissions, the demo data and its seed command, the health check, the accounts API (register, login, refresh, current user), the category list API, the submit report API (routing, one-transaction save, status history), the my reports and report detail APIs (owner check, tasks, status history), the officer task APIs (list, detail, accept, start, resolve), the answer API (confirm or reopen) and 201 tests.
 - **Frontend:** routing, the API client, the Leaflet map component and a check page. Login and registration screens, shared AuthLayout, typed auth APIs, JWT session handling, and protected role landing pages are built. Register, login and sign out work with the accounts API; the citizen report form, list and detail use the live APIs (T-08). The protected officer pages use the merged T-06 API. Confirmation actions use the merged T-07 API and are browser-verified. Citizen form, list, status timeline, confirmation actions and officer task list/detail have a development-only simulated preview with no database writes.
 - **Docs:** README, conventions, API design (Increment 1), progress list, this file, pull request template.
+
+### T-09 permission evidence (WBS 5.3, related WBS 4.8, NFR-02)
+
+DONE on `feature/5.3-permission-tests`. All 201 backend tests passed on isolated PostgreSQL on 2 Jan. New methods are in `backend/accounts/test_permissions.py`. Existing module tests are in each app's `tests.py`.
+
+| WBS | Requirement | Evidence | Result |
+|---|---|---|---|
+| 5.3.1 | Protected requests without authentication return 401 | Existing accounts, configuration, reports, tasks and incidents token tests plus `test_only_the_agreed_routes_are_public`, `test_missing_token_for_valid_action_states` and `test_rejected_tokens` | Passed |
+| 5.3.2 | UC-08 and UC-09 restrict task reads and actions to the current department | `test_department_pages_with_mixed_tasks`, `test_reassignment_with_same_token`, `test_foreign_actions_even_with_overrides` | Passed |
+| 5.3.3 | UC-04, UC-06 and UC-07 protect report ownership and incident responses | Reports `test_extra_fields_cannot_change_the_report`, `test_report_of_another_citizen_is_refused`, new `test_owner_pages_ignore_forged_filters` and `test_foreign_response_preserves_prior_confirmation` | Passed |
+| 5.3.4 | Nearby search and join privacy (UC-05) | Deferred under T-20. No join endpoint tested. | Deferred |
+
+`test_system_administrator_permission` checks that only the administrator role passes IsSystemAdministrator. `test_shared_incident_and_action_responses` checks the existing task, report and history responses. `test_public_health_exact_response` verifies the contract Jafar approved in DEC-032.
 
 ## 4. Files still to be created
 

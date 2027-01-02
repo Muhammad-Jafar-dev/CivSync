@@ -23,7 +23,7 @@ Original run on 25 December 2026 recorded seven passes and a blocked lint attemp
 | UI-09 | Login with valid demo account | JWT response, /me and correct role route | Passed (three local demo roles) |
 | UI-10 | Attempt protected route without login | Redirect to login | Passed (isolated local Chrome) |
 | UI-11 | Expired access with valid refresh | One refresh, successful retry | Partial: direct live refresh verified; exact forced expiry/retry only unit-tested |
-| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Passed: role gating, citizen report ownership and foreign department task denial verified in real browser and API (UI-50, UI-53, UI-57, UI-60, UI-61). T-09 sign-off remains separate |
+| UI-12 | Other role visits protected portal | Redirect to authorized portal; backend independently enforces permissions | Passed: role gating, citizen report ownership and foreign department task denial verified in real browser and API (UI-50, UI-53, UI-57, UI-60, UI-61). Backend access is also covered by the T-09 tests |
 | UI-13 | Report form without map pin | Validation message | Passed (isolated local Chrome) |
 | UI-14 | Preview submit/accept/start/resolve/reopen/confirm | Simulated timeline, no persisted record | Passed (isolated local Chrome) |
 | UI-15 | Preview Other category | Pending admin review; no task | Passed (isolated local Chrome) |
