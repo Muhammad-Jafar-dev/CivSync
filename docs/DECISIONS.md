@@ -40,6 +40,7 @@ Rules for this file:
 | DEC-029 | 1 Jan 2027 | A citizen's answer closes the incident only when all linked citizens have confirmed. The 7-day closing in the report stays and comes with T-24. "Still unresolved" reopens the incident and its Resolved tasks, never Cancelled ones, creates no new task and clears earlier confirmations | UC-07. A cancelled task was not that department's work. After new work, every citizen must be able to answer again | Reopening all tasks, closing after the first confirmation | ACCEPTED |
 | DEC-030 | 1 Jan 2027 | A rule whose department is inactive counts as no rule, so the report goes to PendingAdminReview. Assigning a department to such a report is next semester (UC-19, DEC-013) | Otherwise the report goes to a department that is switched off | Creating a task for an inactive department | ACCEPTED |
 | DEC-031 | 1 Jan 2027 | T-04 to T-07 do not create notification records. They are added with T-23, inside the same transaction (changes DEC-012) | Notifications are a stretch feature (DEC-013) | Saving records that no page can show | ACCEPTED |
+| DEC-032 | 2 Jan 2027 | GET `/api/health/` returns exactly `{"status": "ok", "service": "CivSync API"}` | T-09 exposed a missing field in the documented contract. Keep the existing response and check both fields exactly | Remove the service field from the view | ACCEPTED (Jafar) |
 
 ## Process and team
 

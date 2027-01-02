@@ -6,7 +6,7 @@ Endpoints are designed here at the start of each increment, before they are buil
 
 | Method | URL | Who | Returns |
 |---|---|---|---|
-| GET | `/api/health/` | Anyone | `{"status": "ok"}` |
+| GET | `/api/health/` | Anyone | `{"status": "ok", "service": "CivSync API"}` |
 
 ## Increment 1: accounts
 

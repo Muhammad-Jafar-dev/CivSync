@@ -28,7 +28,7 @@ Supervisor: Mr. Abu Zhar. Programme: BSSE, Riphah International University, Isla
 
 | In parallel (safe) | In sequence (wait) |
 |---|---|
-| T-00 to T-08 are done for core integration. T-09 permission tests (Ziafat) remain | T-10 technical dry run verified; team rehearsal remains |
+| T-00 to T-09 are done | T-10 technical dry run verified. Team rehearsal remains. |
 | Frontend live login and category list are done (T-01, PR #6); T-04 submission and T-05 tracking frontend verified on feature/4.9-report-integration (PR #10). Frontend live officer tasks (T-08, Hamza) connected and browser-verified on feature/4.10-officer-integration | Citizen answer buttons connected and live-verified on feature/4.10-officer-integration |
 
 Likely conflict points: `backend/civsync/urls.py` (each module's prefix is already there, so it shouldn't need editing), `frontend/src/App.tsx`, and the doc files listed above.
