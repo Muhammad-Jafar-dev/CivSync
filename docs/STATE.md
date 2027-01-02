@@ -67,9 +67,8 @@ None.
 
 ## Exact next actions
 
-1. **T-08 (Hamza):** deliver the verified officer and citizen answer integration through the feature branch.
-2. **T-09 (Ziafat):** complete permission test task.
-3. **T-10 (all):** confirm the technical dry run with the full team demo rehearsal.
+1. **T-09 (Ziafat):** complete permission test task.
+2. **T-10 (all):** confirm the technical dry run with the full team demo rehearsal.
 
 ## Warnings
 
